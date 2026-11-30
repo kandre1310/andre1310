@@ -206,6 +206,21 @@ button.sm{padding:6px 10px;min-height:34px;font-size:13px}
 .ffx tr.ffe td{background:var(--warnbg)}.ffx tr.ffe td:first-child{background:var(--warnbg)}.ffx tr.ffs td:first-child{box-shadow:inset 3px 0 0 var(--ink)}.ffx tr.fft td{border-top:1px solid var(--rule)}.ffx td.bad{color:var(--bad)}
 .ffx tr.ffm td,.ffx tr.ffm td:first-child{background:color-mix(in srgb,#8a3ffc 12%,var(--panel))}
 
+/* ===== apresentação sintética (folhas A4 deitadas, aparência de papel nos dois temas) ===== */
+.fwr{overflow-x:auto;display:grid;gap:16px;padding-bottom:4px}
+.fol{--ink:#161616;--mute:#525252;--line:#e0e0e0;--rule:#c6c6c6;--blue:#0f62fe;--bad:#da1e28;--panel:#fff;--bg:#f4f4f4;--warnbg:#fcf4d6;
+ background:#fff;color:#161616;width:1123px;max-width:none;aspect-ratio:297/210;padding:26px 34px;box-shadow:0 1px 6px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:12px;overflow:hidden;font-family:'IBM Plex Sans',Arial,sans-serif}
+.fsh{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:2px solid #161616;padding-bottom:8px}
+.fsh b{display:block;font:600 20px/1.2 'IBM Plex Sans',Arial,sans-serif}.fsh span{display:block;font:300 26px/1.15 'IBM Plex Sans',Arial,sans-serif}
+.fsr{text-align:right;font-size:11.5px;color:#525252}
+.fkp{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#e0e0e0}
+.fkp>div{background:#f4f4f4;padding:8px 12px}.fkp span{display:block;font-size:11px;color:#525252;letter-spacing:.3px}.fkp b{display:block;font:400 22px/1.2 'IBM Plex Sans',Arial,sans-serif;font-variant-numeric:tabular-nums}.fkp small{display:block;font-size:11px;color:#525252}
+.fsv{width:100%;height:auto;display:block;flex:1;min-height:0}
+.fnt{font-size:10.5px;color:#525252;margin-top:auto}
+.fg2{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;align-items:start;flex:1;min-height:0}
+.fg2 .lg{font-size:10.5px}
+.ftb{width:100%;border-collapse:collapse;font-size:11px}.ftb th{font-size:10.5px;padding:3px 5px;border-bottom:1px solid #c6c6c6;color:#525252;text-align:left}.ftb td{padding:2px 5px;border-bottom:1px solid #e0e0e0;color:#161616}.ftb .r{text-align:right;font-variant-numeric:tabular-nums}
+
 #prt{display:none}
 @media print{body{display:block;background:#fff;color:#000}body>*:not(#prt){display:none!important}#prt{display:block;font-size:11px}#prt .tw{overflow:visible}#prt table{font-size:10px}#prt th,#prt td{padding:4px;color:#000}#prt small{color:#333}@page{size:A4 landscape;margin:10mm}}
 @media (prefers-reduced-motion:no-preference){button{transition:background-color .12s}}
@@ -1732,10 +1747,50 @@ function plCen(el){var G=plGet(),P=G.P,S=G.S,K={};PLSL.forEach(function(k){K[k]=
   if(k.indexOf("cr.")===0){var a=k.split(".");plSet("cr."+a[1]+"."+a.slice(2).join("."),Math.max(1,Math.round(n)));return}plSet(k,n)}});
  var rb=document.getElementById("plrst");rb.onclick=function(){if(rb.dataset.ok!=="1"){rb.dataset.ok="1";rb.textContent="Confirmar: voltar data, lajes, tetos, cura, equipes e calendário ao padrão";rb.className="";return}var sel=U.pl&&U.pl.sel,dn=U.pl&&U.pl.done;U.pl={sel:sel||"A",done:dn||{}};PLC=null;save();render()}}
 
+
+/* ---------- apresentação sintética: 2 folhas A4 deitadas (cronograma + desembolso) ---------- */
+function plSint(G,k){var P=G.P,S=G.S[k],K=plKpi(S,P),B=G.B,cap=k==="A"?P.cap:k==="C"?P.capv:0,span=S.end,ttl=E(U.cfg.title||"Clínica Pró-Visão");
+ var hd=function(t,n){return'<div class="fsh"><div><b>'+ttl+' · ampliação</b><span>'+t+'</span></div><div class="fsr">'+E(plSN(P,k))+"<br>Emitido em "+br(today())+" · folha "+n+"/2</div></div>"};
+ /* etapas */
+ var gm={},go=[];B.A.forEach(function(a){if(a.done||a.ms)return;var r=S.R[a.id];if(!r)return;var m=plMacro(a.g);if(!gm[m]){gm[m]={s:1e9,f:0,c:0};go.push(m)}var x=gm[m];if(r.s<x.s)x.s=r.s;if(r.fx>x.f)x.f=r.fx;x.c+=P.bdi?a.c:a.cs});
+ go.sort(function(a,b){return gm[a].s-gm[b].s});
+ var W=1000,L=250,R=80,rh=40,top=34,H=top+go.length*rh+46,X=function(d){return L+(W-L-R)*d/span};
+ var sv='<svg viewBox="0 0 '+W+" "+H+'" class="fsv" role="img" aria-label="Cronograma por etapa">';
+ S.mon.forEach(function(m,i){var x=X(m.d0);sv+='<rect x="'+x+'" y="'+top+'" width="'+(X(i+1<S.mon.length?S.mon[i+1].d0:span)-x)+'" height="'+(go.length*rh)+'" fill="'+(i%2?"#f4f4f4":"#ffffff")+'"/>'+((X(i+1<S.mon.length?S.mon[i+1].d0:span)-x)>=28?'<text x="'+(x+3)+'" y="'+(top-8)+'" font-size="11" fill="#525252">'+plMonN(m.k)+"</text>":"")});
+ go.forEach(function(m,i){var x=gm[m],y=top+i*rh,ms=/^Missão/.test(m),es=m==="Estrutura";
+  sv+='<text x="0" y="'+(y+25)+'" font-size="14" font-weight="'+(ms||es?600:400)+'" fill="#161616">'+E(m)+'</text><rect x="'+X(x.s)+'" y="'+(y+11)+'" width="'+Math.max(3,X(x.f)-X(x.s))+'" height="18" fill="'+(ms?"#8a3ffc":es?"#161616":"#0f62fe")+'"/>'
+   +'<text x="'+(X(x.f)+5)+'" y="'+(y+25)+'" font-size="11.5" fill="#525252">'+plDay(S,x.s).slice(0,5)+"–"+plDay(S,x.f-1).slice(0,5)+"</text>"});
+ /* marcos de laje sobre a linha da estrutura */
+ var ie=go.indexOf("Estrutura");if(ie>=0)for(var j=1;j<=P.n;j++){var r=S.R["M"+j];if(!r)continue;var x=X(r.s-1),y=top+ie*rh+20;sv+='<rect x="'+(x-5)+'" y="'+(y-5)+'" width="10" height="10" transform="rotate(45 '+x+" "+y+')" fill="#f1c21b" stroke="#161616"/>'}
+ var yb=top+go.length*rh;var MS=[];for(var j2=1;j2<=P.n;j2++){var r2=S.R["M"+j2];if(r2)MS.push(r2.s-1)}
+ var mt=function(d,lb,col){var x=X(d);return'<line x1="'+x+'" x2="'+x+'" y1="'+top+'" y2="'+(yb+6)+'" stroke="'+col+'" stroke-dasharray="4 3"/><text x="'+x+'" y="'+(yb+20)+'" text-anchor="middle" font-size="11" font-weight="600" fill="'+col+'">'+lb+"</text>"};
+ if(S.R.ME)sv+=mt(S.R.ME.s-1,"Estrutura "+plDay(S,S.R.ME.s-1).slice(0,5)+"/"+plDay(S,S.R.ME.s-1).slice(8),"#161616");
+ sv+=mt(S.end-1,"Término "+plDay(S,S.end-1),"#da1e28");
+ if(P.prz-1<span)sv+=mt(P.prz-1,"Prazo contratual","#da1e28");
+ sv+="</svg>";
+ var kp=function(l,v,s){return"<div><span>"+l+"</span><b>"+v+"</b><small>"+s+"</small></div>"};
+ var f1='<section class="fol">'+hd("Cronograma da obra",1)
+  +'<div class="fkp">'+kp("Prazo",fm(K.prazo)+" dias",br(P.ini)+" a "+plDay(S,K.fim))+kp("Arrimo (missão)",plDay(S,plArr(S)),"meta "+br(P.meta))+kp("Estrutura pronta",plDay(S,K.est),P.n+" lajes · 1ª em "+(MS.length?plDay(S,MS[0]):"–"))+kp("Prazo contratual",br(P.przd),(P.prz-K.prazo>=0?"folga de "+fm(P.prz-K.prazo)+" dias":"atraso de "+fm(K.prazo-P.prz)+" dias"))+"</div>"
+  +sv+'<div class="fnt">Lajes concretadas: '+MS.map(function(d,i){return"L"+(i+1)+" "+plDay(S,d).slice(0,5)}).join(" · ")+'. ◆ = laje concretada. Missão do arrimo até '+br(P.meta)+'; demais serviços a partir de '+br(P.ini2)+'. Durações pelos coeficientes do orçamento; cura e escoramento em dias corridos.</div></section>';
+ /* folha 2 */
+ var tot=S.tot,ac=0,rows=S.mon.filter(function(m){return m.v>0.5}).map(function(m){ac+=m.v;return"<tr><td>"+plMonN(m.k)+'</td><td class="r">'+(m.vm>0.5?fm(m.vm/1000,1):"–")+'</td><td class="r">'+fm((m.v-m.vm)/1000,1)+'</td><td class="r"><b>'+fm(m.v/1000,1)+'</b></td><td class="r">'+fm(ac/1000,1)+'</td><td class="r">'+fm(ac/tot*100,0)+"%</td></tr>"}).join("");
+ var f2='<section class="fol">'+hd("Desembolso mensal",2)
+  +'<div class="fkp">'+kp("Desembolso mensal",brl0(cap||K.mx),cap?"teto do cenário · "+plNcap(S,cap)+" de "+K.nm+" meses no teto":"pico do cenário")+kp("Missão do arrimo",brl0(K.mis),"dez/26 · fora do teto")+kp("Total a executar",brl0(tot),(P.bdi?"com":"sem")+" BDI")+kp("Meses",fm(S.mon.filter(function(m){return m.v>0.5}).length),plMonN(S.mon[0].k)+" a "+plMonN(S.mon[S.mon.length-1].k))+"</div>"
+  +'<div class="fg2"><div>'+plChart(S,P,cap,{lab:true})+'<table class="ftb" style="margin-top:10px"><thead><tr><th>Etapa</th><th>Período</th><th class="r">Valor (R$ mil)</th><th class="r">%</th></tr></thead><tbody>'+go.map(function(m){var x=gm[m];return"<tr><td>"+E(m)+"</td><td>"+plDay(S,x.s).slice(0,5)+"/"+plDay(S,x.s).slice(8)+" a "+plDay(S,x.f-1).slice(0,5)+"/"+plDay(S,x.f-1).slice(8)+'</td><td class="r">'+fm(x.c/1000,1)+'</td><td class="r">'+fm(x.c/tot*100,1)+"%</td></tr>"}).join("")+"</tbody></table></div>"+'<table class="ftb"><thead><tr><th>Mês</th><th class="r">Missão</th><th class="r">Cenário</th><th class="r">No mês</th><th class="r">Acumulado</th><th class="r">%</th></tr></thead><tbody>'+rows+"</tbody></table></div>"
+  +'<div class="fnt">Valores em R$ mil '+(P.bdi?"com":"sem")+" BDI, pelo serviço executado no mês (medição). A missão do arrimo é paga à parte do teto. Orçamento prévio com "+P.n+" lajes maciças e concreto "+(P.usi!==false?"usinado":"em betoneira")+".</div></section>";
+ return'<div class="fwr">'+f1+f2+"</div>"}
+function plSintDoc(G,k){var css=Array.prototype.map.call(document.querySelectorAll("style"),function(s){return s.textContent}).join("\n");
+ return'<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cronograma e desembolso · '+E(plSN(G.P,k,1))+'</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;600&display=swap"><style>'+css+'\nbody{display:block!important;background:#e0e0e0;padding:16px}.fwr{overflow:visible}@media print{body{background:#fff;padding:0}@page{size:A4 landscape;margin:0}.fol{box-shadow:none;margin:0;width:297mm;max-width:none;height:210mm;aspect-ratio:auto;break-after:page}}</style></head><body>'+plSint(G,k)+"</body></html>"}
+
 /* ---------- aba Apresentação ---------- */
 function plApr(el){var G=plGet(),P=G.P,k=P.sel||"A",S=G.S[k],K=plKpi(S,P),B=G.B;
+ var md=V.apm||"s",tg='<div><div class="lb">Modelo</div><div class="seg"><button type="button" data-apm="s" aria-pressed="'+(md==="s")+'">Sintético (2 folhas)</button><button type="button" data-apm="c" aria-pressed="'+(md==="c")+'">Completo</button></div></div>';
+ var wire=function(){el.querySelectorAll("[data-apm]").forEach(function(b){b.onclick=function(){V.apm=b.dataset.apm;saveV();render()}});el.querySelectorAll("[data-aps]").forEach(function(b){b.onclick=function(){plSet("sel",b.dataset.aps)}})};
+ if(md==="s"){el.innerHTML='<div class="wrap"><div class="dh-hd"><h2>Apresentação</h2><span>Cronograma e desembolso em 2 folhas A4 · '+E(plSN(P,k))+'</span></div>'+takeMsg()+'<div class="fm" style="justify-content:space-between"><div style="display:flex;gap:16px;flex-wrap:wrap">'+tg+'<div><div class="lb">Cenário</div>'+plPick("aps",k,P)+'</div></div><button type="button" id="plsdl">Baixar as 2 folhas (.html)</button></div>'+plSint(G,k)+'<p class="nt">No arquivo baixado, use Imprimir do navegador em A4 paisagem, sem margens, para gerar o PDF de 2 páginas.</p></div>';
+  wire();document.getElementById("plsdl").onclick=function(){var doc=plSintDoc(G,k);if(!DL){msg("Este navegador não permite baixar o arquivo daqui. Abra o painel pelo claude.ai com sua conta.",1);render();return}
+   DL.save({filename:"cronograma-desembolso-provisao-"+k+"-"+today()+".html",data:doc}).then(function(){msg("Folhas salvas. Abra o arquivo no navegador e imprima em A4 paisagem.");render()},function(e){if(e&&e.code==="declined")return;msg("Não foi possível salvar o arquivo. Tente de novo.",1);render()})};return}
  var cap=k==="A"?P.cap:k==="C"?P.capv:0;
- var h='<div class="wrap" id="plap"><div class="dh-hd"><h2>'+E(U.cfg.title||"Clínica Pró-Visão")+" · ampliação</h2><span>Apresentação do cronograma · "+E(plSN(P,k))+'</span></div><div class="fm noprint" style="justify-content:space-between"><div><div class="lb">Cenário apresentado (muda em toda a aba)</div>'+plPick("aps",k,P)+'</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="g" id="plfs">Tela cheia</button><button type="button" id="plprt">Baixar apresentação (.html)</button></div></div>'+takeMsg();
+ var h='<div class="wrap" id="plap"><div class="dh-hd"><h2>'+E(U.cfg.title||"Clínica Pró-Visão")+" · ampliação</h2><span>Apresentação do cronograma · "+E(plSN(P,k))+'</span></div><div class="fm noprint" style="justify-content:space-between"><div style="display:flex;gap:16px;flex-wrap:wrap">'+tg+'<div><div class="lb">Cenário apresentado (muda em toda a aba)</div>'+plPick("aps",k,P)+'</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="g" id="plfs">Tela cheia</button><button type="button" id="plprt">Baixar apresentação (.html)</button></div></div>'+takeMsg();
  h+='<p class="nt" style="max-width:100ch">'+E(plSD(P,k))+" Orçamento prévio REV 01 (1ª etapa), "+P.n+" lajes maciças"+(P.semi?" (a laje 1 cobre o pavimento semi-enterrado; a laje "+P.n+" é a cobertura)":"")+". Concreto "+(P.usi!==false?"usinado com bomba":"em betoneira")+". Missão do arrimo de "+br(P.ini)+" a "+br(P.meta)+"; os demais serviços começam em "+br(P.ini2)+".</p>";
  h+='<div class="k"><div><span>Prazo desta etapa</span><b>'+fm(K.prazo)+' dias</b><small>'+br(P.ini)+" → "+plDay(S,K.fim)+" · prazo da obra até "+br(P.przd)+", sobram "+fm(P.prz-K.prazo)+'</small></div><div><span>Estrutura pronta (prioridade)</span><b>dia '+fm(K.est+1)+"</b><small>"+plDay(S,K.est)+'</small></div><div><span>Desembolso mensal '+(P.bdi?"com":"sem")+' BDI</span><b>'+fm((cap||K.mx)/1000)+' mil</b><small>'+(cap?"teto do cenário, atingido em "+plNcap(S,cap)+" de "+K.nm+" meses":"pico, em "+(K.mk?plMonN(K.mk):""))+" · média "+fm(K.med/1000)+" mil (partida e término são menores) · missão do arrimo à parte: "+brl0(K.mis)+'</small></div><div><span>Valor da etapa</span><b>'+fm(S.tot/1e6,2)+' mi</b><small>'+brl0(S.tot)+" a executar em "+K.nm+" meses</small></div></div>";
  /* marcos */
@@ -1777,7 +1832,7 @@ function plApr(el){var G=plGet(),P=G.P,k=P.sel||"A",S=G.S[k],K=plKpi(S,P),B=G.B;
   +"<li>Prazo total da obra: "+fm(P.prz)+" dias corridos, de "+br(P.ini)+" até o término contratual em "+br(P.przd)+". Esta previsão cobre a 1ª etapa, com foco na estrutura. A estrutura tem prioridade de caixa e de sequência; as etapas ainda sem orçamento entram nos "+fm(P.prz-K.prazo)+" dias que sobram.</li></ul></div>";
  h+="</div>";el.innerHTML=h;
  var p3=document.getElementById("plp3");if(p3){pjFix();p3Mount(p3)}
- el.querySelectorAll("[data-aps]").forEach(function(b){b.onclick=function(){plSet("sel",b.dataset.aps)}});
+ wire();
  document.getElementById("plfs").onclick=function(){var a=document.getElementById("plap");try{var q=a.requestFullscreen?a.requestFullscreen():null;if(q&&q.catch)q.catch(function(){})}catch(e){}};
  document.getElementById("plprt").onclick=function(){var c=document.getElementById("plap").cloneNode(true),img="";if(P3.st==="ready"&&P3.R){try{p3Draw();img=P3.R.domElement.toDataURL("image/png")}catch(e){}}var c3=c.querySelector("#plp3");if(c3)c3.outerHTML=img?'<img src="'+img+'" alt="Modelo 3D da fundação e contenção" style="width:100%;border:1px solid #e0e0e0">':'<p class="nt">Abra a aba Apresentação e espere o modelo 3D carregar para ele entrar no arquivo.</p>';c.querySelectorAll(".noprint").forEach(function(x){x.remove()});
   var css=Array.prototype.map.call(document.querySelectorAll("style"),function(s){return s.textContent}).join("\n");
