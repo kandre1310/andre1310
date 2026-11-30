@@ -1385,7 +1385,7 @@ var PL_LAG=[["lib","Liberação da laje para marcar o pavimento seguinte",2],["p
  ["desc","Retirada total do (re)escoramento da laje (idade)",28],["dlat","Desforma lateral de fundações/contenção",3],
  ["imp","Cura antes de impermeabilizar a contenção",7],["chp","Cura do chapisco antes do emboço",3],["cpi","Cura do contrapiso antes do revestimento",7],
  ["emb","Cura do emboço antes da pintura",28],["jun","Cura do piso industrial antes de selar juntas",28],["stq","Teste de estanqueidade da manta",3]];
-var PL_DEF={ini:"2026-11-30",meta:"2026-12-18",n:6,semi:true,usi:true,j:8.8,sab:false,hsab:8,he:50,carn:true,fx:"",bdi:true,cap:200000,capv:300000,rit:30,sel:"A",przd:"2028-10-05",
+var PL_DEF={ini:"2026-11-30",ini2:"2027-01-04",meta:"2026-12-18",n:6,semi:true,usi:true,j:8.8,sab:false,hsab:8,he:50,carn:true,fx:"",bdi:true,cap:200000,capv:300000,rit:30,sel:"A",przd:"2028-10-05",
  man:{ele:8,hid:5,lic:1},lg:{},cr:{},done:{}};
 PL_LAG.forEach(function(l){PL_DEF.lg[l[0]]=l[2]});PL_TYP.forEach(function(t){PL_DEF.cr[t[0]]=JSON.parse(JSON.stringify(t[2]))});
 for(var k0 in PL_DONE0)PL_DEF.done[k0]=1;
@@ -1505,7 +1505,9 @@ function plSched(B,P,mode){var A=B.A,M=B.M,ND=Math.max(1500,P.n*120+900),C=plCal
  function consec(d,n){d=nextW(d);for(var g=0;g<400;g++){var ok=true;for(var q=0;q<n;q++)if(!C.w[d+q]){ok=false;break}if(ok)return d;d=nextW(d+1)}return d}
  function placeFree(a,e){if(a.ms||a.done)return{s:e,fx:e,ms:!!a.ms,done:!!a.done};var s=a.ind?consec(e,a.dur):nextW(e),d=s,n=0;while(n<a.dur&&d<ND){if(C.w[d])n++;d++}return{s:s,fx:d}}
  /* 1) passe livre (sem teto) para folgas e prioridade */
- var F={};ord.forEach(function(a){F[a.id]=placeFree(a,earliest(a,F))});
+ /* só a missão do arrimo corre em dezembro; os demais serviços começam na data de retomada (ini2) */
+ var D2=Math.max(0,Math.round((Date.parse((P.ini2||P.ini)+"T00:00:00Z")-C.t0)/864e5)),e2=function(a,e){return a.pm||a.done?e:Math.max(e,D2)};
+ var F={};ord.forEach(function(a){F[a.id]=placeFree(a,e2(a,earliest(a,F)))});
  var END=0;ord.forEach(function(a){if(F[a.id].fx>END)END=F[a.id].fx});
  var LF={},succ={};A.forEach(function(a){a.d.forEach(function(d){(succ[d[0]]=succ[d[0]]||[]).push([a.id,d[1],d[2]])})});
  /* passe de volta em dias úteis: o início tarde é contado para trás pela duração, no calendário de trabalho */
@@ -1519,7 +1521,7 @@ function plSched(B,P,mode){var A=B.A,M=B.M,ND=Math.max(1500,P.n*120+900),C=plCal
  var R={},used={},day=new Float64Array(ND),dayH=new Float64Array(ND),dayM=new Float64Array(ND),warn=[],wait={},cy1=null,left=ord.slice(),guard=0;
  var capRem=function(m){return cap?cap-(used[m]||0):Infinity};
  while(left.length&&guard++<5000){var best=-1;for(var j=0;j<left.length;j++){var x=left[j];if(x.d.every(function(d){return!M[d[0]]||R[d[0]]})){var y=best<0?null:left[best],kx=x.pm?0:x.est?1:2,ky=y?(y.pm?0:y.est?1:2):9;if(best<0||kx<ky||(kx===ky&&(LF[x.id].ls<LF[y.id].ls||(LF[x.id].ls===LF[y.id].ls&&F[x.id].s<F[y.id].s))))best=j}}
-  var a=left.splice(best,1)[0],e=earliest(a,R);
+  var a=left.splice(best,1)[0],e=e2(a,earliest(a,R));
   if(rit&&a.cy0){if(a.cy===1)cy1=null;if(a.cy>1&&R["P1A"])e=Math.max(e,R["P1A"].s+(a.cy-1)*rit)}
   if(a.ms||a.done){R[a.id]={s:e,fx:e,ms:!!a.ms,done:!!a.done};continue}
   var mv={},r=rate(a)/a.dur,he=heR(a)/a.dur,d=a.ind?consec(e,a.dur):nextW(e),prog=0,s=-1,it=0;
@@ -1640,7 +1642,7 @@ function plOrc(el){var G=plGet(),P=G.P,tot=0,tos=0,done=0;ORC.forEach(function(o
 /* ---------- aba Cronograma (Gantt) ---------- */
 function plGantt(el){var G=plGet(),P=G.P;if(!V.pg)V.pg={s:P.sel||"A",z:6,f:"",c:{},sel:""};var g=V.pg;if(PLSL.indexOf(g.s)<0)g.s="A";
  var S=G.S[g.s],B=G.B,px=+g.z||6,K=plKpi(S,P),showCrit=g.s==="T"||g.s==="B",nd=S.end+14,W=nd*px;
- var h='<div class="wrap"><div class="dh-hd"><h2>Cronograma</h2><span>Início '+br(P.ini)+" · "+P.n+" lajes · dias corridos · seg–sex"+(P.sab?" + sábado (hora extra)":"")+"</span></div>";
+ var h='<div class="wrap"><div class="dh-hd"><h2>Cronograma</h2><span>Missão '+br(P.ini)+" a "+br(P.meta)+" · demais serviços a partir de "+br(P.ini2)+" · "+P.n+" lajes · dias corridos · seg–sex"+(P.sab?" + sábado (hora extra)":"")+"</span></div>";
  h+='<div class="fm"><div><div class="lb">Cenário</div>'+plPick("gs",g.s,P)+'</div><div><div class="lb">Mostrar</div><div class="seg">'+[["","Tudo"],["e","Estrutura e marcos"],["m","Só marcos"]].map(function(x){return'<button type="button" data-gf="'+x[0]+'" aria-pressed="'+(g.f===x[0])+'">'+x[1]+"</button>"}).join("")+'</div></div><div><div class="lb">Escala</div><div class="seg">'+[[3,"Mês"],[6,"Quinzena"],[12,"Semana"],[20,"Dia"]].map(function(x){return'<button type="button" data-gz="'+x[0]+'" aria-pressed="'+(px===x[0])+'">'+x[1]+"</button>"}).join("")+"</div></div>"
   +(g.s==="C"?'<label>Teto mensal (R$)<input type="number" step="10000" min="10000" id="gcap" value="'+P.capv+'"></label>':"")+"</div>";
  h+=takeMsg()+plMetaBox(G,g.s)+'<p class="nt" style="margin-top:12px">'+E(plSD(P,g.s))+" Prazo da obra: até "+br(P.przd)+" ("+fm(P.prz)+" dias corridos desde o início). Esta etapa usa "+fm(K.prazo)+" e deixa "+fm(P.prz-K.prazo)+" dias para as etapas ainda sem orçamento.</p>";
@@ -1707,7 +1709,7 @@ function plCen(el){var G=plGet(),P=G.P,S=G.S,K={};PLSL.forEach(function(k){K[k]=
  sv+="</svg>";h+='<div class="p"><h3>Curva S · % do valor executado por dia de obra</h3>'+sv+'<div class="lg">'+PLSL.map(function(k){return'<span><i style="background:'+cl[k]+'"></i>'+E(plSN(P,k,1))+" · "+fm(K[k].prazo)+" d</span>"}).join("")+"</div></div></div>";
  /* premissas */
  var inp=function(id,l,v,t,st,w){return"<label>"+l+'<input type="'+(t||"number")+'" data-pp="'+id+'" value="'+E(v)+'"'+(st?' step="'+st+'"':"")+(w?' style="width:'+w+'"':"")+"></label>"};
- h+='<div class="p"><h3>Dados gerais</h3><div class="fm">'+inp("ini","Início",P.ini,"date")+inp("n","Nº de lajes",P.n,"number","1","90px")+inp("cap","Teto do cenário 1 (R$/mês)",P.cap,"number","10000")+inp("capv","Teto do cenário variável (R$/mês)",P.capv,"number","10000")+inp("rit","Ritmo do cenário 2 (dias por laje)",P.rit,"number","1","120px")+inp("przd","Término contratual da obra",P.przd,"date")+inp("meta","Meta: arrimo concretado até",P.meta,"date")
+ h+='<div class="p"><h3>Dados gerais</h3><div class="fm">'+inp("ini","Início da obra (missão do arrimo)",P.ini,"date")+inp("ini2","Início dos demais serviços",P.ini2,"date")+inp("n","Nº de lajes",P.n,"number","1","90px")+inp("cap","Teto do cenário 1 (R$/mês)",P.cap,"number","10000")+inp("capv","Teto do cenário variável (R$/mês)",P.capv,"number","10000")+inp("rit","Ritmo do cenário 2 (dias por laje)",P.rit,"number","1","120px")+inp("przd","Término contratual da obra",P.przd,"date")+inp("meta","Meta: arrimo concretado até",P.meta,"date")
   +'<label>Teto e custos<select data-pp="bdi"><option value="1"'+(P.bdi?" selected":"")+'>com BDI (valor ao cliente)</option><option value="0"'+(!P.bdi?" selected":"")+">sem BDI (custo direto)</option></select></label></div>"
   +'<p class="nt" style="margin-top:12px">Área de cada laje: '+fm(PL_AREA,2)+" m², pelo contorno da contenção na planta de locação (27,67 × 14,69 m menos o recorte de 7,34 × 3,38 m entre P31 e P25). Os volumes de pilares, vigas, lajes e escadas do orçamento são divididos igualmente entre as "+P.n+" lajes.</p></div>";
  h+='<div class="p"><h3>Calendário</h3><div class="fm">'+'<label>Concretagem<select data-pp="usi"><option value="1"'+(P.usi!==false?" selected":"")+'>usinado com bomba (SINAPI)</option><option value="0"'+(P.usi===false?" selected":"")+'>betoneira (composição do orçamento)</option></select></label>'+'<label>1º pavimento<select data-pp="semi"><option value="1"'+(P.semi?" selected":"")+'>semi-enterrado</option><option value="0"'+(!P.semi?" selected":"")+'>pavimento comum</option></select></label>'+inp("j","Jornada seg–sex (h/dia)",P.j,"number","0.1","110px")
@@ -1724,7 +1726,7 @@ function plCen(el){var G=plGet(),P=G.P,S=G.S,K={};PLSL.forEach(function(k){K[k]=
  el.querySelectorAll("[data-psel]").forEach(function(b){b.onclick=function(){plSet("sel",b.dataset.psel)}});
  el.querySelectorAll("[data-pcs]").forEach(function(b){b.onclick=function(){V.pcs=b.dataset.pcs;saveV();render()}});
  el.querySelectorAll("[data-pp]").forEach(function(x){x.onchange=function(){var k=x.dataset.pp,v=x.value;
-  if(k==="ini"||k==="przd"||k==="meta"){if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return;plSet(k,v);return}if(k==="fx"){plSet(k,v);return}
+  if(k==="ini"||k==="ini2"||k==="przd"||k==="meta"){if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return;plSet(k,v);return}if(k==="fx"){plSet(k,v);return}
   if(k==="sab"||k==="carn"||k==="bdi"||k==="usi"||k==="semi"){plSet(k,v==="1");return}var n=+v;if(!isFinite(n)||n<0)return;
   if(k.indexOf("cr.")===0){var a=k.split(".");plSet("cr."+a[1]+"."+a.slice(2).join("."),Math.max(1,Math.round(n)));return}plSet(k,n)}});
  var rb=document.getElementById("plrst");rb.onclick=function(){if(rb.dataset.ok!=="1"){rb.dataset.ok="1";rb.textContent="Confirmar: voltar data, lajes, tetos, cura, equipes e calendário ao padrão";rb.className="";return}var sel=U.pl&&U.pl.sel,dn=U.pl&&U.pl.done;U.pl={sel:sel||"A",done:dn||{}};PLC=null;save();render()}}
@@ -1733,7 +1735,7 @@ function plCen(el){var G=plGet(),P=G.P,S=G.S,K={};PLSL.forEach(function(k){K[k]=
 function plApr(el){var G=plGet(),P=G.P,k=P.sel||"A",S=G.S[k],K=plKpi(S,P),B=G.B;
  var cap=k==="A"?P.cap:k==="C"?P.capv:0;
  var h='<div class="wrap" id="plap"><div class="dh-hd"><h2>'+E(U.cfg.title||"Clínica Pró-Visão")+" · ampliação</h2><span>Apresentação do cronograma · "+E(plSN(P,k))+'</span></div><div class="fm noprint" style="justify-content:space-between"><div><div class="lb">Cenário apresentado (muda em toda a aba)</div>'+plPick("aps",k,P)+'</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="g" id="plfs">Tela cheia</button><button type="button" id="plprt">Baixar apresentação (.html)</button></div></div>'+takeMsg();
- h+='<p class="nt" style="max-width:100ch">'+E(plSD(P,k))+" Orçamento prévio REV 01 (1ª etapa), "+P.n+" lajes maciças"+(P.semi?" (a laje 1 cobre o pavimento semi-enterrado; a laje "+P.n+" é a cobertura)":"")+", concreto "+(P.usi!==false?"usinado com bomba":"em betoneira")+", início em "+br(P.ini)+".</p>";
+ h+='<p class="nt" style="max-width:100ch">'+E(plSD(P,k))+" Orçamento prévio REV 01 (1ª etapa), "+P.n+" lajes maciças"+(P.semi?" (a laje 1 cobre o pavimento semi-enterrado; a laje "+P.n+" é a cobertura)":"")+". Concreto "+(P.usi!==false?"usinado com bomba":"em betoneira")+". Missão do arrimo de "+br(P.ini)+" a "+br(P.meta)+"; os demais serviços começam em "+br(P.ini2)+".</p>";
  h+='<div class="k"><div><span>Prazo desta etapa</span><b>'+fm(K.prazo)+' dias</b><small>'+br(P.ini)+" → "+plDay(S,K.fim)+" · prazo da obra até "+br(P.przd)+", sobram "+fm(P.prz-K.prazo)+'</small></div><div><span>Estrutura pronta (prioridade)</span><b>dia '+fm(K.est+1)+"</b><small>"+plDay(S,K.est)+'</small></div><div><span>Desembolso mensal</span><b>'+fm(K.med/1000)+' mil</b><small>média sem a missão do arrimo ('+brl0(K.mis)+') · pico '+fm(K.mx/1000)+" mil em "+(K.mk?plMonN(K.mk):"")+'</small></div><div><span>Valor da etapa</span><b>'+fm(S.tot/1e6,2)+' mi</b><small>'+brl0(S.tot)+" a executar em "+K.nm+" meses</small></div></div>";
  /* marcos */
  var MS=B.A.filter(function(a){return a.ms&&(a.lj||a.big||a.id==="MF")&&S.R[a.id]}).sort(function(a,b){return plMs(a,S.R[a.id])-plMs(b,S.R[b.id])}),span=S.end,L=40,Wt=1000;
@@ -1745,6 +1747,10 @@ function plApr(el){var G=plGet(),P=G.P,k=P.sel||"A",S=G.S[k],K=plKpi(S,P),B=G.B;
  h+='<div class="tw"><table><thead><tr><th>Marco</th><th class="r">Dia da obra</th><th>Data</th><th class="r">Desde o marco anterior</th></tr></thead><tbody>';var pd=null;
  MS.forEach(function(a){var r=S.R[a.id];if(!r)return;var d=plMs(a,r);h+="<tr><td>"+E(a.nm)+'</td><td class="r">'+fm(d+1)+"</td><td>"+plDay(S,d)+'</td><td class="r">'+(pd==null?"–":"+"+(d-pd)+" dias")+"</td></tr>";pd=d});
  h+="</tbody></table></div></div>";
+ /* modelo 3D da fundação e contenção (mesmo modelo da aba Projeto 3D) */
+ h+='<div class="p"><h3>Fundação e contenção em 3D: o que temos de projeto até agora</h3><p class="nt" style="max-width:none">Pranchas CONT-01 a 06 (R0 de 23/11/2026 e R1 de 25/11/2026): sapatas, arranques, pilares, paredes PAR1 a PAR3 e esperas das vigas. Arraste para girar, use a roda ou o gesto de pinça para aproximar. As cores mostram o executado marcado na aba Projeto 3D.</p>'
+  +'<div class="lg" style="margin:0 0 10px"><span><i style="background:'+PJC.ok+'"></i>Executado</span><span><i style="background:'+PJC.part+'"></i>Em execução</span><span><i style="background:'+PJC.pend+'"></i>A executar</span><span><i style="background:#da1e28"></i>Esperas das vigas 20x40</span><span><i style="background:#8d8d8d;opacity:.4"></i>Prédio existente (vizinho)</span><span>Missão: arrimo concretado até '+br(P.meta)+" (previsto "+plDay(S,plArr(S))+")</span></div>"
+  +'<div class="pjv" id="plp3" style="border:1px solid var(--line)"></div></div>';
  /* resumo por etapa */
  var gm={},go=[];B.A.forEach(function(a){if(a.done||a.ms)return;var r=S.R[a.id];if(!r)return;var m=plMacro(a.g);if(!gm[m]){gm[m]={s:1e9,f:0,c:0};go.push(m)}var x=gm[m];if(r.s<x.s)x.s=r.s;if(r.fx>x.f)x.f=r.fx;x.c+=P.bdi?a.c:a.cs});
  var Ws=1000,Ls=230,sv2='<svg viewBox="0 0 '+Ws+" "+(go.length*30+34)+'" style="width:100%;min-width:720px;height:auto" role="img" aria-label="Cronograma resumido por etapa">';
@@ -1769,9 +1775,10 @@ function plApr(el){var G=plGet(),P=G.P,k=P.sel||"A",S=G.S[k],K=plKpi(S,P),B=G.B;
   +"<li>O aço está incluso nas composições de concreto armado (80 kg/m³).</li>"
   +"<li>Prazo total da obra: "+fm(P.prz)+" dias corridos, de "+br(P.ini)+" até o término contratual em "+br(P.przd)+". Esta previsão cobre a 1ª etapa, com foco na estrutura. A estrutura tem prioridade de caixa e de sequência; as etapas ainda sem orçamento entram nos "+fm(P.prz-K.prazo)+" dias que sobram.</li></ul></div>";
  h+="</div>";el.innerHTML=h;
+ var p3=document.getElementById("plp3");if(p3){pjFix();p3Mount(p3)}
  el.querySelectorAll("[data-aps]").forEach(function(b){b.onclick=function(){plSet("sel",b.dataset.aps)}});
  document.getElementById("plfs").onclick=function(){var a=document.getElementById("plap");try{var q=a.requestFullscreen?a.requestFullscreen():null;if(q&&q.catch)q.catch(function(){})}catch(e){}};
- document.getElementById("plprt").onclick=function(){var c=document.getElementById("plap").cloneNode(true);c.querySelectorAll(".noprint").forEach(function(x){x.remove()});
+ document.getElementById("plprt").onclick=function(){var c=document.getElementById("plap").cloneNode(true),img="";if(P3.st==="ready"&&P3.R){try{p3Draw();img=P3.R.domElement.toDataURL("image/png")}catch(e){}}var c3=c.querySelector("#plp3");if(c3)c3.outerHTML=img?'<img src="'+img+'" alt="Modelo 3D da fundação e contenção" style="width:100%;border:1px solid #e0e0e0">':'<p class="nt">Abra a aba Apresentação e espere o modelo 3D carregar para ele entrar no arquivo.</p>';c.querySelectorAll(".noprint").forEach(function(x){x.remove()});
   var css=Array.prototype.map.call(document.querySelectorAll("style"),function(s){return s.textContent}).join("\n");
   var doc='<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cronograma Pró-Visão · '+E(plSN(P,k,1))+'</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;600&family=IBM+Plex+Mono:wght@400;500&display=swap"><style>'+css+'\nbody{display:block!important;padding:24px;background:var(--bg)}#prt{display:block!important}@media print{body{padding:0}@page{size:A4 landscape;margin:10mm}#prt .p{break-inside:avoid}}</style></head><body><div id="prt">'+c.innerHTML+'<p class="nt">Gerado pelo Painel Pró-Visão em '+br(today())+'. Abra no navegador e use Imprimir para gerar o PDF.</p></div></body></html>';
   if(!DL){msg("Este navegador não permite baixar o arquivo daqui. Abra o painel pelo claude.ai com sua conta.",1);render();return}
