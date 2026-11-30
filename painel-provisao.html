@@ -1400,7 +1400,7 @@ var PL_LAG=[["lib","Liberação da laje para marcar o pavimento seguinte",2],["p
  ["desc","Retirada total do (re)escoramento da laje (idade)",28],["dlat","Desforma lateral de fundações/contenção",3],
  ["imp","Cura antes de impermeabilizar a contenção",7],["chp","Cura do chapisco antes do emboço",3],["cpi","Cura do contrapiso antes do revestimento",7],
  ["emb","Cura do emboço antes da pintura",28],["jun","Cura do piso industrial antes de selar juntas",28],["stq","Teste de estanqueidade da manta",3]];
-var PL_DEF={ini:"2026-11-30",ini2:"2027-01-04",meta:"2026-12-18",n:6,semi:true,usi:true,j:8.8,sab:false,hsab:8,he:50,carn:true,fx:"",bdi:true,cap:200000,capv:300000,rit:30,sel:"A",przd:"2028-10-05",
+var PL_DEF={ini:"2026-11-30",ini2:"2027-01-04",meta:"2026-12-18",n:7,semi:false,cob:true,usi:true,j:8.8,sab:false,hsab:8,he:50,carn:true,fx:"",bdi:true,cap:200000,capv:300000,rit:30,sel:"A",przd:"2028-10-05",
  man:{ele:8,hid:5,lic:1},lg:{},cr:{},done:{}};
 PL_LAG.forEach(function(l){PL_DEF.lg[l[0]]=l[2]});PL_TYP.forEach(function(t){PL_DEF.cr[t[0]]=JSON.parse(JSON.stringify(t[2]))});
 for(var k0 in PL_DONE0)PL_DEF.done[k0]=1;
@@ -1418,6 +1418,8 @@ function plPart(i,frac,part,hf){hf=hf||1;var o=plIt(i),q=o[5]*frac,pu=o[6],t=o[8
 function plBuild(P){var A=[],M={},N=P.n;PL_USE=P.usi!==false;
  /* pavimentos: com semi-enterrado, o 1º pavimento é o semi-enterrado (sob a laje 1) e a última laje é a cobertura */
  var PN=function(p){return P.semi&&p===1?"semi-enterrado":"pav. "+(P.semi?p-1:p)};
+ /* com laje de cobertura: a laje k é o piso do pavimento k e a última é a cobertura; o pavimento p é liberado pela laje acima dele (p+1) */
+ var NP=P.cob&&!P.semi?N-1:N,GT=function(p){return P.cob&&!P.semi?"D"+(p+1):"D"+p};
  function add(id,nm,g,typ,parts,deps,x){var a={id:id,nm:nm,g:g,typ:typ,p:parts||[],d:deps||[],c:0,cs:0,mo:0,mob:0,r:{}};if(x)for(var k in x)a[k]=x[k];
   a.p.forEach(function(p){a.c+=p.c;a.cs+=p.cs;a.mo+=p.mo;a.mob+=p.mob;for(var k in p.r)a.r[k]=(a.r[k]||0)+p.r[k]});
   if(a.ms)a.dur=0;else if(a.man!=null)a.dur=Math.max(1,Math.round(a.man));else{var cr=P.cr[typ]||{},h=0;a.lim="";
@@ -1460,34 +1462,36 @@ function plBuild(P){var A=[],M={},N=P.n;PL_USE=P.usi!==false;
   add("L"+k+"F","Vigas, laje e escada "+k+" · fôrma e escoramento",g,"frm",[plPart("4.2.1",fr,"frm"),plPart("4.3.1",fr,"frm"),plPart("4.4.1",fr,"frm")],[FS("P"+k+"C",L.pil)],{cy:k});
   add("L"+k+"A","Vigas, laje e escada "+k+" · armação",g,"arm",[plPart("4.2.1",fr,"arm"),plPart("4.3.1",fr,"arm"),plPart("4.4.1",fr,"arm")],[FS("L"+k+"F")],{cy:k});
   add("L"+k+"C","Vigas, laje e escada "+k+" · concretagem",g,"cnc",[plPart("4.2.1",fr,"cnc"),plPart("4.3.1",fr,"cnc"),plPart("4.4.1",fr,"cnc")],[FS("L"+k+"A")],{cy:k,ind:1});
-  add("M"+k,"Laje "+k+(P.semi&&k===1?" (teto do semi-enterrado)":k===N?" (cobertura)":"")+" concretada","Marcos",null,[],[FS("L"+k+"C")],{ms:1,lj:k});
+  add("M"+k,"Laje "+k+(P.semi&&k===1?" (teto do semi-enterrado)":k===N?" (cobertura)":(P.cob&&!P.semi?" (piso do pav. "+k+")":""))+" concretada","Marcos",null,[],[FS("L"+k+"C")],{ms:1,lj:k});
   add("D"+k,"Laje "+k+" desescorada ("+L.desc+" d)","Marcos",null,[],[FS("L"+k+"C",L.desc)],{ms:1,dk:k})}
  add("ME","Estrutura concluída","Marcos",null,[],[FS("L"+N+"C")],{ms:1,big:1});
  add("R1","Rampas · fôrma","Rampas","frm",[plPart("4.5.1",1,"frm")],[FS("T4")]);
  add("R2","Rampas · armação","Rampas","arm",[plPart("4.5.1",1,"arm")],[FS("R1")]);
  add("R3","Rampas · concretagem","Rampas","cnc",[plPart("4.5.1",1,"cnc")],[FS("R2")]);
- add("I1","Piso industrial armado 12 cm com polimento","Piso térreo","pind",[plPart("3.1.1",1),plPart("3.1.2",1)],[FS("T4"),FS("D1"),FS("C4")],{ind:1});
- add("I3","Tratamento de juntas serradas","Piso térreo","jun",[plPart("3.1.3",1)],[FS("I1",L.jun)]);
+ /* piso do semi-enterrado (fora da projeção da torre): última concretagem da obra, depois da estrutura concluída */
+ add("I1","Piso do semi-enterrado · piso industrial 12 cm com polimento","Semi-enterrado","pind",[plPart("3.1.1",1),plPart("3.1.2",1)],[FS("T4"),FS("ME"),FS("C4")],{ind:1});
+ add("I3","Piso do semi-enterrado · tratamento de juntas serradas","Semi-enterrado","jun",[plPart("3.1.3",1)],[FS("I1",L.jun)]);
  /* acabamentos por pavimento (equipe única que sobe pavimento a pavimento) */
- for(var p=1;p<=N;p++){var gp=P.semi&&p===1?"Pavimento semi-enterrado":"Pavimento "+(P.semi?p-1:p),q=function(s){return s+p},prv=function(s){return p>1?[FS(s+(p-1))]:[]};
-  add(q("AL"),"Alvenaria · "+PN(p),gp,"alv",[plPart("5.1",fr)],[FS("D"+p)].concat(prv("AL")),{pv:p});
-  add(q("EL"),"Instalações elétricas · "+PN(p),gp,null,[plPart("11.2",fr)],[FS(q("AL"))].concat(prv("EL")),{pv:p,man:P.man.ele});
-  add(q("HI"),"Instalações hidrossanitárias · "+PN(p),gp,null,[plPart("11.1",fr)],[FS(q("AL"))].concat(prv("HI")),{pv:p,man:P.man.hid});
-  add(q("CH"),"Chapisco de fachada · "+PN(p),gp,"rev",[plPart("5.2",fr)],[FS(q("AL"))].concat(prv("CH")),{pv:p});
-  add(q("EM"),"Emboço de fachada · "+PN(p),gp,"rev",[plPart("5.3",fr)],[FS(q("CH"),L.chp)].concat(prv("EM")),{pv:p});
-  add(q("IM"),"Manta asfáltica · "+PN(p),gp,"imp",[plPart("6.1",fr)],[FS(q("EL")),FS(q("HI"))].concat(prv("IM")),{pv:p});
-  add(q("PM"),"Proteção mecânica · "+PN(p),gp,"cpi",[plPart("6.2",fr)],[FS(q("IM"),L.stq)].concat(prv("PM")),{pv:p});
-  add(q("CP"),"Contrapiso · "+PN(p),gp,"cpi",[plPart("9.1",fr)],[FS(q("PM"))].concat(prv("CP")),{pv:p});
-  add(q("PI"),"Granito e porcelanato · "+PN(p),gp,"pis",[plPart("9.2",fr),plPart("9.3",fr)],[FS(q("CP"),L.cpi)].concat(prv("PI")),{pv:p});
-  add(q("ES"),"Esquadrias e vidros · "+PN(p),gp,"esq",["7.1","7.2","7.3","7.4","7.5","7.6"].map(function(i){return plPart(i,fr)}),[FS(q("EM"))].concat(prv("ES")),{pv:p});
-  add(q("PT"),"Pintura interna e externa · "+PN(p),gp,"pin",[plPart("8.1",fr),plPart("8.2",fr)],[FS(q("EM"),L.emb),FS(q("ES")),FS(q("PI"))].concat(prv("PT")),{pv:p})}
+ var fp=1/NP;
+ for(var p=1;p<=NP;p++){var gp=P.semi&&p===1?"Pavimento semi-enterrado":"Pavimento "+(P.semi?p-1:p),q=function(s){return s+p},prv=function(s){return p>1?[FS(s+(p-1))]:[]};
+  add(q("AL"),"Alvenaria · "+PN(p),gp,"alv",[plPart("5.1",fp)],[FS(GT(p))].concat(prv("AL")),{pv:p});
+  add(q("EL"),"Instalações elétricas · "+PN(p),gp,null,[plPart("11.2",fp)],[FS(q("AL"))].concat(prv("EL")),{pv:p,man:P.man.ele});
+  add(q("HI"),"Instalações hidrossanitárias · "+PN(p),gp,null,[plPart("11.1",fp)],[FS(q("AL"))].concat(prv("HI")),{pv:p,man:P.man.hid});
+  add(q("CH"),"Chapisco de fachada · "+PN(p),gp,"rev",[plPart("5.2",fp)],[FS(q("AL"))].concat(prv("CH")),{pv:p});
+  add(q("EM"),"Emboço de fachada · "+PN(p),gp,"rev",[plPart("5.3",fp)],[FS(q("CH"),L.chp)].concat(prv("EM")),{pv:p});
+  add(q("IM"),"Manta asfáltica · "+PN(p),gp,"imp",[plPart("6.1",fp)],[FS(q("EL")),FS(q("HI"))].concat(prv("IM")),{pv:p});
+  add(q("PM"),"Proteção mecânica · "+PN(p),gp,"cpi",[plPart("6.2",fp)],[FS(q("IM"),L.stq)].concat(prv("PM")),{pv:p});
+  add(q("CP"),"Contrapiso · "+PN(p),gp,"cpi",[plPart("9.1",fp)],[FS(q("PM"))].concat(prv("CP")),{pv:p});
+  add(q("PI"),"Granito e porcelanato · "+PN(p),gp,"pis",[plPart("9.2",fp),plPart("9.3",fp)],[FS(q("CP"),L.cpi)].concat(prv("PI")),{pv:p});
+  add(q("ES"),"Esquadrias e vidros · "+PN(p),gp,"esq",["7.1","7.2","7.3","7.4","7.5","7.6"].map(function(i){return plPart(i,fp)}),[FS(q("EM"))].concat(prv("ES")),{pv:p});
+  add(q("PT"),"Pintura interna e externa · "+PN(p),gp,"pin",[plPart("8.1",fp),plPart("8.2",fp)],[FS(q("EM"),L.emb),FS(q("ES")),FS(q("PI"))].concat(prv("PT")),{pv:p})}
  add("U5","Muro de divisa em alvenaria (h 2,50 m)","Urbanização","urb",[plPart("10.5",1)],[FS("T4")]);
  add("U3","Calçada de concreto armado 8 cm","Urbanização","urb",[plPart("10.3",1)],[FS("ME"),FS("I1")]);
  add("U1","Piso tátil","Urbanização","urb",[plPart("10.1",1)],[FS("U3",3)]);
  add("U2","Plantio de grama","Urbanização","urb",[plPart("10.2",1)],[FS("U3")]);
  add("U6","Grelha em cantoneira","Urbanização","urb",[plPart("10.6",1)],[FS("U3")]);
  add("U4","Impermeabilização de calhas e reservatórios","Urbanização","imp",[plPart("10.4",1)],[FS("L"+N+"C",L.imp)]);
- add("PP","Pintura acrílica de piso","Acabamento final","pin",[plPart("8.3",1)],[FS("PT"+N),FS("I3")]);
+ add("PP","Pintura acrílica de piso","Acabamento final","pin",[plPart("8.3",1)],[FS("PT"+NP),FS("I3")]);
  add("LF","Limpeza final da obra","Acabamento final","lim",[plPart("12.1",1)],[FS("PP"),FS("U1"),FS("U2"),FS("U6"),FS("U4"),FS("U5"),FS("R3")]);
  add("MO","Obra concluída","Marcos",null,[],[FS("LF")],{ms:1,big:1});
  /* missão do arrimo (meta 18/12/2026): o marco e tudo o que vem antes dele ficam fora dos cenários — data própria, sem teto de caixa e sem ritmo */
@@ -1641,7 +1645,7 @@ function plOrc(el){var G=plGet(),P=G.P,tot=0,tos=0,done=0;ORC.forEach(function(o
  h+='<div class="p" style="border-left:3px solid var(--bad)"><h3>Pontos críticos do orçamento (leia antes de apresentar)</h3><ol class="nt" style="max-width:none;padding-left:18px;margin:0;display:grid;gap:8px">'
   +"<li><b>O aço já está orçado.</b> As composições SEDOP de concreto armado (051286 e 051287) trazem a auxiliar 050038 com 80 kg/m³ (armador 0,08 h/kg, servente 0,14 h/kg, aço D00425 a R$ 6,77/kg com 10% de perda). São "+fm(vcon,2)+" m³ × 80 = <b>"+fm(vcon*80,1)+" kg</b>. Nada foi somado por fora, para não contar o aço duas vezes (opção a).</li>"
   +"<li><b>Lajes subdimensionadas para "+P.n+" lajes maciças.</b> 110,44 m³ ÷ "+P.n+" lajes ÷ "+fm(PL_AREA,2)+" m² = <b>"+fm(eq,1)+" cm</b> de espessura média. A NBR 6118 (13.2.4.1) pede no mínimo 8 cm em laje de piso. Só com h = 10 cm seriam "+fm(h10,1)+" m³, ou seja, mais "+fm(h10-110.44,1)+" m³ e <b>+"+brl0(dif)+"</b> com BDI. O cronograma usa a quantidade do orçamento, como pedido. Quando o projeto chegar, atualize as quantidades.</li>"
-  +"<li><b>Acabamentos para cerca de 2 pavimentos.</b> Contrapiso, manta e limpeza têm 745,11 m², o que dá 1,95 × "+fm(PL_AREA,2)+" m². A alvenaria tem 380,43 m² no total. Com "+P.n+" pavimentos, as durações dos acabamentos saem curtas na mesma proporção.</li>"
+  +"<li><b>Acabamentos para cerca de 2 pavimentos.</b> Contrapiso, manta e limpeza têm 745,11 m², o que dá 1,95 × "+fm(PL_AREA,2)+" m². A alvenaria tem 380,43 m² no total. Com "+(P.semi?P.n:P.n-1)+" pavimentos, as durações dos acabamentos saem curtas na mesma proporção.</li>"
   +"<li><b>Contenção: orçamento × projeto.</b> Concreto 48,00 m³ orçado contra 45,72 m³ de projeto (sapatas 27,01 + pilares 3,22 + paredes CONT-06 15,49). Aço 3.840 kg (48 × 80) contra 3.565,6 kg (CONT-02 a 05: 2.000,4 + CONT-06: 1.565,2). Fôrma 432 m² contra 304,9 m².</li>"
   +""+(P.usi!==false?"<li><b>Concreto usinado com bomba.</b> As durações de concretagem usam SINAPI 10/2026: 103672 em pilares (servente 1,345 h/m³), 103675 em vigas e lajes maciças (servente 0,826, pedreiro 0,753 h/m³) e 103673 em sapatas, paredes e rampas (servente 1,345 h/m³). O custo continua na composição do orçamento (SEDOP 050736, concreto em betoneira, servente 10,5 h/m³) até a revisão da composição.</li>":"<li><b>Concreto em betoneira</b> (SEDOP 050736: servente 10,5 h/m³), como no orçamento.</li>")+""
   +"<li><b>Instalações elétricas e hidrossanitárias são verba</b> (R$ 187.500,00 com BDI), sem coeficiente de produção. A duração por pavimento é manual, na aba Cenários.</li></ol></div>";
@@ -1728,7 +1732,7 @@ function plCen(el){var G=plGet(),P=G.P,S=G.S,K={};PLSL.forEach(function(k){K[k]=
  h+='<div class="p"><h3>Dados gerais</h3><div class="fm">'+inp("ini","Início da obra (missão do arrimo)",P.ini,"date")+inp("ini2","Início dos demais serviços",P.ini2,"date")+inp("n","Nº de lajes",P.n,"number","1","90px")+inp("cap","Teto do cenário 1 (R$/mês)",P.cap,"number","10000")+inp("capv","Teto do cenário variável (R$/mês)",P.capv,"number","10000")+inp("rit","Ritmo do cenário 2 (dias por laje)",P.rit,"number","1","120px")+inp("przd","Término contratual da obra",P.przd,"date")+inp("meta","Meta: arrimo concretado até",P.meta,"date")
   +'<label>Teto e custos<select data-pp="bdi"><option value="1"'+(P.bdi?" selected":"")+'>com BDI (valor ao cliente)</option><option value="0"'+(!P.bdi?" selected":"")+">sem BDI (custo direto)</option></select></label></div>"
   +'<p class="nt" style="margin-top:12px">Área de cada laje: '+fm(PL_AREA,2)+" m², pelo contorno da contenção na planta de locação (27,67 × 14,69 m menos o recorte de 7,34 × 3,38 m entre P31 e P25). Os volumes de pilares, vigas, lajes e escadas do orçamento são divididos igualmente entre as "+P.n+" lajes.</p></div>";
- h+='<div class="p"><h3>Calendário</h3><div class="fm">'+'<label>Concretagem<select data-pp="usi"><option value="1"'+(P.usi!==false?" selected":"")+'>usinado com bomba (SINAPI)</option><option value="0"'+(P.usi===false?" selected":"")+'>betoneira (composição do orçamento)</option></select></label>'+'<label>1º pavimento<select data-pp="semi"><option value="1"'+(P.semi?" selected":"")+'>semi-enterrado</option><option value="0"'+(!P.semi?" selected":"")+'>pavimento comum</option></select></label>'+inp("j","Jornada seg–sex (h/dia)",P.j,"number","0.1","110px")
+ h+='<div class="p"><h3>Calendário</h3><div class="fm">'+'<label>Concretagem<select data-pp="usi"><option value="1"'+(P.usi!==false?" selected":"")+'>usinado com bomba (SINAPI)</option><option value="0"'+(P.usi===false?" selected":"")+'>betoneira (composição do orçamento)</option></select></label>'+'<label>Semi-enterrado<select data-pp="semi"><option value="0"'+(!P.semi?" selected":"")+'>fora da torre · piso por último</option><option value="1"'+(P.semi?" selected":"")+'>sob a laje 1</option></select></label>'+inp("j","Jornada seg–sex (h/dia)",P.j,"number","0.1","110px")
   +'<label>Sábado<select data-pp="sab"><option value="0"'+(!P.sab?" selected":"")+'>não produz</option><option value="1"'+(P.sab?" selected":"")+">produz em hora extra</option></select></label>"+inp("he","Adicional de hora extra (%)",P.he,"number","5","110px")
   +'<label>Carnaval<select data-pp="carn"><option value="1"'+(P.carn?" selected":"")+'>sem produção</option><option value="0"'+(!P.carn?" selected":"")+">dia normal</option></select></label>"+inp("fx","Outras datas sem produção (dd/mm/aaaa)",P.fx,"text","","320px")+"</div>"
   +'<p class="nt" style="margin-top:12px">Feriados já considerados: nacionais (inclusive Sexta-feira Santa, Corpus Christi e 20/11), do Amapá (19/03, 13/09, 05/10) e de Macapá (04/02). Cura e prazos de desforma correm em dias corridos, inclusive fim de semana e feriado.</p></div>';
@@ -1777,7 +1781,7 @@ function plSint(G,k){var P=G.P,S=G.S[k],K=plKpi(S,P),B=G.B,cap=k==="A"?P.cap:k==
  var f2='<section class="fol">'+hd("Desembolso mensal",2)
   +'<div class="fkp">'+kp("Desembolso mensal",brl0(cap||K.mx),cap?"teto do cenário · "+plNcap(S,cap)+" de "+K.nm+" meses no teto":"pico do cenário")+kp("Missão do arrimo",brl0(K.mis),"dez/26 · fora do teto")+kp("Total a executar",brl0(tot),(P.bdi?"com":"sem")+" BDI")+kp("Meses",fm(S.mon.filter(function(m){return m.v>0.5}).length),plMonN(S.mon[0].k)+" a "+plMonN(S.mon[S.mon.length-1].k))+"</div>"
   +'<div class="fg2"><div>'+plChart(S,P,cap,{lab:true})+'<table class="ftb" style="margin-top:10px"><thead><tr><th>Etapa</th><th>Período</th><th class="r">Valor (R$ mil)</th><th class="r">%</th></tr></thead><tbody>'+go.map(function(m){var x=gm[m];return"<tr><td>"+E(m)+"</td><td>"+plDay(S,x.s).slice(0,5)+"/"+plDay(S,x.s).slice(8)+" a "+plDay(S,x.f-1).slice(0,5)+"/"+plDay(S,x.f-1).slice(8)+'</td><td class="r">'+fm(x.c/1000,1)+'</td><td class="r">'+fm(x.c/tot*100,1)+"%</td></tr>"}).join("")+"</tbody></table></div>"+'<table class="ftb"><thead><tr><th>Mês</th><th class="r">Missão</th><th class="r">Cenário</th><th class="r">No mês</th><th class="r">Acumulado</th><th class="r">%</th></tr></thead><tbody>'+rows+"</tbody></table></div>"
-  +'<div class="fnt">Valores em R$ mil '+(P.bdi?"com":"sem")+" BDI, pelo serviço executado no mês (medição). A missão do arrimo é paga à parte do teto. Orçamento prévio com "+P.n+" lajes maciças e concreto "+(P.usi!==false?"usinado":"em betoneira")+".</div></section>";
+  +'<div class="fnt">Valores em R$ mil '+(P.bdi?"com":"sem")+" BDI, pelo serviço executado no mês (medição). A missão do arrimo é paga à parte do teto. Orçamento prévio com "+P.n+" lajes maciças ("+(P.semi?"laje 1 sobre o semi-enterrado":(P.n-1)+" pavimentos + cobertura; piso do semi-enterrado por último")+") e concreto "+(P.usi!==false?"usinado":"em betoneira")+".</div></section>";
  return'<div class="fwr">'+f1+f2+"</div>"}
 function plSintDoc(G,k){var css=Array.prototype.map.call(document.querySelectorAll("style"),function(s){return s.textContent}).join("\n");
  return'<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cronograma e desembolso · '+E(plSN(G.P,k,1))+'</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;600&display=swap"><style>'+css+'\nbody{display:block!important;background:#e0e0e0;padding:16px}.fwr{overflow:visible}@media print{body{background:#fff;padding:0}@page{size:A4 landscape;margin:0}.fol{box-shadow:none;margin:0;width:297mm;max-width:none;height:210mm;aspect-ratio:auto;break-after:page}}</style></head><body>'+plSint(G,k)+"</body></html>"}
@@ -1791,7 +1795,7 @@ function plApr(el){var G=plGet(),P=G.P,k=P.sel||"A",S=G.S[k],K=plKpi(S,P),B=G.B;
    DL.save({filename:"cronograma-desembolso-provisao-"+k+"-"+today()+".html",data:doc}).then(function(){msg("Folhas salvas. Abra o arquivo no navegador e imprima em A4 paisagem.");render()},function(e){if(e&&e.code==="declined")return;msg("Não foi possível salvar o arquivo. Tente de novo.",1);render()})};return}
  var cap=k==="A"?P.cap:k==="C"?P.capv:0;
  var h='<div class="wrap" id="plap"><div class="dh-hd"><h2>'+E(U.cfg.title||"Clínica Pró-Visão")+" · ampliação</h2><span>Apresentação do cronograma · "+E(plSN(P,k))+'</span></div><div class="fm noprint" style="justify-content:space-between"><div style="display:flex;gap:16px;flex-wrap:wrap">'+tg+'<div><div class="lb">Cenário apresentado (muda em toda a aba)</div>'+plPick("aps",k,P)+'</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="g" id="plfs">Tela cheia</button><button type="button" id="plprt">Baixar apresentação (.html)</button></div></div>'+takeMsg();
- h+='<p class="nt" style="max-width:100ch">'+E(plSD(P,k))+" Orçamento prévio REV 01 (1ª etapa), "+P.n+" lajes maciças"+(P.semi?" (a laje 1 cobre o pavimento semi-enterrado; a laje "+P.n+" é a cobertura)":"")+". Concreto "+(P.usi!==false?"usinado com bomba":"em betoneira")+". Missão do arrimo de "+br(P.ini)+" a "+br(P.meta)+"; os demais serviços começam em "+br(P.ini2)+".</p>";
+ h+='<p class="nt" style="max-width:100ch">'+E(plSD(P,k))+" Orçamento prévio REV 01 (1ª etapa), "+P.n+" lajes maciças"+(P.semi?" (a laje 1 cobre o pavimento semi-enterrado; a laje "+P.n+" é a cobertura)":" ("+(P.n-1)+" pavimentos e laje de cobertura; o piso do semi-enterrado, fora da torre, é a última concretagem)")+". Concreto "+(P.usi!==false?"usinado com bomba":"em betoneira")+". Missão do arrimo de "+br(P.ini)+" a "+br(P.meta)+"; os demais serviços começam em "+br(P.ini2)+".</p>";
  h+='<div class="k"><div><span>Prazo desta etapa</span><b>'+fm(K.prazo)+' dias</b><small>'+br(P.ini)+" → "+plDay(S,K.fim)+" · prazo da obra até "+br(P.przd)+", sobram "+fm(P.prz-K.prazo)+'</small></div><div><span>Estrutura pronta (prioridade)</span><b>dia '+fm(K.est+1)+"</b><small>"+plDay(S,K.est)+'</small></div><div><span>Desembolso mensal '+(P.bdi?"com":"sem")+' BDI</span><b>'+fm((cap||K.mx)/1000)+' mil</b><small>'+(cap?"teto do cenário, atingido em "+plNcap(S,cap)+" de "+K.nm+" meses":"pico, em "+(K.mk?plMonN(K.mk):""))+" · média "+fm(K.med/1000)+" mil (partida e término são menores) · missão do arrimo à parte: "+brl0(K.mis)+'</small></div><div><span>Valor da etapa</span><b>'+fm(S.tot/1e6,2)+' mi</b><small>'+brl0(S.tot)+" a executar em "+K.nm+" meses</small></div></div>";
  /* marcos */
  var MS=B.A.filter(function(a){return a.ms&&(a.lj||a.big||a.id==="MF")&&S.R[a.id]}).sort(function(a,b){return plMs(a,S.R[a.id])-plMs(b,S.R[b.id])}),span=S.end,L=40,Wt=1000;
