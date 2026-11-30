@@ -1424,7 +1424,7 @@ function plBuild(P){var A=[],M={},N=P.n;PL_USE=P.usi!==false;
   a.p.forEach(function(p){a.c+=p.c;a.cs+=p.cs;a.mo+=p.mo;a.mob+=p.mob;for(var k in p.r)a.r[k]=(a.r[k]||0)+p.r[k]});
   if(a.ms)a.dur=0;else if(a.man!=null)a.dur=Math.max(1,Math.round(a.man));else{var cr=P.cr[typ]||{},h=0;a.lim="";
    for(var k in a.r){var n=+cr[k]||1,v=a.r[k]/(n*P.j);if(v>h){h=v;a.lim=k}}a.dh=h;a.dur=Math.max(1,Math.ceil(h-1e-9))}
-  a.done=a.p.length&&a.p.every(function(p){return P.done[p.i]});a.est=/^(Missão|Movimento de terra|Infraestrutura|Contenção|Estrutura|Rampas)/.test(g)||(!!a.ms&&id!=="MO");A.push(a);M[id]=a;return a}
+  a.done=a.p.length&&a.p.every(function(p){return P.done[p.i]});a.est=/^(Missão|Movimento de terra|Infraestrutura|Contenção|Impermeabilização do arrimo|Estrutura|Rampas)/.test(g)||(!!a.ms&&id!=="MO");A.push(a);M[id]=a;return a}
  var FS=function(id,l){return[id,"FS",l||0]},SS=function(id,l){return[id,"SS",l||0]},L=P.lg;
  /* preliminares */
  ["1.1","1.2","1.4","1.5","1.6"].forEach(function(i){var o=plIt(i);add("P"+i,o[3].split(/[.,(]/)[0].trim().slice(0,46),"Serviços preliminares",null,[plPart(i,1)],[],{man:1})});
@@ -1434,7 +1434,7 @@ function plBuild(P){var A=[],M={},N=P.n;PL_USE=P.usi!==false;
  /* contenção (muro de arrimo): custo pelo orçamento (3.2.1, 48 m³) e duração pelo projeto CONT-03 a 06.
     sapatas: escavação 57,63 m³ · lastro 5 cm em 38,42 m² · fôrma 73,77 m² · aço 1.447,6 kg · concreto 27,01 m³
     pilares + paredes: fôrma 231,13 m² · aço 2.118,1 kg · concreto 18,71 m³ (projeto: fôrma 304,9 · aço 3.565,6 · concreto 45,72) */
- var CQ={frm:[73.77,231.13],arm:[1447.56,2118.06],cnc:[27.01,18.71]},CT={frm:304.9,arm:3565.62,cnc:45.72},HF={frm:304.9/432,arm:3565.62/3840,cnc:45.72/48},cp=function(k,j){return plPart("3.2.1",CQ[k][j]/CT[k],k,HF[k])},G0="Contenção (muro de arrimo)",GM="Missão arrimo · até 18/12 (fora dos cenários)",fe=57.63/139.2,fl=1.921/6.32;
+ var CQ={frm:[73.77,231.13],arm:[1447.56,2118.06],cnc:[27.01,18.71]},CT={frm:304.9,arm:3565.62,cnc:45.72},HF={frm:304.9/432,arm:3565.62/3840,cnc:45.72/48},cp=function(k,j){return plPart("3.2.1",CQ[k][j]/CT[k],k,HF[k])},G0="Impermeabilização do arrimo",GM="Missão arrimo · até 18/12 (fora dos cenários)",fe=57.63/139.2,fl=1.921/6.32;
  add("CE","Contenção · escavação das sapatas (57,63 m³)",GM,"esc_ct",[plPart("2.1",fe)],[]);
  add("CL","Contenção · lastro das sapatas",GM,"lastro",[plPart("3.1.4",fl)],[FS("CE")]);
  add("CSA","Contenção · sapatas · armação (corte e dobra em bancada)",GM,"arm_ct",[cp("arm",0)],[SS("CE",0)]);
@@ -1444,7 +1444,7 @@ function plBuild(P){var A=[],M={},N=P.n;PL_USE=P.usi!==false;
  add("CWA","Contenção · pilares e paredes · armação",GM,"arm_ct",[cp("arm",1)],[SS("CWF",0),FS("CSC",L.pil)]);
  add("C3","Contenção · pilares e paredes · concretagem",GM,"cnc_ct",[cp("cnc",1)],[FS("CWF"),FS("CWA")]);
  add("MA","Arrimo concretado","Marcos",null,[],[FS("C3")],{ms:1,big:1,arr:1});
- add("C4","Contenção · impermeabilização bicomponente",G0,"impc",[plPart("3.2.2",1)],[FS("C3",L.imp)]);
+ add("C4","Impermeabilização do arrimo (bicomponente semiflexível, 403 m²)",G0,"impc",[plPart("3.2.2",1)],[FS("C3",L.imp)]);
  add("T2","Escavação manual das sapatas do prédio","Movimento de terra","esc_man",[plPart("2.1",1-fe)],[]);
  add("T3","Escavação manual de baldrames","Movimento de terra","esc_man",[plPart("2.3",1)],[]);
  add("F0","Lastro de concreto magro (prédio)","Infraestrutura","lastro",[plPart("3.1.4",1-fl)],[FS("T2"),FS("T3")]);
