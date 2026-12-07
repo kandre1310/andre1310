@@ -469,7 +469,7 @@ var OPEN={},MSG=null,DEL=null,EDT=null,NR=4,QT=null;
 try{var r0=localStorage.getItem(LKEY);if(r0){var o0=JSON.parse(r0);if(o0&&o0.b)U=o0}}catch(e){}
 try{var r1=localStorage.getItem(VKEY);if(r1){var o1=JSON.parse(r1);if(o1&&o1.f)V=Object.assign(V,o1)}}catch(e){}
 function fixU(){if(!U.cx)U.cx=[];if(!U.b)U.b=[];if(!U.vu)U.vu={};if(!U.nw)U.nw=[];if(!U.ok)U.ok={};if(!U.cfg)U.cfg={title:"Clínica Pró-Visão"};if(!U.ex)U.ex={};if(!U.emp)U.emp=[];if(!U.mv)U.mv=[];if(!U.pl)U.pl={}}fixU();
-var H=location.hash.replace("#","");if(["inicio","solicitacoes","pendencias","compras","valores","levantamento","projeto","medicao","estoque","orcamento","cronograma","cenarios","apresentacao","refeicao","projetos"].indexOf(H)>=0)V.tab=H;
+var H=location.hash.replace("#","");if(["inicio","solicitacoes","pendencias","compras","valores","levantamento","projeto","medicao","estoque","orcamento","cronograma","cenarios","apresentacao","refeicao","projetos","composicoes"].indexOf(H)>=0)V.tab=H;
 if(!V.of)V.of={s:"a",q:""};
 if(!V.vf)V.vf={s:"s",c:"",q:""};
 
@@ -531,11 +531,11 @@ function sync(c,t){var e=document.getElementById("bks");if(!e)return;if(!c){c=DB
  e.title=c==="ok"?"As baixas ficam salvas na nuvem do painel e aparecem em qualquer dispositivo.":DB?"":"Sem conexão com a nuvem do painel: as alterações ficam só neste navegador."}
 
 /* ---------- menu ---------- */
-var SBG=[[null,[["inicio","Início","M3 11l9-8 9 8M5 9.5V20h5v-6h4v6h5V9.5"]]],["Obra",[["suprimentos","Suprimentos","M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"],["estoque","Estoque","M3 21V8l9-5 9 5v13M7 21v-6h10v6M7 12h10"],["projetos","Projetos","M4 3h11l5 5v13H4zM14 3v6h6M8 13h8M8 17h5"],["levantamento","Levantamento","M3 17L17 3l4 4L7 21H3zM7 13l2 2M10 10l2 2M13 7l2 2"],["projeto","Projeto 3D","M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5"],["medicao","Medição","M9 4h6v3H9zM7 5H5v16h14V5h-2M8 12h8M8 16h5"],["refeicao","Refeição","M6 3v6a2.5 2.5 0 0 0 5 0V3M8.5 3v18M17 21v-8h-3c0-5 1-9 3-10z"]]],["Planejamento",[["orcamento","Orçamento","M4 4h16v16H4zM4 9h16M9 9v11M13 13h4M13 16h4"],["cronograma","Cronograma","M3 5h18M3 5v15h18M6 9h7M9 13h8M12 17h6"],["cenarios","Cenários","M4 20V10M10 20V4M16 20v-7M22 20H2"],["apresentacao","Apresentação","M3 4h18v12H3zM12 16v4M8 20h8M7 12l3-3 3 2 4-4"]]]];
+var SBG=[[null,[["inicio","Início","M3 11l9-8 9 8M5 9.5V20h5v-6h4v6h5V9.5"]]],["Obra",[["suprimentos","Suprimentos","M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"],["estoque","Estoque","M3 21V8l9-5 9 5v13M7 21v-6h10v6M7 12h10"],["projetos","Projetos","M4 3h11l5 5v13H4zM14 3v6h6M8 13h8M8 17h5"],["levantamento","Levantamento","M3 17L17 3l4 4L7 21H3zM7 13l2 2M10 10l2 2M13 7l2 2"],["projeto","Projeto 3D","M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5"],["medicao","Medição","M9 4h6v3H9zM7 5H5v16h14V5h-2M8 12h8M8 16h5"],["refeicao","Refeição","M6 3v6a2.5 2.5 0 0 0 5 0V3M8.5 3v18M17 21v-8h-3c0-5 1-9 3-10z"]]],["Planejamento",[["orcamento","Orçamento","M4 4h16v16H4zM4 9h16M9 9v11M13 13h4M13 16h4"],["composicoes","Composições","M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM15 14v4M13 16h4"],["cronograma","Cronograma","M3 5h18M3 5v15h18M6 9h7M9 13h8M12 17h6"],["cenarios","Cenários","M4 20V10M10 20V4M16 20v-7M22 20H2"],["apresentacao","Apresentação","M3 4h18v12H3zM12 16v4M8 20h8M7 12l3-3 3 2 4-4"]]]];
 var SUPT=[["solicitacoes","Solicitações"],["compras","Ordens de compra"],["pendencias","Pendências"],["valores","Valores"]];
 function isSup(t){return t==="solicitacoes"||t==="compras"||t==="pendencias"||t==="valores"}
 function subNav(np){return'<nav class="stb" aria-label="Suprimentos">'+SUPT.map(function(x){var on=V.tab===x[0];return'<button type="button" data-sub="'+x[0]+'"'+(on?' aria-current="page"':"")+">"+x[1]+(x[0]==="pendencias"&&np?"<em>"+np+"</em>":"")+"</button>"}).join("")+"</nav>"}
-var TABS=["inicio","solicitacoes","pendencias","compras","valores","levantamento","projeto","medicao","estoque","orcamento","cronograma","cenarios","apresentacao","refeicao","projetos"];
+var TABS=["inicio","solicitacoes","pendencias","compras","valores","levantamento","projeto","medicao","estoque","orcamento","cronograma","cenarios","apresentacao","refeicao","projetos","composicoes"];
 function sbCol(){return V.sb==null?window.innerWidth<900:!!V.sb}
 function sbR(np){var col=sbCol(),h="";document.body.classList.toggle("sbc",col);
  h+='<div class="sbh"><span class="sbt">'+E(U.cfg.title||"Pró-Visão")+'</span><button type="button" class="sbx" id="sbx" aria-label="'+(col?"Expandir menu":"Recolher menu")+'" aria-expanded="'+(!col)+'">'+ic(col?"M10 6l6 6-6 6":"M14 6l-6 6 6 6",18)+"</button></div>";
@@ -551,7 +551,7 @@ window.addEventListener("hashchange",function(){var h=location.hash.replace("#",
 function render(){var R=rcv(),L=all().map(function(s){return{s:s,c:calc(s,R)}}),np=0;L.forEach(function(x){np+=x.c.t.sd});
  var tt=document.getElementById("tt");if(document.activeElement!==tt)tt.textContent=U.cfg.title||"Clínica Pró-Visão";
  sbR(np);var v=document.getElementById("view");
- if(V.tab==="solicitacoes")solic(v,L);else if(V.tab==="pendencias")pend(v,L);else if(V.tab==="valores")vals(v,L);else if(V.tab==="compras")compras(v,L);else if(V.tab==="levantamento")lev(v);else if(V.tab==="projeto")pj(v);else if(V.tab==="medicao")med(v);else if(V.tab==="estoque")estq(v);else if(V.tab==="refeicao")refei(v);else if(V.tab==="projetos")prjs(v);else if(V.tab==="orcamento")plOrc(v);else if(V.tab==="cronograma")plGantt(v);else if(V.tab==="cenarios")plCen(v);else if(V.tab==="apresentacao")plApr(v);else home(v,L);
+ if(V.tab==="solicitacoes")solic(v,L);else if(V.tab==="pendencias")pend(v,L);else if(V.tab==="valores")vals(v,L);else if(V.tab==="compras")compras(v,L);else if(V.tab==="levantamento")lev(v);else if(V.tab==="projeto")pj(v);else if(V.tab==="medicao")med(v);else if(V.tab==="estoque")estq(v);else if(V.tab==="refeicao")refei(v);else if(V.tab==="projetos")prjs(v);else if(V.tab==="composicoes")cmpV(v);else if(V.tab==="orcamento")plOrc(v);else if(V.tab==="cronograma")plGantt(v);else if(V.tab==="cenarios")plCen(v);else if(V.tab==="apresentacao")plApr(v);else home(v,L);
  if(isSup(V.tab)){V.sup=V.tab;v.insertAdjacentHTML("afterbegin",subNav(np));v.querySelectorAll("[data-sub]").forEach(function(b){b.onclick=function(){go(b.dataset.sub)}})}}
 
 /* ---------- aba Ordens de compra ---------- */
@@ -2243,6 +2243,100 @@ function plApr(el){var G=plGet(),P=G.P,k=P.sel||"A",S=G.S[k],K=plKpi(S,P),B=G.B;
   var doc='<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cronograma Pró-Visão · '+E(plSN(P,k,1))+'</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;600&family=IBM+Plex+Mono:wght@400;500&display=swap"><style>'+css+'\nbody{display:block!important;padding:24px;background:var(--bg)}#prt{display:block!important}@media print{body{padding:0}@page{size:A4 landscape;margin:10mm}#prt .p{break-inside:avoid}}</style></head><body><div id="prt">'+c.innerHTML+'<p class="nt">Gerado pelo Painel Pró-Visão em '+br(today())+'. Abra no navegador e use Imprimir para gerar o PDF.</p></div></body></html>';
   if(!DL){msg("Este navegador não permite baixar o arquivo daqui. Abra o painel pelo claude.ai com sua conta.",1);render();return}
   DL.save({filename:"cronograma-provisao-"+k+"-"+today()+".html",data:doc}).then(function(){msg("Apresentação salva. Abra o arquivo no navegador; para PDF, use Imprimir de lá.");render()},function(e){if(e&&e.code==="declined")return;msg("Não foi possível salvar o arquivo. Tente de novo.",1);render()})}}
+
+/* ===================== Composições de custo (materiais por unidade de serviço) =====================
+ U.cp = {ins:[insumos criados pelo usuário], cmp:[composições], ip:{idInsumo:{m:"u"|"m"|"p",p:preço manual}}, sd:1 (sementes já criadas)}
+ insumo: {id, nm, un, c (código do estoque ESTC, opcional), f (1 unidade do estoque = f unidades do insumo), p (preço manual)}
+ composição: {id, nm, un, lk:{t:"*"|"S"|"P"|"W", s:"frm"|"arm"|...}|null, qm (qtd manual), nu (nº de usos), it:[{i, cf, rp, pd, ob}]} */
+var CMPAC={"5.0":"aco5","6.3":"aco63","8.0":"","10.0":"aco10","12.5":"aco125","16.0":"aco16"},CMPH=null,CMPX={};
+function cmpFix(){if(!U.cp)U.cp={};var c=U.cp;if(!c.ins)c.ins=[];if(!c.cmp)c.cmp=[];if(!c.ip)c.ip={};if(!c.sd){c.cmp=c.cmp.concat(cmpSeed());c.sd=1}}
+function cmpId(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
+function cmpNum(v){v=String(v==null?"":v).trim().replace(/\./g,function(m,o,s){return s.indexOf(",")>=0?"":m}).replace(",",".");return v===""?null:+v}
+/* catálogo: aço em kg (preço da barra ÷ kg da barra) + itens do estoque + insumos do usuário */
+function cmpCat(){var L=[],I={};
+ Object.keys(AKG).forEach(function(b){var kb=12*AKG[b],x={id:"kg:"+b,nm:"Aço "+(b==="5.0"?"CA-60":"CA-50")+" Ø"+b.replace(".",",")+" mm",un:"kg",c:CMPAC[b]||"",f:kb,g:"Aço por kg",fx:"barra 12 m = "+fm(kb,3)+" kg ("+fm(AKG[b],3)+" kg/m)"};L.push(x);I[x.id]=x});
+ ESTC.forEach(function(r){if(r[3]==="x")return;var x={id:"e:"+r[0],nm:r[1],un:r[2],c:r[0],f:1,g:r[4]};L.push(x);I[x.id]=x});
+ U.cp.ins.forEach(function(x){var y={id:x.id,nm:x.nm,un:x.un,c:x.c||"",f:+x.f||1,p:x.p,g:"Meus insumos",own:1};if(y.c&&y.f!==1)y.fx="1 "+((ESTC.filter(function(r){return r[0]===y.c})[0]||[])[2]||"und")+" do estoque = "+fm(y.f,3)+" "+y.un;L.push(y);I[y.id]=y});
+ return{L:L,I:I}}
+/* histórico de preços das OCs por item do estoque (preço por unidade do estoque) */
+function cmpHist(c){if(!CMPH){CMPH={};var K={};ESTC.forEach(function(r){r[5].forEach(function(m){if(m[1])K[m[0]]=[r[0],m[1]]})});
+  OCS.forEach(function(o){o.it.forEach(function(l){var m=K[o.s+"|"+l[0]];if(!m)return;(CMPH[m[0]]=CMPH[m[0]]||[]).push({oc:o.n,d:o.d,f:o.f,q:l[1]*m[1],p:l[2]/m[1]})})});
+  Object.keys(CMPH).forEach(function(k){CMPH[k].sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:(a.oc<b.oc?-1:1)})})}
+ return c?CMPH[c]||[]:[]}
+function cmpPr(x){if(!x)return{p:null,t:"insumo removido",H:[]};var o=U.cp.ip[x.id]||{},H=cmpHist(x.c),f=x.f||1,mp=o.p!=null?+o.p:(x.p!=null&&x.p!==""?+x.p:null);
+ if(o.m==="p"||!H.length)return{p:mp,t:mp==null?"sem preço":"manual",H:H,m:"p"};
+ if(o.m==="m"){var q=0,v=0;H.forEach(function(h){q+=h.q;v+=h.q*h.p});return{p:v/q/f,t:"média ponderada de "+H.length+(H.length===1?" OC":" OCs"),H:H,m:"m"}}
+ var h=H[H.length-1];return{p:h.p/f,t:"OC "+h.oc+" · "+br(h.d)+" · "+h.f,H:H,m:"u"}}
+/* proporção das bitolas no levantamento da REV vigente */
+function cmpMix(){var PRV=levPr(),K={},T=0;ACO.forEach(function(r){if(PRV.indexOf(r[0])<0)return;var kg=r[4]*r[5]/100*AKG[r[3]];K[r[3]]=(K[r[3]]||0)+kg;T+=kg});return{K:K,T:T}}
+function cmpArmIt(){var M=cmpMix(),it=[];Object.keys(AKG).forEach(function(b){if(M.K[b])it.push({i:"kg:"+b,cf:+(M.K[b]/M.T).toFixed(6),rp:0,pd:0,ob:"Ø"+b.replace(".",",")+": "+fm(M.K[b],1)+" de "+fm(M.T,1)+" kg do levantamento"})});return it}
+function cmpSeed(){var arm=cmpArmIt();arm.push({i:"e:arame",cf:0,rp:0,pd:0,ob:"Informe o consumo de arame (kg por kg de aço)."});
+ return[{id:cmpId("c"),nm:"Fôrma de madeirite plastificado",un:"m²",lk:{t:"*",s:"frm"},nu:1,it:[{i:"e:mad12p",cf:+(1/2.42).toFixed(6),rp:1,pd:0,ob:"1 chapa 2,20 × 1,10 m = 2,42 m². O consumo é dividido pelo nº de usos."}]},
+  {id:cmpId("c"),nm:"Armação CA-50/CA-60",un:"kg",lk:{t:"*",s:"arm"},nu:1,ar:1,it:arm}]}
+function cmpQ(c){if(!c.lk)return+c.qm||0;var t=0;pjBuild().L.forEach(function(pc){if(c.lk.t==="*"||pc.t===c.lk.t)t+=pc.q[c.lk.s]||0});return t}
+function cmpLkN(lk){if(!lk)return"Quantidade manual";return svN(lk.s)[1]+" · "+(lk.t==="*"?"todas as peças":PTY[lk.t]+"s")}
+function cmpCalc(c,I){var tot=0,np=0,rows=c.it.map(function(it){var x=I[it.i],pr=cmpPr(x),nu=it.rp?Math.max(+c.nu||1,1):1,cf=(+it.cf||0)/nu*(1+(+it.pd||0)/100),v=pr.p==null?null:cf*pr.p;if(v==null)np++;else tot+=v;return{it:it,x:x,pr:pr,cf:cf,v:v}});return{rows:rows,u:tot,np:np}}
+function cmpV(el){cmpFix();CMPH=null;var C=cmpCat(),I=C.I,o=CMPX,dis=CANW?"":" disabled";
+ var calc=U.cp.cmp.map(function(c){var k=cmpCalc(c,I),q=cmpQ(c);return{c:c,k:k,q:q,t:k.u*q}}),T=0,nP=0;calc.forEach(function(x){T+=x.t;nP+=x.k.np});
+ var used={};U.cp.cmp.forEach(function(c){c.it.forEach(function(it){used[it.i]=1})});
+ var h='<div class="wrap"><div class="dh-hd"><h2>Composições de custo</h2><span>Materiais por unidade de serviço · preços das ordens de compra (base '+E(OCV)+") · quantidades do "+revBadge("arrimo")+"</span></div>"+takeMsg();
+ h+='<div class="k"><div><span>Composições</span><b>'+calc.length+'</b><small>ligadas às quantidades do projeto ou manuais</small></div><div><span>Custo de materiais</span><b>'+brl(T)+"</b><small>soma das composições</small></div><div><span>Insumos em uso</span><b>"+Object.keys(used).length+"</b><small>"+(nP?'<span style="color:var(--bad)">'+nP+(nP===1?" item sem preço":" itens sem preço")+"</span>":"todos com preço")+"</small></div><div><span>Preço das OCs</span><b>"+Object.keys(used).filter(function(id){return I[id]&&cmpPr(I[id]).m!=="p"}).length+" de "+Object.keys(used).length+"</b><small>insumos com preço vindo das OCs</small></div></div>";
+ /* resumo */
+ h+='<div class="p"><h3>Resumo</h3><div class="tw"><table><thead><tr><th>Composição</th><th>Quantidade de</th><th class="r">Custo unitário</th><th class="r">Quantidade</th><th class="r">Total</th></tr></thead><tbody>'
+  +(calc.length?calc.map(function(x){var c=x.c;return'<tr><td><button type="button" class="lk" data-cpgo="'+c.id+'">'+E(c.nm)+"</button>"+(x.k.np?' <span class="ch ab">'+x.k.np+" sem preço</span>":"")+"</td><td>"+E(cmpLkN(c.lk))+'</td><td class="r">'+brl(x.k.u)+" / "+E(c.un)+'</td><td class="r">'+fm(x.q,2)+" "+E(c.un)+'</td><td class="r"><b>'+brl(x.t)+"</b></td></tr>"}).join("")+'<tr><td colspan="4"><b>Total</b></td><td class="r"><b>'+brl(T)+"</b></td></tr>":'<tr><td colspan="5"><small>Nenhuma composição.</small></td></tr>')+"</tbody></table></div>"
+  +(CANW?'<p style="margin:14px 0 0"><button type="button" class="sm" data-cpnew="1">+ Nova composição</button></p>':"")+'<p class="nt" style="margin-top:10px">Custo unitário = Σ (coeficiente ÷ nº de usos, quando marcado, × (1 + perda) × preço do insumo). Só materiais: mão de obra e equipamento ficam na Medição e no Orçamento.</p></div>';
+ /* opções */
+ var lkOpt=function(lk){var cur=lk?lk.t+"|"+lk.s:"",ops=[["","Quantidade manual"]];PVS.forEach(function(s){ops.push(["*|"+s[0],s[1]+" · todas as peças ("+s[2]+")"])});PJSTD.forEach(function(s){ops.push([s[0]+"|"+s[1],s[2]+" ("+svN(s[1])[2]+")"])});return ops.map(function(x){return'<option value="'+x[0]+'"'+(x[0]===cur?" selected":"")+">"+E(x[1])+"</option>"}).join("")};
+ var gs={};C.L.forEach(function(x){(gs[x.g]=gs[x.g]||[]).push(x)});
+ var insOpt='<option value="">Escolha o insumo…</option>'+Object.keys(gs).map(function(g){return'<optgroup label="'+E(g)+'">'+gs[g].map(function(x){return'<option value="'+E(x.id)+'">'+E(x.nm)+" ("+E(x.un)+")"+(cmpHist(x.c).length?"":" · sem OC")+"</option>"}).join("")+"</optgroup>"}).join("");
+ /* cada composição */
+ calc.forEach(function(x){var c=x.c,k=x.k,hasRp=c.it.some(function(it){return it.rp});
+  h+='<div class="p" id="cp-'+c.id+'"><div class="fm"><label style="flex:2 1 260px">Composição<input type="text" data-cpf="nm" data-id="'+c.id+'" value="'+E(c.nm)+'"'+dis+'></label><label style="flex:0 0 90px">Unidade<input type="text" data-cpf="un" data-id="'+c.id+'" value="'+E(c.un)+'"'+dis+'></label><label style="flex:2 1 280px">Quantidade de<select data-cplk="'+c.id+'"'+dis+">"+lkOpt(c.lk)+"</select></label>"
+   +(c.lk?"":'<label style="flex:0 0 130px">Quantidade<input type="number" step="any" min="0" data-cpf="qm" data-id="'+c.id+'" value="'+E(c.qm==null?"":c.qm)+'"'+dis+"></label>")
+   +(hasRp?'<label style="flex:0 0 120px">Nº de usos<input type="number" step="1" min="1" data-cpf="nu" data-id="'+c.id+'" value="'+E(c.nu||1)+'"'+dis+"></label>":"")+"</div>";
+  h+='<div class="tw" style="margin-top:12px"><table><thead><tr><th>Insumo</th><th>Und</th><th class="r">Coeficiente</th><th>÷ usos</th><th class="r">Perda %</th><th class="r">Preço do insumo</th><th class="r">Custo / '+E(c.un)+"</th>"+(CANW?"<th></th>":"")+"</tr></thead><tbody>";
+  k.rows.forEach(function(r,j){var it=r.it,xi=r.x||{nm:it.i,un:"?"};
+   h+="<tr><td>"+E(xi.nm)+(xi.fx?"<br><small>"+E(xi.fx)+"</small>":"")+(it.ob||CANW?'<br><input type="text" data-cpi="ob" data-id="'+c.id+'" data-j="'+j+'" value="'+E(it.ob||"")+'" placeholder="observação" style="font-size:12.5px;min-height:30px;margin-top:4px"'+dis+">":"")+"</td><td>"+E(xi.un)+"</td>"
+    +'<td class="r"><input type="number" step="any" min="0" data-cpi="cf" data-id="'+c.id+'" data-j="'+j+'" value="'+E(it.cf==null?"":it.cf)+'" style="width:110px"'+dis+'><br><small>efetivo '+fm(r.cf,4)+"</small></td>"
+    +'<td><input type="checkbox" data-cpi="rp" data-id="'+c.id+'" data-j="'+j+'"'+(it.rp?" checked":"")+dis+' aria-label="Dividir pelo número de usos"></td>'
+    +'<td class="r"><input type="number" step="any" min="0" data-cpi="pd" data-id="'+c.id+'" data-j="'+j+'" value="'+E(it.pd||"")+'" placeholder="0" style="width:70px"'+dis+"></td>"
+    +'<td class="r">'+(r.pr.p==null?'<span style="color:var(--bad)">sem preço</span>':brl(r.pr.p)+" / "+E(xi.un))+"<br><small>"+E(r.pr.t)+'</small></td><td class="r"><b>'+(r.v==null?"–":brl(r.v))+"</b></td>"
+    +(CANW?'<td><button type="button" class="g sm" data-cpid="'+c.id+'" data-j="'+j+'">'+(o.del===c.id+"|"+j?"Confirmar":"Remover")+"</button></td>":"")+"</tr>"});
+  if(!c.it.length)h+='<tr><td colspan="8"><small>Sem insumos. Adicione abaixo.</small></td></tr>';
+  h+='<tr><td colspan="6"><b>Custo unitário de materiais</b>'+(k.np?' <small style="color:var(--bad)">(incompleto: '+k.np+" sem preço)</small>":"")+'</td><td class="r"><b>'+brl(k.u)+"</b></td>"+(CANW?"<td></td>":"")+"</tr>";
+  h+='<tr><td colspan="6">Total: '+fm(x.q,2)+" "+E(c.un)+" × "+brl(k.u)+'</td><td class="r"><b>'+brl(x.t)+"</b></td>"+(CANW?"<td></td>":"")+"</tr></tbody></table></div>";
+  if(CANW)h+='<div class="fm" style="margin-top:12px"><label style="flex:3 1 320px">Adicionar insumo<select data-cpadd="'+c.id+'">'+insOpt+'</select></label><button type="button" class="sm" data-cpaddb="'+c.id+'">Adicionar</button>'
+   +(c.ar?'<button type="button" class="g sm" data-cpmix="'+c.id+'" title="Refaz os coeficientes do aço pela proporção das bitolas no levantamento da REV vigente">Recalcular bitolas pela REV</button>':"")
+   +'<button type="button" class="g sm" data-cpdup="'+c.id+'">Duplicar</button><button type="button" class="g sm" data-cpdel="'+c.id+'">'+(o.dc===c.id?"Confirmar: remover composição":"Remover composição")+"</button></div>";
+  h+="</div>"});
+ /* insumos e preços */
+ var IL=C.L.filter(function(x){return used[x.id]||x.own});
+ h+='<div class="p"><h3>Insumos e preços</h3><p class="nt">O preço vem da última OC do item no estoque (preço da OC ÷ fator da unidade). Troque para a média ponderada das OCs ou para um preço manual. Item sem OC usa o preço manual.</p><div class="tw"><table><thead><tr><th>Insumo</th><th>Und</th><th>Fonte do preço</th><th class="r">Preço manual</th><th class="r">Preço usado</th><th>OCs</th>'+(CANW?"<th></th>":"")+"</tr></thead><tbody>"
+  +IL.map(function(x){var pr=cmpPr(x),ip=U.cp.ip[x.id]||{},H=pr.H;
+   return"<tr><td>"+E(x.nm)+(x.fx?"<br><small>"+E(x.fx)+"</small>":"")+"</td><td>"+E(x.un)+'</td><td><select data-ipm="'+E(x.id)+'"'+dis+">"+(H.length?'<option value="u"'+(pr.m==="u"?" selected":"")+'>Última OC</option><option value="m"'+(pr.m==="m"?" selected":"")+">Média das OCs</option>":"")+'<option value="p"'+(pr.m==="p"?" selected":"")+">Manual</option></select></td>"
+    +'<td class="r"><input type="number" step="any" min="0" data-ipp="'+E(x.id)+'" value="'+E(ip.p!=null?ip.p:(x.p!=null?x.p:""))+'" placeholder="R$" style="width:110px"'+dis+'></td><td class="r">'+(pr.p==null?'<span style="color:var(--bad)">sem preço</span>':brl(pr.p))+"<br><small>"+E(pr.t)+"</small></td>"
+    +"<td><small>"+(H.length?H.slice(-4).reverse().map(function(h){return"OC "+E(h.oc)+" · "+br(h.d)+" · "+brl(h.p/(x.f||1))+"/"+E(x.un)}).join("<br>")+(H.length>4?"<br>… "+(H.length-4)+" anteriores":""):"nenhuma OC")+"</small></td>"
+    +(CANW?"<td>"+(x.own?'<button type="button" class="g sm" data-insdel="'+E(x.id)+'">'+(o.di===x.id?"Confirmar"+(cmpUse(x.id)?" (está em "+cmpUse(x.id)+" composição)":""):"Remover")+"</button>":"")+"</td>":"")+"</tr>"}).join("")+"</tbody></table></div>";
+ if(CANW)h+='<h3 style="margin-top:20px">Novo insumo</h3>'+(o.er?'<div class="msg bad" role="alert">'+E(o.er)+"</div>":"")+'<p class="nt">Para madeira, prego, desmoldante, espaçador etc. Ligue a um item do estoque para puxar o preço das OCs; o fator converte a unidade do estoque para a do insumo (ex.: pernamanca 4 m em metro: 1 peça = 4 m).</p><div class="fm"><label style="flex:2 1 220px">Nome<input type="text" id="ni_nm"></label><label style="flex:0 0 90px">Unidade<input type="text" id="ni_un" placeholder="m, pç, kg"></label><label style="flex:2 1 240px">Item do estoque (opcional)<select id="ni_c"><option value="">Nenhum (preço manual)</option>'+ESTC.filter(function(r){return r[3]!=="x"}).map(function(r){return'<option value="'+r[0]+'">'+E(r[1])+" ("+E(r[2])+")"+(cmpHist(r[0]).length?"":" · sem OC")+"</option>"}).join("")+'</select></label><label style="flex:0 0 140px">Fator (1 und estoque =)<input type="number" step="any" min="0" id="ni_f" value="1"></label><label style="flex:0 0 130px">Preço manual (R$)<input type="number" step="any" min="0" id="ni_p"></label><button type="button" class="sm" data-insnew="1">Criar insumo</button></div>';
+ h+="</div></div>";
+ el.innerHTML=h;cmpWire(el,I)}
+function cmpUse(id){var n=0;U.cp.cmp.forEach(function(c){c.it.forEach(function(it){if(it.i===id)n++})});return n}
+function cmpWire(el,I){el.querySelectorAll("[data-cpgo]").forEach(function(b){b.onclick=function(){var t=document.getElementById("cp-"+b.dataset.cpgo);if(t)t.scrollIntoView({behavior:"smooth",block:"start"})}});var o=CMPX,cOf=function(id){return U.cp.cmp.filter(function(c){return c.id===id})[0]},go=function(){save();render()};
+ el.querySelectorAll("[data-cpnew]").forEach(function(b){b.onclick=function(){U.cp.cmp.push({id:cmpId("c"),nm:"Nova composição",un:"m²",lk:null,qm:0,nu:1,it:[]});go()}});
+ el.querySelectorAll("[data-cpf]").forEach(function(i){i.onchange=function(){var c=cOf(i.dataset.id),k=i.dataset.cpf;if(!c)return;if(k==="qm"||k==="nu"){var n=cmpNum(i.value);c[k]=k==="nu"?Math.max(Math.round(n||1),1):n}else c[k]=i.value.trim()||(k==="nm"?"Sem nome":c[k]);go()}});
+ el.querySelectorAll("[data-cplk]").forEach(function(s){s.onchange=function(){var c=cOf(s.dataset.cplk);if(!c)return;var v=s.value;c.lk=v?{t:v.split("|")[0],s:v.split("|")[1]}:null;go()}});
+ el.querySelectorAll("[data-cpi]").forEach(function(i){i.onchange=function(){var c=cOf(i.dataset.id),it=c&&c.it[+i.dataset.j],k=i.dataset.cpi;if(!it)return;if(k==="rp")it.rp=i.checked?1:0;else if(k==="ob")it.ob=i.value.trim();else it[k]=cmpNum(i.value);go()}});
+ el.querySelectorAll("[data-cpid]").forEach(function(b){b.onclick=function(){var key=b.dataset.cpid+"|"+b.dataset.j;if(o.del!==key){o.del=key;render();return}o.del=null;var c=cOf(b.dataset.cpid);if(c)c.it.splice(+b.dataset.j,1);go()}});
+ el.querySelectorAll("[data-cpaddb]").forEach(function(b){b.onclick=function(){var c=cOf(b.dataset.cpaddb),s=el.querySelector('[data-cpadd="'+b.dataset.cpaddb+'"]');if(!c||!s||!s.value)return;c.it.push({i:s.value,cf:null,rp:0,pd:0,ob:""});go()}});
+ el.querySelectorAll("[data-cpmix]").forEach(function(b){b.onclick=function(){var c=cOf(b.dataset.cpmix);if(!c)return;var keep=c.it.filter(function(it){return!/^kg:/.test(it.i)});c.it=cmpArmIt().concat(keep);go()}});
+ el.querySelectorAll("[data-cpdup]").forEach(function(b){b.onclick=function(){var c=cOf(b.dataset.cpdup);if(!c)return;var n=JSON.parse(JSON.stringify(c));n.id=cmpId("c");n.nm=c.nm+" (cópia)";U.cp.cmp.splice(U.cp.cmp.indexOf(c)+1,0,n);go()}});
+ el.querySelectorAll("[data-cpdel]").forEach(function(b){b.onclick=function(){var id=b.dataset.cpdel;if(o.dc!==id){o.dc=id;render();return}o.dc=null;U.cp.cmp=U.cp.cmp.filter(function(c){return c.id!==id});go()}});
+ el.querySelectorAll("[data-ipm]").forEach(function(s){s.onchange=function(){var id=s.dataset.ipm,ip=U.cp.ip[id]=U.cp.ip[id]||{};ip.m=s.value;go()}});
+ el.querySelectorAll("[data-ipp]").forEach(function(i){i.onchange=function(){var id=i.dataset.ipp,ip=U.cp.ip[id]=U.cp.ip[id]||{};ip.p=cmpNum(i.value);if(ip.p!=null&&!cmpHist((I[id]||{}).c).length)ip.m="p";go()}});
+ el.querySelectorAll("[data-insnew]").forEach(function(b){b.onclick=function(){var nm=el.querySelector("#ni_nm").value.trim(),un=el.querySelector("#ni_un").value.trim(),c=el.querySelector("#ni_c").value,f=cmpNum(el.querySelector("#ni_f").value),p=cmpNum(el.querySelector("#ni_p").value);
+  if(!nm||!un){o.er="Informe nome e unidade do insumo.";render();return}if(c&&!(f>0)){o.er="O fator precisa ser maior que zero.";render();return}o.er=null;
+  U.cp.ins.push({id:cmpId("i"),nm:nm,un:un,c:c,f:c?f:1,p:p});go()}});
+ el.querySelectorAll("[data-insdel]").forEach(function(b){b.onclick=function(){var id=b.dataset.insdel;if(o.di!==id){o.di=id;render();return}o.di=null;U.cp.ins=U.cp.ins.filter(function(x){return x.id!==id});go()}})}
 
 /* ---------- nuvem ---------- */
 render();sync(null);
