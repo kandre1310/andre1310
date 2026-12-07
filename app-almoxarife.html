@@ -1,0 +1,1023 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Baixa de Insumos Pró-Visão</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: app de uma coluna para o celular do almoxarife; navegação fixa embaixo, detalhe em tela cheia. */
+:root{--bg:#f4f4f4;--pn:#ffffff;--ink:#161616;--mute:#525252;--line:#e0e0e0;--rule:#8d8d8d;--blue:#0f62fe;--btn:#0f62fe;--btnx:#ffffff;--ok:#198038;--bad:#da1e28;--warn:#8a6500;--okbg:#defbe6;--badbg:#fff1f1;--wbg:#fcf4d6;--sans:'IBM Plex Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161616;--pn:#262626;--ink:#f4f4f4;--mute:#c6c6c6;--line:#393939;--rule:#8d8d8d;--blue:#78a9ff;--btn:#0f62fe;--btnx:#ffffff;--ok:#42be65;--bad:#ff8389;--warn:#f1c21b;--okbg:#0e3b1c;--badbg:#4a1d20;--wbg:#3d3200;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#161616;--pn:#262626;--ink:#f4f4f4;--mute:#c6c6c6;--line:#393939;--rule:#8d8d8d;--blue:#78a9ff;--btn:#0f62fe;--btnx:#ffffff;--ok:#42be65;--bad:#ff8389;--warn:#f1c21b;--okbg:#0e3b1c;--badbg:#4a1d20;--wbg:#3d3200;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--sans);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 96px;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+.wrap{max-width:640px;margin:0 auto}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);padding:14px 0 10px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.top h1{margin:0;font-size:20px;font-weight:600;letter-spacing:0}
+.top .sub{margin:2px 0 0;color:var(--mute);font-size:13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--rule);display:inline-block;flex:none}
+.dot.on{background:var(--ok)}.dot.off{background:var(--warn)}.dot.err{background:var(--bad)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:0;min-height:48px;padding:0 16px;background:var(--btn);color:var(--btnx);font-weight:500}
+button.g{background:transparent;color:var(--blue);border:1px solid var(--blue)}
+button.t{background:transparent;color:var(--blue);min-height:44px;padding:0 8px}
+button.d{background:var(--bad);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+input,select,textarea{width:100%;min-height:48px;padding:10px 12px;background:var(--pn);border:0;border-bottom:1px solid var(--rule);border-radius:0;font-size:16px}
+textarea{min-height:76px;resize:vertical;border:1px solid var(--line)}
+label{display:block;font-size:13px;color:var(--mute);margin:0 0 4px}
+.fld{margin:0 0 12px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 140px;min-width:0}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;margin:0 -2px;scrollbar-width:none}
+.chips button{flex:none;min-height:40px;background:var(--pn);color:var(--ink);border:1px solid var(--line);padding:0 14px;font-weight:400}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.card{display:block;width:100%;text-align:left;background:var(--pn);color:var(--ink);border:0;border-bottom:1px solid var(--line);padding:14px 16px;min-height:72px;font-weight:400}
+.card:active{background:var(--line)}
+.lst{background:var(--pn);border:1px solid var(--line)}
+.lst .card:last-child{border-bottom:0}
+.c1{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.c1 b{font-weight:600;overflow-wrap:anywhere}
+.c2{color:var(--mute);font-size:14px;margin-top:3px;overflow-wrap:anywhere}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border:1px solid currentColor;white-space:nowrap}
+.card.old{background:var(--badbg);box-shadow:inset 6px 0 0 var(--bad)}.card.old:active{background:var(--line)}.tag.old{color:var(--pn);background:var(--bad);border-color:var(--bad);font-weight:600}.msg.bad button{margin-left:8px;min-height:36px;padding:0 12px}
+.tag.ab{color:var(--bad)}.tag.par{color:var(--warn)}.tag.ok{color:var(--ok)}.tag.enc{color:var(--ok)}.tag.cx{color:var(--mute);text-decoration:line-through}.tag.at{color:var(--blue)}
+.bar{height:4px;background:var(--line);margin-top:8px}.bar i{display:block;height:4px;background:var(--blue)}
+.sec{margin:18px 0 8px;font-size:13px;font-weight:600;color:var(--mute);letter-spacing:.04em;text-transform:uppercase}
+.sel{display:flex;gap:12px;align-items:flex-start}.sel .bx{flex:none;width:24px;height:24px;border:2px solid var(--rule);margin-top:2px;display:flex;align-items:center;justify-content:center;font-size:16px;line-height:1;color:var(--btnx)}.sel[aria-pressed=true] .bx{background:var(--btn);border-color:var(--btn)}.sel .bd{min-width:0;flex:1}
+.empty{background:var(--pn);border:1px solid var(--line);padding:22px 16px;color:var(--mute)}
+.empty b{display:block;color:var(--ink);margin-bottom:4px}
+.msg{padding:12px 14px;margin:0 0 12px;border-left:4px solid var(--ok);background:var(--okbg)}
+.msg.bad{border-left-color:var(--bad);background:var(--badbg)}
+.msg.warn{border-left-color:var(--warn);background:var(--wbg)}
+.it{background:var(--pn);border:1px solid var(--line);padding:14px 16px;margin:0 0 8px}
+.it.done{opacity:.65}
+.it h3{margin:0 0 4px;font-size:16px;font-weight:600;overflow-wrap:anywhere}
+.kv{display:flex;gap:6px 14px;flex-wrap:wrap;color:var(--mute);font-size:14px}
+.kv b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.qrow{display:flex;gap:8px;margin-top:10px;align-items:stretch}.qrow input{flex:1;min-width:0;text-align:right;font-variant-numeric:tabular-nums}.qrow button{flex:none}
+.prow{display:flex;gap:8px;margin-top:8px}.prow label{flex:1;min-width:0;margin:0;font-size:12px}.prow input{text-align:right;font-variant-numeric:tabular-nums;min-height:44px}
+.pv{color:var(--ink);font-variant-numeric:tabular-nums}
+.hist button.t+button.t{margin-left:8px}
+.arr{color:var(--blue);font-size:13px;margin-top:6px;overflow-wrap:anywhere}
+.bot{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--pn);border-top:1px solid var(--line);padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.bot .in{max-width:640px;margin:0 auto}
+nav.bot .in{display:grid;grid-template-columns:repeat(5,1fr);gap:2px}
+nav.bot button{background:transparent;color:var(--mute);min-height:52px;padding:4px 2px;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-weight:400;position:relative}
+nav.bot button[aria-current=page]{color:var(--blue);font-weight:600}
+nav.bot svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nb{position:absolute;top:2px;right:calc(50% - 22px);background:var(--bad);color:#fff;font-size:11px;min-width:18px;height:18px;line-height:18px;border-radius:9px;padding:0 5px;font-weight:600}
+.back{display:flex;align-items:center;gap:6px;min-height:44px;margin:0 0 6px;padding:0;background:none;color:var(--blue)}
+.hd2 h2{margin:0 0 4px;font-size:20px;font-weight:600;overflow-wrap:anywhere}
+.hd2 p{margin:0 0 4px;color:var(--mute);font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;color:var(--mute);font-weight:600;font-size:12px;padding:6px;border-bottom:1px solid var(--rule)}td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}.r{text-align:right;font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto}
+pre.txt{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 var(--sans);background:var(--pn);border:1px solid var(--line);padding:12px;max-height:260px;overflow:auto;user-select:all}
+.hist{padding:12px 16px;background:var(--pn);border-bottom:1px solid var(--line)}
+.hist.v{opacity:.55}.hist.v .c1 b{text-decoration:line-through}
+.hist:last-child{border-bottom:0}
+.kpi{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin:0 0 12px}
+.kpi div{background:var(--pn);padding:12px 14px}.kpi b{display:block;font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}.kpi span{font-size:13px;color:var(--mute)}
+.eact{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px}.eact.e3{grid-template-columns:repeat(3,1fr);margin-bottom:14px}.eact.e3 button{padding:0 6px;font-size:14px}
+.eqt{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}.eqt.neg{color:var(--bad)}.eqt.zero{color:var(--mute);font-weight:400}.chips.wrapc{flex-wrap:wrap;overflow:visible}.it.erow{padding:12px 14px}.dfx{color:var(--warn)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap">
+<header class="top"><h1>Baixa de Insumos</h1><p class="sub" id="sub"></p></header>
+<main id="app" aria-live="polite"></main>
+</div>
+<nav class="bot" id="nav" aria-label="Seções"><div class="in" id="navin"></div></nav>
+<div class="bot" id="act" hidden><div class="in" id="actin"></div></div>
+
+<script>
+(function(){
+"use strict";
+var SUP=[{"id":"1783","n":"1783","ti":"Solicitação de material p/ alugar e andaimes para obra 13-10-26","c":"Locação de Eq.","ds":"Andaimes e martelo demolidor","d":"2026-10-13","e":"2026-10-14","sg":"Aberta","so":"Renato Barbosa","av":[],"it":[["Andaime tubolar 1x1,50m - (1m = 2peças) - aluguel por 15 dias","Und",12,""],["Diagonal para travamento de 1,00x1,50m","Und",2,""],["Martelo demolidor 15 kg - aluguel 15 dias","Und",1,"Marca rasurada (sem ✓) na conferência — confirmar se chegou"],["Plataforma p/ andaime de 1,50m","Und",4,""]]},{"id":"1784","n":"1784","ti":"Solicitação de material de serralheria 16-10-26","c":"Serralheria","ds":"Material de serralheria","d":"2026-10-13","e":"2026-10-14","sg":"Aberta","so":"Renato Barbosa","av":[],"it":[["Cabo elétrico pp 2x2,5mm","m",50,""],["chape de ferro 6mm - 20x20cm","Und",26,""],["Disco de corte 7x1/16x7/8","Und",30,""],["Solda (6013) - 2.50","Und",20,""]]},{"id":"1785","n":"1785","ti":"Solicitação de EPI 13-10-26","c":"EPI","ds":"EPI inicial","d":"2026-10-13","e":"2026-10-14","sg":"Aberta","so":"Renato Barbosa","av":[],"it":[["Luva de vaqueta padrão cano curto","Par",5,"\"Pendente\" riscado e ✓ — recebido"],["Óculos de proteção Cinza","Und",5,""]]},{"id":"1786","n":"1786","ti":"Solicitação de material para tepume 13-10-26","c":"Tapume","ds":"Telha e prego p/ tapume","d":"2026-10-13","e":"2026-10-19","sg":"Aberta","so":"Renato Barbosa","av":[],"it":[["Prego p / telha 2.1/2x10 - 18x27 0,5kg","Pct",1,""],["Telha trapezoidal galvanizada 6 m (tapume)","Und",6,""]]},{"id":"1787","n":"1787","ti":"Solicitação de madeira para tepume 13-10-26","c":"Madeira","ds":"Madeira p/ tapume","d":"2026-10-13","e":"2026-10-19","sg":"Aberta","so":"Renato Barbosa","av":[],"it":[["Esteio de madeira 10x10cm - 6m","Und",1,""],["Pernamanca 4m","Und",12,""],["Prego 2.1/2x11","kg",1,""],["prego 3x9 19x33","kg",1,""],["Tábua forte de 4m","Und",12,""]]},{"id":"1788","n":"1788","ti":"Solicitação de material para obra bruta 13-10-26","c":"Agregados/Cimento","ds":"Material obra bruta","d":"2026-10-13","e":"2026-10-19","sg":"Aberta","so":"Renato Barbosa","av":[],"it":[["Areia lavada tipo media","m³",2,""],["Brita 01","m³",3,""],["Cimento CP II","Sc",15,"\"Pendente\" riscado e ✓ — recebido"]]},{"id":"1818","n":"1818","ti":"19/10 - Cantoneira Portão","c":"Serralheria","ds":"Cantoneira portão","d":"2026-10-19","e":"2026-10-19","sg":"Em aprovação","so":"André Luiz","av":[],"it":[["Cantoneira Metálica - Cantoneira - 3M X 3/16\"","Und",2,"Sienge: solicitação \"Em aprovação\", mas material recebido"]]},{"id":"1847","n":"1847","ti":"Solicitação de material elétrico padrão novo estacionamento 26-10-26","c":"Elétrica","ds":"Padrão elétrico (desc.: novo estacionamento)","d":"2026-10-26","e":"2026-10-30","sg":"Aberta","so":"Renato Barbosa","av":["Na folha conferida está anotado \"PRÉDIO\", divergente da descrição (novo estacionamento)."],"it":[["Alça perfomada p/ cabo de aluminio 2Awg","Und",2,""],["Cabo elétrico flexível 16mm² 1KV - Preto","m",50,""],["Caixa de medição trifásica em policarbonato com tampa transparente - Padrão Equatorial","Und",1,""],["Conector p/ haste de aterramento 5/8\"","Und",2,""],["Conector perfurante p/cabo 25mm","Und",12,""],["Disjuntor DIN 3P-80A","Und",1,""],["Haste de aterramento de 3Mx5/8","Und",1,""],["Poste Aço Galvanizado Residencial 5mts Padrão - Homologado equaotrial","Und",1,""]]},{"id":"1848","n":"1848","ti":"Solicitação de material elétrico padrão construção 26-10-26","c":"Elétrica","ds":"Padrão elétrico (desc.: construção)","d":"2026-10-26","e":"2026-10-30","sg":"Aberta","so":"Renato Barbosa","av":["Na folha conferida está anotado \"ESTACIONAMENTO\", divergente da descrição (construção)."],"it":[["Alça perfomada p/ cabo de aluminio 2Awg","Und",2,""],["Cabo elétrico flexível 16mm² 1KV - Preto","m",50,""],["Caixa de medição trifásica em policarbonato com tampa transparente - Padrão Equatorial","Und",1,""],["Disjuntor DIN 3P-80A","Und",1,""],["Haste de aterramento de 3Mx5/8","Und",1,""],["Poste Aço Galvanizado Residencial 5mts Padrão - Homologado equaotrial","Und",1,""]]},{"id":"1849","n":"1849","ti":"Solicitação de ferramenta para construção 26-10-26","c":"Ferramentas","ds":"Ferramentas p/ construção","d":"2026-10-26","e":"2026-10-29","sg":"Aberta","so":"Renato Barbosa","av":[],"it":[["Cadeado pado e-50","Und",2,""],["Carro de mão","Und",5,""],["Corrente 3/8\"","m",1,"\"Pendente\" riscado e ✓ — recebido"],["Disco de serra circular 185mm 24 dentes","Und",1,""],["Dobradiça tipo leme reforçada 4\u0027\u0027","Und",6,""],["Draga cavadeira articulada - tamanho grande","Und",1,""],["Enxada com cabo de madeira - Tramontina","Und",3,""],["Ferro de cova reto em aço c / 1,5m","Und",1,""],["Mangueira de nível 3/8\"","m",50,""],["Marreta oitavada de 3 kg Tramontina","Und",1,""],["Martelo unha 27mm","Und",2,""],["Pá c/ cabo","Und",3,""],["Pé de cabra","Und",1,""],["Prumo de centro","Und",1,""],["Prumo de Face 1kg","Und",1,""],["Serra circular manual 220v bosch","Und",1,""],["Serrote","Und",1,""]]},{"id":"1850","n":"1850","ti":"Solicitação de brita p/ piso estacionamento 26-10-26","c":"Agregados","ds":"Brita p/ piso estacionamento","d":"2026-10-26","e":"2026-10-30","sg":"Aberta","so":"Renato Barbosa","av":[],"it":[["Brita","m³",60,"Anotação \"Faltam 10 m³\" — baixa de 50 m³ (confirmar)"]]},{"id":"1851","n":"1851","ti":"Solicitação de aluguel de equipamento p/ compactação 26-10-26","c":"Locação de Eq.","ds":"Placa vibratória 10 dias","d":"2026-10-26","e":"2026-10-30","sg":"Aberta","so":"Renato Barbosa","av":[],"it":[["Compactador de placa vibratória (aluguel) - 10 dias","Und",1,""]]},{"id":"1852","n":"1852","ti":"Solictação de contaniers p escritorio 26-10-26","c":"Locação de Eq.","ds":"Container escritório + banheiro químico","d":"2026-10-26","e":"2026-11-04","sg":"Aberta","so":"Renato Barbosa","av":[],"it":[["Container p/ escritorio 6x2,50","Und",1,"Sem folha conferida nas fotos — confirmar"],["Locação de banheiro quimico","Und",1,"Sem folha conferida nas fotos — confirmar"]]},{"id":"1886","n":"1886","ti":"Solicitação de material para instalações do canteiro (madeira) 03-11-26","c":"Madeira","ds":"Instalações do canteiro (madeira)","d":"2026-11-03","e":"2026-11-09","sg":"Aberta","so":"Renato Barbosa","av":[],"it":[["Flexal 4m","Und",17,""],["Flexal 6m","Und",8,""],["Maderit resinado 10mm","Und",10,""],["Maderit resinado de 12mm","Und",218,"Anotação \"Veio 100 und\" + \"80\" ao lado — confirmar"],["Pernamanca forte de 4m","Dz",20,""],["Tábua forte de 4m","Dz",3,""]]},{"id":"1887","n":"1887","ti":"Solicitação de prego e ferragens 03-11-26","c":"Ferragens","ds":"Prego e ferragens","d":"2026-11-03","e":"2026-11-09","sg":"Aberta","so":"Renato Barbosa","av":[],"it":[["Cartela de dobradiça de 2 polegadas","Und",7,""],["Dobradiça zincada p/ porta de 3\"","Cj",4,""],["Fechadura completa para porta externa - para canteiro","Und",4,""],["Prego 1.1/2 x 13","kg",20,""],["Prego 2.1/2x12","kg",20,""],["Prego 2x11","kg",20,""],["Prego 3x9","kg",20,""],["Trinco - pequeno p/ porta","Und",6,""]]},{"id":"1888","n":"1888","ti":"Solicitação de materiais diversos 03-11-26","c":"Material de Canteiro","ds":"Bebedouro, garrafa, split, ventilador","d":"2026-11-03","e":"2026-11-09","sg":"Aberta","so":"Renato Barbosa","av":[],"it":[["Bebedouro industrial em inox 3 torneiras","Und",1,""],["Garrafa termica 20l","Und",2,""],["Split de parde 12.000 Btu\u0027s - pode ser usado","Und",1,""],["Ventilador de Parede","Und",3,""]]},{"id":"1889","n":"1889","ti":"Solicitação de materiais diversos 2 03-11-26","c":"Ferramentas","ds":"Materiais diversos 2","d":"2026-11-03","e":"2026-11-06","sg":"Aberta","so":"Renato Barbosa","av":["Draga cavadeira e serra circular Bosch também constam na 1849 (já recebidos) — verificar duplicidade."],"it":[["Draga cavadeira articulada - tamanho grande","Und",2,""],["Linha de pesca nº 100","Und",4,""],["Marreta oitavada 1 kg - Tramontina","Und",3,""],["Serra circular manual 220v bosch","Und",1,""],["Serra de Bancada","Und",1,""]]},{"id":"1890","n":"1890","ti":"Solicitação de material de epi 03-11-26","c":"EPI","ds":"EPI 03/11","d":"2026-11-03","e":"2026-11-06","sg":"Aberta","so":"Renato Barbosa","av":[],"it":[["CAPACETE BRANCO","Und",7,""],["Capacete cor verde sem Jugular","Und",10,""],["Capacete cor vermelho sem Jugular","Und",10,""],["Luva de vaqueta","Par",10,""],["Luva orange flex","Par",20,""],["Luva pigmentada de segurança","Par",25,""],["Máscara pff2","Und",30,""],["Óculos de proteção Escuro","Und",20,""],["Protetor auricular tipo plug de silicone","Und",30,""],["Protetor Solar 5 L","Und",1,""]]},{"id":"1892","n":"1892","ti":"Solicitação 02 epi 03-11-26","c":"EPI","ds":"EPI 02 / uniformes","d":"2026-11-04","e":"2026-11-06","sg":"Aberta","so":"Renato Barbosa","av":["Bota nº 40 aparece em 2 linhas (2 + 6 pares), como no Sienge."],"it":[["Bota de couro s/ biqueira de aço nº 38","Par",4,""],["Bota de couro s/ biqueira de aço nº 40","Par",2,""],["Bota de couro s/ biqueira de aço nº 40","Par",6,""],["Bota de couro s/ biqueira de aço nº 41","Par",2,""],["Conjunto de uniforme brim tam - gg","Und",2,""],["Conjunto de uniforme brim tam - m","Und",2,""],["Uniforme Operacional - Tamanho G","Cj",10,""],["Uniforme operacional - Tamanho m","Cj",20,"Anotação \"Veio 02\""]]},{"id":"1916","n":"1916","ti":"Solicitação de cimento serviços diversos 08-11-26","c":"Cimento","ds":"Cimento serviços diversos","d":"2026-11-08","e":"2026-11-10","sg":"Aberta","so":"Renato Barbosa","av":[],"it":[["Cimento 50kg","Und",30,""]]},{"id":"1917","n":"1917","ti":"Solicitação de compactador tipo sapo para regularização terreno 08-11-26","c":"Locação de Eq.","ds":"Compactador sapo 7 dias","d":"2026-11-08","e":"2026-11-09","sg":"Aberta","so":"Renato Barbosa","av":[],"it":[["Compactador de solo, tipo sapinho - Locação de 7 dias","Und",1,""]]},{"id":"1923","n":"1923","ti":"Solicitação de banheiro quimico 08-11-26","c":"Locação de Eq.","ds":"Banheiro químico 30 dias","d":"2026-11-09","e":"2026-11-10","sg":"Aberta","so":"Renato Barbosa","av":["Banheiro químico também consta na 1852 — verificar se é renovação ou duplicidade."],"it":[["Locação de banheiro quimico - locação 30 dias","Und",1,"\"Pendente\" riscado e ✓ — recebido"]]},{"id":"1924","n":"1924","ti":"Solicitação de material para muro de conteção 08-11-26","c":"Madeira","ds":"Muro de contenção","d":"2026-11-09","e":"2026-11-10","sg":"Aberta","so":"Renato Barbosa","av":[],"it":[["Madeirite plastificado 12mm 220X110cm","Und",40,""],["Pernamanca forte de 4m","Dz",10,""],["Ripão forte de 4m","Dz",5,""]]},{"id":"1925","n":"1925","ti":"Solicitação de material pintura canteiro e gabarito 08-11-26","c":"Pintura","ds":"Pintura canteiro e gabarito","d":"2026-11-09","e":"2026-11-10","sg":"Aberta","so":"Renato Barbosa","av":[],"it":[["Bisnaga Azul","Und",9,""],["Bisnaga preta","Und",3,""],["Fita crepe 24mm azul","Und",2,""],["Rolo de lã de pelo alto - 23cm","Und",2,""],["Tinta acrílica azul fosco","Gl",3,""],["Tinta acrilica economica, cor branca 18l","Und",1,""],["Tinta esmalte sintético azul delrey","Gl",2,""],["tinta esmalte sintético cor branca","Gl",2,""],["tinta esmalte sintético cor branca - 1/4 de galão","Gl",1,""],["tinta esmalte sintético cor vermelha - 1/4 de galão","Gl",1,""]]}];
+var OCS=[
+{"n":"002917","d":"2026-10-15","e":"2026-10-16","s":"1784","f":"Mauro Cezar Silva da Silva","pg":"À vista","fat":"Gama","ref":"i","ob":"Total da OC R$ 2.000,00 (desconto de R$ 0,18)","it":[[1,26,76.923]]},
+{"n":"002925","d":"2026-10-16","e":"2026-10-20","s":"1786","f":"Ferragens Congós","pg":"À vista · cartão","fat":"Retina","ref":"i","ob":"","it":[[1,6,206.89]]},
+{"n":"002926","d":"2026-10-16","e":"2026-10-20","s":"1786","f":"Comercial Bom Preço","pg":"30 dias · boleto","fat":"Retina","ref":"i","ob":"","it":[[0,1,12.70]]},
+{"n":"002927","d":"2026-10-16","e":"2026-10-20","s":"1784","f":"Penante Aço Norte","pg":"20 dias · boleto","fat":"Retina","ref":"i","ob":"","it":[[3,20,20.00]]},
+{"n":"002928","d":"2026-10-16","e":"2026-10-20","s":"1784","f":"Tropical Center","pg":"30 dias","fat":"Gama","ref":"i","ob":"","it":[[0,50,8.01]]},
+{"n":"002929","d":"2026-10-16","e":"2026-10-19","s":"1787","f":"Madeireira Bom Preço","pg":"30 dias · boleto","fat":"Retina","ref":"i","ob":"","it":[[0,1,150.00],[2,1,12.50],[3,1,11.50]]},
+{"n":"002930","d":"2026-10-16","e":"2026-10-20","s":"1787","f":"A. J. da S. Brandão","pg":"30 dias","fat":"Gama","ref":"i","ob":"Na OC: 1 dúzia de cada (R$ 150,00/dz); no painel: 12 und a R$ 12,50","it":[[1,12,12.50],[4,12,12.50]]},
+{"n":"002948","d":"2026-10-19","e":"2026-10-21","s":"1788","f":"R. L. F. Siqueira","pg":"30 dias · boleto","fat":"Gama","ref":"i","ob":"","it":[[0,2,80.00],[1,3,250.00]]},
+{"n":"002955","d":"2026-10-19","e":"2026-10-19","s":"1785","f":"Eletro Soluções (Salmo)","pg":"30 dias","fat":"Gama","ref":"i","ob":"PDF baixado em duplicidade","it":[[0,5,27.00],[1,5,5.96]]},
+{"n":"002962","d":"2026-10-21","e":"2026-10-22","s":"1788","f":"L Maciel Picanço","pg":"20 dias · boleto","fat":"Retina","ref":"x","ob":"A OC cita a solicitação 1916, mas o item é o cimento CP II da 1788 (a 1916 só foi criada em 08/11)","it":[[2,15,46.50]]},
+{"n":"002996","d":"2026-10-26","e":"2026-10-27","s":"1818","f":"Aço Norte Brasil","pg":"À vista · PIX","fat":"Retina","ref":"i","ob":"","it":[[0,2,80.00]]},
+{"n":"003046","d":"2026-11-03","e":"2026-11-05","s":"1848","f":"Tropical Center","pg":"À vista · PIX","fat":"Retina","ref":"i","ob":"Padrão elétrico: vinculada à 1848 pelo par de OCs (a 1847 tem o cabo na OC 003049)","it":[[1,50,21.03]]},
+{"n":"003047","d":"2026-11-03","e":"2026-11-05","s":"1847","f":"Ponto A da Construção","pg":"30 dias · boleto","fat":"Retina","ref":"i","ob":"","it":[[0,2,10.00],[6,1,47.90]]},
+{"n":"003048","d":"2026-11-03","e":"2026-11-05","s":"1847","f":"R. J. M. Lobato","pg":"À vista · PIX","fat":"Retina","ref":"i","ob":"","it":[[5,1,125.11]]},
+{"n":"003049","d":"2026-11-03","e":"2026-11-05","s":"1847","f":"Tropical Center","pg":"À vista · PIX","fat":"Retina","ref":"i","ob":"","it":[[1,50,21.03],[3,2,5.31],[4,12,14.55]]},
+{"n":"003050","d":"2026-11-03","e":"2026-11-05","s":"1847","f":"J.P Materiais de Construção","pg":"30 dias · boleto","fat":"Retina","ref":"i","ob":"","it":[[2,1,80.74],[7,1,756.59]]},
+{"n":"003067","d":"2026-11-04","e":"2026-11-05","s":"1848","f":"Ponto A da Construção","pg":"30 dias · boleto","fat":"Retina","ref":"i","ob":"","it":[[0,2,10.00],[4,1,47.90]]},
+{"n":"003069","d":"2026-11-04","e":"2026-11-05","s":"1848","f":"R. J. M. Lobato","pg":"À vista · PIX","fat":"Retina","ref":"i","ob":"PDF baixado em duplicidade","it":[[3,1,125.09]]},
+{"n":"003070","d":"2026-11-04","e":"2026-11-05","s":"1848","f":"J.P Materiais de Construção","pg":"30 dias · boleto","fat":"Retina","ref":"i","ob":"","it":[[2,1,80.74],[5,1,756.59]]},
+{"n":"003071","d":"2026-11-04","e":"2026-11-05","s":"1849","f":"Eletro Soluções (Salmo)","pg":"30 dias · boleto","fat":"Retina","ref":"i","ob":"","it":[[3,1,32.37],[7,1,33.84],[8,50,1.232],[10,2,37.71]]},
+{"n":"003072","d":"2026-11-04","e":"2026-11-05","s":"1849","f":"Sacramento","pg":"30 dias · boleto","fat":"Retina","ref":"i","ob":"","it":[[4,6,18.00],[14,1,36.00],[16,1,36.00]]},
+{"n":"003073","d":"2026-11-04","e":"2026-11-05","s":"1849","f":"Ponto A da Construção","pg":"30 dias · boleto","fat":"Retina","ref":"i","ob":"","it":[[9,1,93.70]]},
+{"n":"003074","d":"2026-11-04","e":"2026-11-05","s":"1849","f":"J.P Materiais de Construção","pg":"30 dias","fat":"Gama","ref":"i","ob":"","it":[[0,2,33.91],[1,5,178.49],[2,1,5.09],[5,1,114.74],[11,3,33.99],[12,1,45.04],[15,1,696.99]]},
+{"n":"003075","d":"2026-11-04","e":"2026-11-05","s":"1849","f":"Tropical Center","pg":"À vista · PIX","fat":"Gama","ref":"i","ob":"","it":[[6,3,56.06],[13,1,30.70]]},
+{"n":"003088","d":"2026-11-06","e":"2026-11-06","s":"1886","f":"A. J. da S. Brandão","pg":"30 dias · boleto","fat":"Retina","ref":"c","ob":"","it":[[0,17,35.00],[1,8,55.00],[4,20,150.00],[5,3,150.00]]},
+{"n":"003089","d":"2026-11-06","e":"2026-11-06","s":"1886","f":"Comercial Bom Preço","pg":"30 dias · boleto","fat":"Retina","ref":"c","ob":"","it":[[2,10,88.00],[3,218,98.50]]},
+{"n":"003093","d":"2026-11-06","e":"2026-11-06","s":"1887","f":"Madeireira Bom Preço","pg":"30 dias · boleto","fat":"Retina","ref":"c","ob":"","it":[[3,20,15.50],[4,20,12.25],[5,20,11.50],[6,20,11.50]]},
+{"n":"003094","d":"2026-11-06","e":"2026-11-06","s":"1887","f":"Eletro Soluções (Salmo)","pg":"30 dias · boleto","fat":"Retina","ref":"c","ob":"","it":[[1,4,13.68],[7,6,5.25]]},
+{"n":"003095","d":"2026-11-06","e":"2026-11-09","s":"1887","f":"Tropical Center","pg":"À vista · PIX","fat":"Retina","ref":"c","ob":"","it":[[0,7,11.29]]},
+{"n":"003096","d":"2026-11-06","e":"2026-11-09","s":"1887","f":"J.P Materiais de Construção","pg":"30 dias","fat":"Gama","ref":"i","ob":"","it":[[2,4,37.59]]},{"n":"003097","d":"2026-11-06","e":"2026-11-06","s":"1892","f":"Madeireira Bom Preço","pg":"30 dias · boleto","fat":"Retina","ref":"c","ob":"","it":[[0,4,52.90],[2,6,52.90],[1,2,52.90],[3,2,52.90]]},
+{"n":"003098","d":"2026-11-09","e":"2026-11-10","s":"1889","f":"J.P Materiais de Construção","pg":"30 dias · boleto","fat":"Retina","ref":"c","ob":"","it":[[1,4,7.44],[3,1,721.59]]},
+{"n":"003099","d":"2026-11-09","e":"2026-11-10","s":"1889","f":"Eletro Soluções (Salmo)","pg":"30 dias · boleto","fat":"Retina","ref":"c","ob":"","it":[[0,2,117.55],[2,3,36.08]]},
+{"n":"003138","d":"2026-11-14","e":"2026-11-06","s":"1890","f":"Madeireira Bom Preço","pg":"30 dias · boleto","fat":"Retina","ref":"c","ob":"Previsão de entrega anterior à data da OC","it":[[0,7,18.90],[1,10,18.90],[2,10,18.90],[5,25,2.00],[7,20,3.55]]},
+{"n":"003139","d":"2026-11-14","e":"2026-11-06","s":"1890","f":"Madeireira Bom Preço","pg":"30 dias · boleto","fat":"Retina","ref":"c","ob":"Previsão de entrega anterior à data da OC","it":[[3,10,13.90]]},
+{"n":"003140","d":"2026-11-14","e":"2026-11-10","s":"1890","f":"3R Comércio & Distribuição","pg":"30 dias · boleto","fat":"Retina","ref":"c","ob":"Previsão de entrega anterior à data da OC","it":[[4,20,15.24],[6,30,1.70],[9,1,766.76]]},
+{"n":"003141","d":"2026-11-14","e":"2026-11-10","s":"1890","f":"Fermap Ferramentas","pg":"À vista · PIX","fat":"Retina","ref":"c","ob":"Previsão de entrega anterior à data da OC","it":[[8,30,2.00]]},
+{"n":"003142","d":"2026-11-14","e":"2026-11-16","s":"1924","f":"Comercial Bom Preço","pg":"30 dias","fat":"Gama","ref":"i","ob":"","it":[[0,40,130.00]]},
+{"n":"003143","d":"2026-11-14","e":"2026-11-16","s":"1924","f":"A. J. da S. Brandão","pg":"30 dias","fat":"Gama","ref":"i","ob":"","it":[[1,10,150.00],[2,5,75.00]]},
+{"n":"003145","d":"2026-11-16","e":"2026-11-18","s":"1916","f":"L Maciel Picanço","pg":"20 dias · boleto","fat":"Retina","ref":"c","ob":"","it":[[0,30,49.00]]},
+{"n":"003146","d":"2026-11-16","e":"2026-11-17","s":"1888","f":"J.P Materiais de Construção","pg":"30 dias · boleto","fat":"Retina","ref":"c","ob":"","it":[[0,1,3358.01],[1,2,177.38]]},
+{"n":"003147","d":"2026-11-16","e":"2026-11-16","s":"1888","f":"Monte & Cia","pg":"À vista · PIX","fat":"Retina","ref":"c","ob":"","it":[[3,3,279.00]]},
+{"n":"003148","d":"2026-11-16","e":"2026-11-18","s":"1888","f":"Climatizar Ltda","pg":"À vista · PIX","fat":"Retina","ref":"c","ob":"","it":[[2,1,1600.00]]},
+{"n":"003206","d":"2026-11-21","e":"2026-11-24","s":"1959","f":"J.P Materiais de Construção","pg":"30 dias · boleto","fat":"Retina","ref":"x","ob":"A OC cita a solicitação 2183, mas os itens são os da 1959 (lona e tela tapume). Vinculada à 1959.","it":[[0,1,400],[1,2,250]]},
+{"n":"003207","d":"2026-11-23","e":"2026-11-24","s":"1960","f":"J.P Materiais de Construção","pg":"30 dias · boleto","fat":"Retina","ref":"c","ob":"","it":[[0,44,24]]},
+{"n":"003208","d":"2026-11-23","e":"2026-11-24","s":"1950","f":"P R de L Sousa","pg":"30 dias · boleto","fat":"Retina","ref":"c","ob":"","it":[[1,40,11],[2,40,12],[3,40,11]]},
+{"n":"003209","d":"2026-11-23","e":"2026-11-24","s":"1950","f":"J.P Materiais de Construção","pg":"30 dias · boleto","fat":"Retina","ref":"c","ob":"","it":[[0,40,13.2]]},
+{"n":"003211","d":"2026-11-23","e":"2026-11-24","s":"1956","f":"Eletro Soluções (Salmo)","pg":"30 dias · boleto","fat":"Retina","ref":"c","ob":"","it":[[4,1,5.98],[5,2,21.09],[6,2,33.2]]},
+{"n":"003212","d":"2026-11-23","e":"2026-11-24","s":"1956","f":"R. J. M. Lobato & Cia","pg":"À vista · PIX","fat":"Retina","ref":"c","ob":"","it":[[7,3,28.6],[8,50,0.46],[10,6,6.57],[13,1,24.81],[14,12,4.9]]},
+{"n":"003213","d":"2026-11-23","e":"2026-11-24","s":"1956","f":"Tropical Center","pg":"À vista · PIX","fat":"Retina","ref":"c","ob":"Total impresso do cabo 4,0 mm: R$ 449,90 (100 × 4,50 = 450,00); usado o total impresso.","it":[[2,100,4.499],[12,5,49.05]]},
+{"n":"003214","d":"2026-11-23","e":"2026-11-24","s":"1956","f":"J.P Materiais de Construção","pg":"30 dias · boleto","fat":"Retina","ref":"c","ob":"Total impresso dos cabos 2,5 mm: R$ 246,49 cada (100 × 2,46 = 246,00); usado o total impresso.","it":[[0,100,2.4649],[1,100,2.4649],[9,8,4.24]]},
+{"n":"003215","d":"2026-11-23","e":"2026-11-24","s":"1974","f":"Aço Norte Brasil","pg":"30 dias · boleto","fat":"Retina","ref":"c","ob":"","it":[[1,100,46],[2,10,70]]},
+{"n":"003216","d":"2026-11-23","e":"2026-11-24","s":"1974","f":"P R de L Sousa","pg":"30 dias · boleto","fat":"Retina","ref":"c","ob":"","it":[[0,50,12.95]]},
+{"n":"003221","d":"2026-11-23","e":"2026-11-24","s":"1954","f":"Tropical Center","pg":"À vista · PIX","fat":"Retina","ref":"c","ob":"","it":[[5,5,2.57],[9,15,0.78],[10,6,1.24],[13,1,2.51],[17,5,3.7],[21,2,281.13]]},
+{"n":"003222","d":"2026-11-23","e":"2026-11-24","s":"1954","f":"Eletro Soluções (Salmo)","pg":"30 dias · boleto","fat":"Retina","ref":"c","ob":"","it":[[3,2,8.37],[4,2,10.67],[6,2,5.79],[11,6,36.47],[16,6,1.53]]},
+{"n":"003226","d":"2026-11-23","e":"2026-11-24","s":"1957","f":"Ponto A da Construção","pg":"30 dias · boleto","fat":"Retina","ref":"c","ob":"","it":[[1,100,9.23],[4,2,58.75],[9,100,0.13],[11,20,4.5]]},
+{"n":"003252","d":"2026-11-25","e":"2026-11-24","s":"1954","f":"J.P Materiais de Construção","pg":"30 dias · boleto","fat":"Retina","ref":"c","ob":"Previsão de entrega anterior à data da OC","it":[[0,30,0.55],[1,1,38.74],[7,1,15.29],[8,1,42.49],[12,6,0.84],[14,1,16.99],[15,10,4.24],[18,1,7.04],[19,1,59.49],[20,5,15.72]]},
+{"n":"003254","d":"2026-11-25","e":"2026-11-30","s":"1986","f":"Líder Descartáveis","pg":"À vista · PIX","fat":"Retina","ref":"c","ob":"","it":[[7,3,10.9]]},
+{"n":"003255","d":"2026-11-25","e":"2026-11-30","s":"1986","f":"A D Rodrigues","pg":"À vista · PIX","fat":"Retina","ref":"c","ob":"","it":[[3,1,55],[4,1,46.63],[8,3,12]]},
+{"n":"003256","d":"2026-11-25","e":"2026-11-30","s":"1986","f":"3R Comércio & Distribuição","pg":"À vista · PIX","fat":"Retina","ref":"x","ob":"A OC cita a solicitação 2006 (aço), mas os itens são os de limpeza da 1986. Vinculada à 1986.","it":[[0,5,10.41],[1,5,3.45],[2,12,1.54],[5,10,4.09],[6,10,2.11]]},
+{"n":"003257","d":"2026-11-25","e":"2026-11-26","s":"2006","f":"P R de L Sousa","pg":"30 dias · boleto","fat":"Retina","ref":"c","ob":"Arame não consta na solicitação 2006 do Drive; linha incluída na solicitação para receber.","it":[[4,50,12.95]]},
+{"n":"003258","d":"2026-11-25","e":"2026-11-26","s":"2006","f":"Aço Norte Brasil","pg":"30 dias · boleto","fat":"Retina","ref":"c","ob":"Quantidades acima da solicitação 2006 do Drive (12,5: 40→50; 16,0: 75→80; 6,3: 5→30; 5,0: 65→70).","it":[[0,50,70],[1,80,120],[2,30,19],[3,70,15]]},
+{"n":"003259","d":"2026-11-25","e":"2026-11-30","s":"1992","f":"Diniz Info/Plotter","pg":"À vista · PIX","fat":"Retina","ref":"c","ob":"","it":[[0,1,45],[1,1,950]]},
+{"n":"003260","d":"2026-11-25","e":"2026-11-30","s":"1989","f":"R. L. F. Siqueira","pg":"30 dias · PIX","fat":"Retina","ref":"c","ob":"Condição 30 dias com forma PIX","it":[[0,20,80],[1,20,250]]},
+{"n":"003261","d":"2026-11-25","e":"2026-11-30","s":"1990","f":"P R de L Sousa","pg":"30 dias · boleto","fat":"Retina","ref":"c","ob":"","it":[[0,30,150],[1,30,150]]},
+{"n":"003262","d":"2026-11-25","e":"2026-11-30","s":"1987","f":"A. J. da S. Brandão","pg":"30 dias · boleto","fat":"Retina","ref":"c","ob":"","it":[[0,3,90],[1,13,45]]},
+{"n":"003263","d":"2026-11-25","e":"2026-11-30","s":"1988","f":"P R de L Sousa","pg":"30 dias · boleto","fat":"Retina","ref":"c","ob":"","it":[[0,20,14.8],[1,80,14],[2,80,11],[3,80,11],[4,80,11]]},
+{"n":"003284","d":"2026-11-26","e":"2026-11-30","s":"1892","f":"Raimunda da Conceição Gomes Santiago","pg":"À vista · PIX","fat":"Retina","ref":"c","ob":"","it":[[4,2,150],[5,2,150],[6,10,100],[7,20,100]]},
+{"n":"003289","d":"2026-11-26","e":"2026-11-30","s":"1951","f":"Shopping do Estudante","pg":"À vista · PIX","fat":"Retina","ref":"c","ob":"","it":[[0,2,2],[12,5,1.5]]},
+{"n":"003290","d":"2026-11-26","e":"2026-11-30","s":"1951","f":"Comercial Lajes","pg":"À vista · PIX","fat":"Retina","ref":"c","ob":"","it":[[1,1,11],[3,5,0.6],[4,5,0.6],[5,5,0.6],[7,2,2],[8,2,6],[10,2,4],[11,2,18],[13,5,1],[14,2,3.5],[15,5,2],[16,5,6],[17,3,4]]},
+{"n":"003291","d":"2026-11-26","e":"2026-11-30","s":"1951","f":"Amaflam Comércio & Distribuição","pg":"À vista · PIX","fat":"Retina","ref":"c","ob":"","it":[[2,1,4],[9,2,9.5]]},
+{"n":"003295","d":"2026-11-26","e":"2026-11-24","s":"1957","f":"Eletro Soluções (Salmo)","pg":"30 dias · boleto","fat":"Retina","ref":"c","ob":"Previsão de entrega anterior à data da OC","it":[[5,2,67.92],[8,20,4.96],[10,2,777.32]]},
+{"n":"003304","d":"2026-11-27","e":"2026-11-24","s":"1955","f":"Eletro Soluções (Salmo)","pg":"30 dias · PIX","fat":"Retina","ref":"c","ob":"Previsão de entrega anterior à data da OC. Condição 30 dias com forma PIX","it":[[2,3,4.75],[3,3,6.53],[4,2,3.07],[5,2,4.16],[12,1,7.07]]},
+{"n":"003305","d":"2026-11-27","e":"2026-11-24","s":"1955","f":"J.P Materiais de Construção","pg":"30 dias · boleto","fat":"Retina","ref":"c","ob":"Previsão de entrega anterior à data da OC","it":[[8,1,196.79],[13,3,2.45],[14,5,38.99],[15,2,27.51],[16,5,54.11]]},
+{"n":"003306","d":"2026-11-27","e":"2026-11-30","s":"1955","f":"Monte & Cia","pg":"À vista · PIX","fat":"Retina","ref":"c","ob":"","it":[[0,5,2.45],[1,2,20.25],[6,4,2.59]]},
+{"n":"003307","d":"2026-11-27","e":"2026-11-24","s":"1955","f":"Tropical Center","pg":"30 dias · PIX","fat":"Retina","ref":"c","ob":"Previsão de entrega anterior à data da OC. Condição 30 dias com forma PIX","it":[[10,5,7.09]]},
+{"n":"003308","d":"2026-11-27","e":"2026-11-24","s":"1957","f":"Eletro Soluções (Salmo)","pg":"30 dias · boleto","fat":"Retina","ref":"c","ob":"Previsão de entrega anterior à data da OC","it":[[2,20,10.08]]},
+{"n":"003314","d":"2026-11-30","e":"2026-11-30","s":"1949","f":"J.P Materiais de Construção","pg":"30 dias · boleto","fat":"Retina","ref":"c","ob":"","it":[[1,1,30.94],[5,2,52.28],[9,1,107.82],[10,5,6],[13,1,45.64],[18,2,58.09],[21,5,10.78],[23,2,20],[26,1,51.45]]},
+{"n":"003315","d":"2026-11-30","e":"2026-11-30","s":"1949","f":"Eletro Soluções (Salmo)","pg":"30 dias · boleto","fat":"Retina","ref":"c","ob":"","it":[[0,1,32.72],[3,50,4.48],[7,1,46.3],[11,30,1.97],[16,1,38.14],[20,3,84.1]]},
+{"n":"003316","d":"2026-11-30","e":"2026-11-30","s":"1949","f":"Sacramento","pg":"30 dias · boleto","fat":"Retina","ref":"c","ob":"","it":[[8,2,34.2],[14,1,265.5],[27,2,25.2]]},
+{"n":"003343","d":"2026-12-03","e":"2026-12-07","s":"2033","f":"P R de L Sousa","pg":"30 dias · boleto","fat":"Retina","ref":"c","ob":"","it":[[0,15,13.2],[1,20,2.1]]},
+{"n":"003349","d":"2026-12-04","e":"2026-12-07","s":"2030","f":"Aço Norte Brasil","pg":"30 dias · boleto","fat":"Retina","ref":"c","ob":"","it":[[0,120,48],[1,80,72]]},
+{"n":"003350","d":"2026-12-04","e":"2026-12-07","s":"2031","f":"Ponto A da Construção","pg":"30 dias · boleto","fat":"Retina","ref":"x","ob":"A OC cita a solicitação 3021, que não existe; o item é a cartela de dobradiça da 2031. Vinculada à 2031.","it":[[6,10,23.5]]},
+{"n":"003351","d":"2026-12-04","e":"2026-12-07","s":"2031","f":"Eletro Soluções (Salmo)","pg":"30 dias · boleto","fat":"Retina","ref":"c","ob":"","it":[[0,1,29.74],[8,10,4.2]]},
+{"n":"003352","d":"2026-12-04","e":"2026-12-07","s":"2031","f":"J.P Materiais de Construção","pg":"30 dias · boleto","fat":"Retina","ref":"c","ob":"","it":[[1,1,12.16],[2,1,11.19],[3,50,8.79],[4,10,11.99],[5,1,319.99],[7,3,51.99],[9,20,3.19]]},
+{"n":"003353","d":"2026-12-04","e":"2026-12-07","s":"2032","f":"Mercadão dos Medicamentos","pg":"À vista · PIX","fat":"Retina","ref":"c","ob":"","it":[[0,2,8.9],[1,2,7.96],[2,5,4.92],[3,1,19.23],[4,2,11.18],[5,5,2.23],[6,1,23.17],[7,3,3.97],[8,1,18.66]]},
+{"n":"003354","d":"2026-12-04","e":"2026-11-24","s":"1957","f":"Ponto A da Construção","pg":"30 dias · boleto","fat":"Retina","ref":"c","ob":"Previsão de entrega anterior à data da OC","it":[[0,2,47.9],[3,2,67.9],[6,2,1368.9],[7,2,265.9],[12,1,22.8]]}
+];
+var OCV="07/12/2026";
+
+var SUPN=[
+{"id":"1949","n":"1949","ti":"16/11 - Material de Apoio em Canteiro","c":"Ferramentas","ds":"Material de apoio em canteiro","d":"2026-11-15","e":"2026-11-23","sg":"Em aprovação","so":"André Luiz","av":[],"it":[
+["Alicate universal 8\" Tramontina","Und",1,""],
+["Arco de Serra Fixo 12\" Tramontina MASTER em Aço Carbono com Cabo Injetado","Und",1,""],
+["Bisnaga - Vermelha","Und",12,""],
+["Disco de corte 7x1/16x7/8 - Starret","Und",50,""],
+["Enxada com cabo de madeira - Tramontina","Und",2,""],
+["Enxó","Und",2,""],
+["Esquadro - 12\"","Und",2,""],
+["Ferro de cova reto em aço c / 1,5m","Und",2,""],
+["Formão - 1\"","Und",2,""],
+["Jogo de chaves combinada c / 12 peças de 6 a 22mm","Und",1,""],
+["Lâmina de serra manual para arco de serra","Und",5,""],
+["Lápis de carpinteiro - Irwin","Und",30,""],
+["Linha de pesca nº 100","Und",5,""],
+["Machadinho - 600G","Und",2,""],
+["Marreta de 5kg com cabo em madeira","Und",3,""],
+["Martelo unha 27mm","Und",2,""],
+["Nível de mão de 1m","Und",1,""],
+["Pá de bico em aço","Und",3,""],
+["Pá de bico em aço com cabo longo de madeira - Tramontina","Und",2,""],
+["Pá quadrada em aço com cabo curto de madeira e PVC","Und",2,""],
+["Picareta Alvião com cabo de madeira - Tramontina","Und",3,""],
+["Plug fêmea - 20 A","Und",5,""],
+["Plug macho - 20A","Und",5,""],
+["Régua de alumínio reforçada de 3m","Und",2,""],
+["Serrote 18\" Irwin","Und",2,""],
+["Tinta acrílica branco fosco","Gl",2,""],
+["Trena metálica - 10 Metros","Und",1,""],
+["Trena metálica - 5 Metros","Und",2,""]]},
+{"id":"1950","n":"1950","ti":"16/11 - Pregos","c":"Ferragens","ds":"Pregos","d":"2026-11-15","e":"2026-11-23","sg":"Em aprovação","so":"André Luiz","av":[],"it":[
+["Prego 1.1/2 x 13","kg",40,""],["Prego 2.1/2x11","kg",40,""],["Prego 2x12","kg",40,""],["Prego 3x9","kg",40,""]]},
+{"id":"1951","n":"1951","ti":"16/11 - Apoio Administrativo","c":"Administrativo","ds":"Apoio administrativo","d":"2026-11-15","e":"2026-11-23","sg":"Em aprovação","so":"André Luiz","av":[],"it":[
+["Borracha branca escolar","Und",2,""],["Caderno - 160 folhas","Und",1,""],["Caixa de clipe de papel de metal","Cx",1,""],
+["Caneta - Azul","Und",5,""],["Caneta - preta","Und",5,""],["Caneta - Vermelha","Und",5,""],
+["Clips grampo p/cabo de aço 1/4","Und",1,""],["Corretivo","Und",2,""],["Estilete profissional","Und",2,""],
+["Fita (adesiva) dupla face","Und",2,""],["Fita adesiva larga - durex","Und",2,""],["Grampeador","Und",2,""],
+["Lápis - 0.7 - Comum","Und",5,""],["Marca texto de cor verde","Und",5,""],["Marcador Permanente - Ponta fina","Und",2,""],
+["Pasta aba","Und",5,""],["Pasta arquivo","Und",5,""],["Prancheta papel a4","Und",3,""],
+["Resma de papel a4 - 100 Folhas","Und",1,""],["Tachinha","Und",1,""]]}
+,{"id":"1952","n":"1952","ti":"16/11 - Ferramentas - Locação ou Compra","c":"Ferramentas","ds":"Esmerilhadeira e serra mármore (locação ou compra)","d":"2026-11-15","e":"2026-11-23","sg":"Em aprovação","so":"André Luiz","av":[],"it":[
+["Esmerilhadeira 7\" 2800W 220V Bosch ou Makita","Und",1,""],["Serra Mármore GDC 150 220V 1500W - Bosch","Und",1,""]]}
+,{"id":"1953","n":"1953","ti":"16/11 - Caixa da Obra - Verba","c":"Caixa da obra","ds":"Caixa da obra (verba R$ 1.500,00)","d":"2026-11-15","e":"2026-11-23","sg":"Em aprovação","so":"André Luiz","av":[],"it":[
+["Verba - R$ 1.500,00","Und",1,""]]}
+,{"id":"1954","n":"1954","ti":"16/11 - Instalações Provisórias de Água Fria","c":"Hidráulica","ds":"Instalações provisórias de água fria","d":"2026-11-15","e":"2026-11-16","sg":"Em aprovação","so":"André Luiz","av":[],"it":[
+["Abraçadeira (tipo U 3/4)","Und",30,""],["Adesivo plástico 850G para PVC","Und",1,""],["Caixa de água - 1500L","Und",1,""],
+["Chuveiro PVC branco com registro 1/2\"","Und",2,""],["Curva de 50 mm de 90","Und",2,""],["Engate flexível de PVC - 40cm","Und",5,""],
+["Fita veda rosca 18 mm x 50 m","Und",2,""],["Flange de 25 mm","Und",1,""],["Flange de 50 mm","Und",1,""],
+["Joelho de 90º 25mm - PVC - Soldável","Und",15,""],["Joelho soldável com rosca 25 x 1/2\"","Und",6,""],["Lavatório PVC - Completo","Und",6,""],
+["Niple PVC - 1/2\"","Und",6,""],["Redução de 50 x 25 mm","Und",1,""],["Registro de 50 mm - PVC","Und",1,""],
+["Registro esfera PVC soldável de 25mm","Und",10,""],["Tê 25mm soldável","Und",6,""],["Tê soldável 25mm x 1/2","Und",5,""],
+["Tê soldável 50x25mm","Und",1,""],["Tubo 50mm soldável","Und",1,""],["Tubo de 25mm soldável","Und",5,""],
+["Vaso sanitário com caixa acoplada - PVC","Und",2,""]]}
+,{"id":"1955","n":"1955","ti":"16/11 - Material P/ Esgoto Provisório","c":"Hidráulica","ds":"Esgoto provisório","d":"2026-11-15","e":"2026-11-23","sg":"Em aprovação","so":"André Luiz","av":[],"it":[
+["Anel de borracha esgoto 100 mm","Und",5,""],["Caixa sifonada de PVC para esgoto 100x50","Und",2,""],["Espude para vaso sanitário/mictório DN40 38mm","Und",3,""],
+["Joelho 100mm - esgoto SN 45º","Und",3,""],["Joelho de 45 graus de 50mm esgoto","Und",2,""],["Joelho esgoto 90° 100 mm","Und",2,""],
+["Joelho esgoto 90° 50 mm","Und",4,""],["Joelho PVC esgoto 50mm 90°","Und",4,""],["Junção esgoto 150mmx50mm","Und",1,""],
+["Junção PVC esgoto 100x100","Und",1,""],["Luva esgoto simples 100 mm","Und",5,""],["Manilha de concreto d=1m - 100x100x100","Und",2,""],
+["Redução 100x50 p/ esgoto","Und",1,""],["Torneira de jardim preta 1/2\" PVC","Und",3,""],["Tubo de 50mm p/ esgoto","Und",5,""],
+["Tubo de esgoto 40mm","Und",2,""],["Tubo de esgoto de 100mm","Und",5,""]]}
+,{"id":"1956","n":"1956","ti":"16/11 - Instalações Elétricas Provisórias","c":"Elétrica","ds":"Instalações elétricas provisórias","d":"2026-11-16","e":"2026-11-23","sg":"Em aprovação","so":"André Luiz","av":[],"it":[
+["Cabo elétrico 2,5mm 750V - Azul","m",100,""],["Cabo Elétrico 2,5mm 750V - Preto","m",100,""],["Cabo elétrico 4,0mm 750V - branco","m",100,""],
+["Cabo elétrico 4,0mm 750V - Preto","m",100,""],["Disjuntor - 16A - DIN - Bivolt","Und",1,""],["Disjuntor - 20 - 25 A - DIN Bifásico","Und",2,""],
+["Fita isolante auto fusão 19 mm x 10 m Scotch 3M","Und",2,""],["Fita isolante baixa tensão Scotch 3M - 19 mm x 20 m","Und",3,""],["Fixa fio para cabo elétrico 2,5 - 4 mm²","Und",50,""],
+["Interruptor 1 tecla - Sobrepor","Und",8,""],["Lâmpada LED bulbo 25W bivolt","Und",6,""],["Painel LED sobrepor 30x30 24W","Und",3,""],
+["Refletor LED 150W","Und",5,""],["Relé c/ base 1000W biv","Und",1,""],["Tomada de sobrepor de 20A","Und",12,""]]}
+,{"id":"1957","n":"1957","ti":"16/11 - Quadro de Energia","c":"Elétrica","ds":"Quadros de energia","d":"2026-11-16","e":"2026-11-23","sg":"Em aprovação","so":"André Luiz","av":[],"it":[
+["Botoeira de emergência cogumelo c/ chave","Und",2,""],["Cabo preto 6mm 1kV","m",100,""],["Caixa tipo condulete c/ furo de 3/4 tipo X","Und",20,""],
+["Canaleta em PVC - 50x50mm","m",2,""],["Conduíte flexível - 3/4\" - peça 25m","Und",2,""],["Conjunto tomada industrial - 3P+T 32A","Cj",2,""],
+["Contatora 3 polos 220V - 125A","Und",2,""],["Disjuntor - Tetrapolar - DR 100A","Und",2,""],["Espelho para condulete 3/4 para tomada","Und",20,""],
+["Parafuso ponta agulha 4.2 x 13","Und",100,""],["Quadro de comando - 800x600x250mm","Und",2,""],["Tomada 20A - para condulete","Und",20,""],
+["Trilho - para disjuntores","m",1,""]]}
+,{"id":"1959","n":"1959","ti":"16/11 - Material Diversos","c":"Material de Canteiro","ds":"Lona e tela tapume","d":"2026-11-16","e":"2026-11-23","sg":"Em aprovação","so":"André Luiz","av":[],"it":[
+["Lona plástica - 4x100m","Rolo",1,""],["Tela tapume laranja 1,2x50m","Und",2,""]]}
+,{"id":"1960","n":"1960","ti":"16/11 - Telha Cobertura Barracão","c":"Tapume","ds":"Telha cobertura do barracão","d":"2026-11-16","e":"2026-11-23","sg":"Em aprovação","so":"André Luiz","av":[],"it":[
+["Telha de fibrocimento ondulada 4 mm 2,44x0,50","Und",44,""]]}
+,{"id":"1974","n":"1974","ti":"Aço para cortina (1974) 17-11-26","c":"Aço","ds":"Aço para cortina","d":"2026-11-17","e":"2026-11-18","sg":"Aberta","so":"Renato Barbosa","av":[],"it":[
+["Arame recozido Nº 18","kg",50,""],["Barra de ferro 10.0 CA-50 12m","Und",100,""],["Barra de ferro 12.5 CA-50 12m","Und",10,""]]}
+,{"id":"1986","n":"1986","ti":"23/11 - Solicitação de Limpeza","c":"Limpeza","ds":"Material de limpeza","d":"2026-11-23","e":"2026-11-30","sg":"Em aprovação","so":"André Luiz","av":[],"it":[
+["Álcool líquido 70° 1L","Und",5,""],["Desinfetante 1L - Pinho","Und",5,""],["Detergente 500 ml - Neutro","Und",12,""],
+["Papel higiênico","Fardo",1,""],["Papel toalha","Fardo",1,""],["Saco de lixo reforçado (05 und) 200L","Pct",10,""],
+["Saco de lixo reforçado (10 und) 50L","Pct",10,""],["Vassoura de piaçava com cabo","Und",3,""],["Vassourão nylon 40cm com cabo - Reforçado","Und",3,""]]}
+,{"id":"1987","n":"1987","ti":"23/11 - Solicitação de Madeiramento Arrimo","c":"Madeira","ds":"Madeiramento do arrimo","d":"2026-11-23","e":"2026-11-30","sg":"Em aprovação","so":"André Luiz","av":[],"it":[
+["Esteio bruto - 8x8 - 4 metros","Dz",3,""],["Flexal bruto de 5m","Dz",13,""]]}
+,{"id":"1988","n":"1988","ti":"23/11 - Pregos","c":"Ferragens","ds":"Pregos","d":"2026-11-23","e":"2026-11-30","sg":"Em aprovação","so":"André Luiz","av":[],"it":[
+["Prego - 3 1/4 x 9","kg",20,""],["Prego 1.1/2 x 13","kg",80,""],["Prego 2.1/2x11","kg",80,""],["Prego 2x11","kg",80,""],["Prego 3x9","kg",80,""]]}
+,{"id":"1989","n":"1989","ti":"23/11 - Agregados - (Sob Pedido de Obra)","c":"Agregados","ds":"Areia e brita (sob pedido da obra)","d":"2026-11-23","e":"2026-11-30","sg":"Em aprovação","so":"André Luiz","av":[],"it":[
+["Areia lavada tipo média","m³",20,""],["Brita - nº 1","m³",20,""]]}
+,{"id":"1990","n":"1990","ti":"23/11 - Madeiramento (Sob Pedido de Obra)","c":"Madeira","ds":"Madeiramento (sob pedido da obra)","d":"2026-11-23","e":"2026-11-30","sg":"Em aprovação","so":"André Luiz","av":[],"it":[
+["Pernamanca de 4m - Bruta","Dz",50,""],["Tábua bruta - 4m","Dz",50,""]]}
+,{"id":"1991","n":"1991","ti":"23/11 - Material Administrativo","c":"Administrativo","ds":"Impressora, notebook, papel e tinta","d":"2026-11-23","e":"2026-11-30","sg":"Em aprovação","so":"André Luiz","av":[],"it":[
+["Impressora epson eco tank 1250litros","Und",1,""],["Notebook - Novo / Usado - Uso Almoxarifado","Und",1,""],["Resma de papel a4","Und",5,""],["Tinta de impressora epson kit 4 cores","Und",1,""]]}
+,{"id":"1992","n":"1992","ti":"23/11 - Controle RH","c":"Administrativo","ds":"Relógio e cartões de ponto","d":"2026-11-23","e":"2026-11-30","sg":"Em aprovação","so":"André Luiz","av":[],"it":[
+["Cartão de ponto TOPDATA - 100 unds","Und",1,""],["Relógio de ponto cartográfico","Und",1,""]]}
+,{"id":"1993","n":"1993","ti":"23/11 - Internet Obra","c":"Administrativo","ds":"Internet da obra (provedor)","d":"2026-11-23","e":"2026-11-30","sg":"Em aprovação","so":"André Luiz","av":[],"it":[
+["Internet Obra - Provedor de Internet","Und",1,""]]}
+,{"id":"2005","n":"2005","ti":"30/11 - Locação de Escoras Metálicas","c":"Locação de Eq.","ds":"Locação de escoras metálicas 3,10 m","d":"2026-11-25","e":"2026-12-07","sg":"Em aprovação","so":"André Luiz","av":[],"it":[
+["Escora metálica - 3,10m","Und",60,""]]}
+,{"id":"2006","n":"2006","ti":"30-11 - Aço Complementar","c":"Aço","ds":"Aço complementar","d":"2026-11-25","e":"2026-12-07","sg":"Em aprovação","so":"André Luiz","av":[],"it":[
+["Aço ca- 50 12,5mm vergalhão","Barra",50,"Solicitado 40 barras; OC 003258 comprou 50. Quantidade ajustada à OC para permitir o recebimento."],["Aço ca- 50 16,0 mm vergalhão","Barra",80,"Solicitado 75 barras; OC 003258 comprou 80. Quantidade ajustada à OC para permitir o recebimento."],["Aço ca- 50 6,3mm vergalhão","Barra",30,"Solicitado 5 barras; OC 003258 comprou 30. Quantidade ajustada à OC para permitir o recebimento."],["Aço ca- 60 5,0mm vergalhão","Barra",70,"Solicitado 65 barras; OC 003258 comprou 70. Quantidade ajustada à OC para permitir o recebimento."],["Arame recozido Nº 18","kg",50,"Não consta na solicitação 2006 do Drive; incluído pela OC 003257."]]}
+,{"id":"2030","n":"2030","ti":"30/11 - Aço Muro Arrimo","c":"Aço","ds":"Aço do muro de arrimo","d":"2026-11-30","e":"2026-12-07","sg":"Em aprovação","so":"André Luiz","av":[],"it":[
+["Aço ca- 50 10,0mm vergalhão","Barra",120,""],["Aço ca- 50 12,5mm vergalhão","Barra",80,""]]}
+,{"id":"2031","n":"2031","ti":"30/11 - Apoio Canteiro","c":"Material de Canteiro","ds":"Apoio ao canteiro","d":"2026-11-30","e":"2026-12-07","sg":"Em aprovação","so":"André Luiz","av":[],"it":[
+["Boia elétrica pra caixa dágua automática bivolt","Und",1,""],["Broca sds plus 10mm","Und",1,""],["Broca sds plus 12mm","Und",1,""],["Cabo elétrico pp 2x2,5mm","m",50,""],["Cadeado 20mm","Und",10,""],["Caixa d'água 1000 litros","Und",1,"No PDF: “Caixa 'água 1000litros”"],["Cartela de dobradiça de 2 polegadas","Und",10,""],["Dobradiça de ferro - Tipo Porteira","Und",3,""],["Porta cadeado armário 7mm X 2mm X 1mm","Und",10,""],["Tela Mosquiteiro","m",20,""]]}
+,{"id":"2032","n":"2032","ti":"30/11 - Kit 1° Socorros","c":"EPI","ds":"Kit de primeiros socorros","d":"2026-11-30","e":"2026-12-07","sg":"Em aprovação","so":"André Luiz","av":[],"it":[
+["Álcool líquido 70° 1L","Und",2,""],["Algodão - PCT","Und",2,""],["Atadura crepe algodão (10cm x 1,80m)","Und",5,""],["band aid - cx - TAmanho Diversos","Und",1,""],["Esparadrapo impermeável branco 2,5cm x 3m","Und",2,""],["Gases - Medicinal - KIT","Und",5,""],["Rifocina","Und",1,""],["Soro fisiológico 500ml c/ tampa","Und",3,""],["Tesoura","Und",1,""]]}
+,{"id":"2033","n":"2033","ti":"30/11 - EPIS","c":"EPI","ds":"EPI (luvas)","d":"2026-11-30","e":"2026-12-07","sg":"Em aprovação","so":"André Luiz","av":[],"it":[
+["Luva de vaqueta","Par",15,""],["Luva pigmentada de segurança","Par",20,""]]}
+,{"id":"2063","n":"2063","ti":"07/12 - Manilha","c":"Hidráulica","ds":"Manilha de concreto 1 m × 50 cm","d":"2026-12-06","e":"2026-12-14","sg":"Em aprovação","so":"André Luiz","av":[],"it":[
+["Manilha de concreto d=1m - 50CM de Altura","Und",1,""]]}
+,{"id":"2064","n":"2064","ti":"06/12 - Caixa D'água","c":"Hidráulica","ds":"Caixa d'água 1.000 L","d":"2026-12-06","e":"2026-12-14","sg":"Em aprovação","so":"André Luiz","av":[],"it":[
+["Caixa d'água 1000 litros","Und",1,"No PDF: “Caixa 'água 1000litros”"]]}
+,{"id":"2065","n":"2065","ti":"07/12 - Container","c":"Locação de Eq.","ds":"Locação de container","d":"2026-12-06","e":"2026-12-14","sg":"Em aprovação","so":"André Luiz","av":[],"it":[
+["Locação de container","Und",3,""]]}
+,{"id":"2066","n":"2066","ti":"07/12 - Flexal Torre Caixa d'água e Canteiro","c":"Madeira","ds":"Flexal p/ torre da caixa d'água e canteiro","d":"2026-12-06","e":"2026-12-14","sg":"Em aprovação","so":"André Luiz","av":[],"it":[
+["Flexal bruto de 5m","Dz",2,""]]}
+];
+
+SUP=SUP.concat(SUPN);
+var SEEDB=[["1783|0",12,1794535000000],["1783|1",2,1794535000001],["1783|3",4,1794535000002],["1784|1",26,1794535000003],["1784|3",20,1794535000004],["1785|0",5,1794535000005],["1785|1",5,1794535000006],["1786|1",6,1794535000007],["1787|0",1,1794535000008],["1787|1",12,1794535000009],["1787|2",1,1794535000010],["1787|3",1,1794535000011],["1787|4",12,1794535000012],["1788|0",2,1794535000013],["1788|1",3,1794535000014],["1788|2",15,1794535000015],["1818|0",2,1794535000016],["1847|0",2,1794535000017],["1847|1",50,1794535000018],["1847|2",1,1794535000019],["1847|3",2,1794535000020],["1847|4",12,1794535000021],["1847|5",1,1794535000022],["1847|6",1,1794535000023],["1847|7",1,1794535000024],["1848|0",2,1794535000025],["1848|1",50,1794535000026],["1848|2",1,1794535000027],["1848|3",1,1794535000028],["1848|4",1,1794535000029],["1848|5",1,1794535000030],["1849|0",2,1794535000031],["1849|1",5,1794535000032],["1849|2",1,1794535000033],["1849|3",1,1794535000034],["1849|4",6,1794535000035],["1849|5",1,1794535000036],["1849|6",3,1794535000037],["1849|7",1,1794535000038],["1849|8",50,1794535000039],["1849|9",1,1794535000040],["1849|10",2,1794535000041],["1849|11",3,1794535000042],["1849|12",1,1794535000043],["1849|13",1,1794535000044],["1849|14",1,1794535000045],["1849|15",1,1794535000046],["1849|16",1,1794535000047],["1850|0",50,1794535000048],["1851|0",1,1794535000049],["1886|0",17,1794535000050],["1886|1",8,1794535000051],["1886|3",100,1794535000052],["1886|4",20,1794535000053],["1886|5",3,1794535000054],["1887|0",7,1794535000055],["1887|3",20,1794535000056],["1887|4",20,1794535000057],["1887|5",20,1794535000058],["1887|6",20,1794535000059],["1890|0",7,1794535000060],["1890|1",10,1794535000061],["1890|2",10,1794535000062],["1890|5",25,1794535000063],["1890|7",20,1794535000064],["1890|8",30,1794535000065],["1892|0",4,1794535000066],["1892|1",2,1794535000067],["1892|2",6,1794535000068],["1892|3",2,1794535000069],["1892|6",10,1794535000070],["1892|7",2,1794535000071],["1917|0",1,1794535000072],["1923|0",1,1794535000073]];var REC={},INC={};SEEDB.forEach(function(x){REC[x[0]]=(REC[x[0]]||0)+x[1];INC[x[2]]=1});var CAT=SUP.map(function(s){return{id:s.id,n:s.n,d:s.d,e:s.e,c:s.c,ds:s.ds,ct:null,it:s.it.map(function(a,i){return[a[0],a[1],a[2],REC[s.id+"|"+i]||0,null,null,null,null,a[3]||""]})}});
+var BASE=CAT;
+
+var CATV="07/12/2026: 54 solicitações e 87 OCs · estoque";
+var TABS=[["receber","Receber","M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10"],["estoque","Estoque","M3 21V8l9-5 9 5v13M7 21v-6h10v6M7 12h10"],["historico","Histórico","M12 8v5l3 2M21 12a9 9 0 1 1-3-6.7M21 4v5h-5"],["relatorio","Relatório","M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"],["backup","Backup","M12 3v12M7 10l5 5 5-5M5 20h14"]];
+var E=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+var NFm=new Intl.NumberFormat("pt-BR",{maximumFractionDigits:3});
+function fq(n){return NFm.format(n)}
+function fm2(n){return(+n||0).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:4})}
+function fmt2(n){return(+n||0).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function priceRow(i){return'<div class="prow"><label>Valor unit. (R$) · opcional<input inputmode="decimal" autocomplete="off" data-pu="'+i.i+'" value="'+E(DR.pu[i.i]||"")+'" placeholder="0,00"></label><label>Valor total (R$)<input inputmode="decimal" autocomplete="off" data-pt="'+i.i+'" value="'+E(DR.pt[i.i]||"")+'" placeholder="0,00"></label></div>'}
+function pvForm(b,a){return'<div class="prow"><label>Valor unit. (R$)<input inputmode="decimal" autocomplete="off" id="pvu" data-pq="'+b.q+'" value="'+(b.pu!=null?fm2(b.pu):"")+'" placeholder="0,00"></label><label>Valor total (R$) de '+fq(b.q)+" "+E(a[1])+'<input inputmode="decimal" autocomplete="off" id="pvt" value="'+(b.pu!=null?fmt2(b.pu*b.q):"")+'" placeholder="0,00"></label></div><div class="row" style="margin-top:8px"><button type="button" data-pvs="'+E(b.id)+'">Salvar valor</button><button type="button" class="g" data-pvx="1">Cancelar</button></div>'}
+function p2(n){return("0"+n).slice(-2)}
+function today(){var d=new Date();return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())}
+function addDays(k,n){var a=k.split("-"),d=new Date(+a[0],+a[1]-1,+a[2]+n);return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())}
+function br(k){if(!k)return"–";var a=String(k).split("-");return a[2]+"/"+a[1]+"/"+a[0]}
+function brs(k){return k?br(k).slice(0,5):"–"}
+function stamp(t){var d=new Date(t);return p2(d.getDate())+"/"+p2(d.getMonth()+1)+"/"+d.getFullYear()+" "+p2(d.getHours())+":"+p2(d.getMinutes())}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function num(s){var v=String(s==null?"":s).trim().replace(/\./g,function(m,o,str){return str.indexOf(",")>=0?"":m}).replace(",",".");return v===""?NaN:+v}
+var S={tab:"receber",open:null,openOc:null,rv:"oc",of:"a",f:"a",c:"",q:"",db:null,mode:"carregando",loaded:false,bx:{},pend:{},reps:{},lrep:[],msg:null,msgK:"",err:null,estor:null,rel:"n",nowrite:false,slow:false,user:null,dl:null,rest:null,cup:null,pm:false,sel:{},pmd:true,admin:false,nx:0,bkd:+(ls("bk_t")||0),bkn:+(ls("bk_n")||0)};
+var DR={q:{},pu:{},pt:{},pl:{},d:"",nf:"",rc:ls("rc")||"",ob:""};
+var CXM={},CXT={},CXL=[];
+function setCx(arr){CXM={};CXT={};CXL=Array.isArray(arr)?arr:[];CXL.forEach(function(x){if(!x||!x.k)return;CXM[x.k]=(CXM[x.k]||0)+(+x.q||0);if(x.mt)CXT[x.k]=CXT[x.k]?(CXT[x.k].indexOf(x.mt)<0?CXT[x.k]+"; "+x.mt:CXT[x.k]):x.mt})}
+try{setCx(JSON.parse(ls("cx_cache")||"[]"))}catch(e){}
+try{S.pend=JSON.parse(ls("bx_pend")||"{}")||{}}catch(e){S.pend={}}
+try{S.lrep=JSON.parse(ls("rep_local")||"[]")||[]}catch(e){S.lrep=[]}
+function savePend(){ls("bx_pend",JSON.stringify(S.pend))}
+function all(){var m={},k;for(k in S.bx)m[k]=S.bx[k];for(k in S.pend)if(!S.bx[k]||S.pend[k].vt>(S.bx[k].vt||0))m[k]=S.pend[k];return m}
+function recv(){var m={},A=all();Object.keys(A).forEach(function(id){var b=A[id];if(b.v)return;var k=b.s+"|"+b.i;m[k]=(m[k]||0)+(+b.q||0)});return m}
+function solById(id){for(var i=0;i<CAT.length;i++)if(CAT[i].id===id)return CAT[i];return null}
+function calc(s,R){var t={n:s.it.length,ok:0,rc:0,sd:0,at:0,ex:0,cx:0},it=s.it.map(function(a,i){var k=s.id+"|"+i,bx=R[k]||0,r=(+a[3]||0)+bx,q=+a[2]||0,cx=CXM[k]||0,sd=Math.max(q-r-cx,0),at=a[4]!=null&&a[4]>r+1e-9?a[4]-r:0;if(sd<=1e-9)t.ok++;else t.sd++;if(r>0)t.rc++;if(at>0)t.at++;if(cx>0)t.cx++;return{i:i,k:k,a:a,q:q,r:r,bx:bx,cx:cx,sd:sd,at:at}});t.stt=t.sd===0?(t.cx?(t.rc?"enc":"cx"):"ok"):t.rc>0?"par":"ab";return{it:it,t:t}}
+var LIM=14;function idade(k){if(!k)return null;var a=String(k).split("-"),d=new Date(+a[0],a[1]-1,+a[2]),n=new Date();n.setHours(0,0,0,0);return Math.round((n-d)/864e5)}
+function velha(s,t){var g=idade(s.d);return t.sd>0&&g!=null&&g>=LIM}
+function sttL(x){return x==="ok"?"Recebida":x==="enc"?"Encerrada":x==="cx"?"Cancelada":x==="par"?"Parcial":"Em aberto"}
+function title(s){return s.n?"Sol. "+s.n:"Sem nº"}
+function sortS(a,b){var da=a.s.d||"",db=b.s.d||"";if(da!==db)return da<db?1:-1;return String(b.s.n||"").localeCompare(String(a.s.n||""))}
+function cats(){var o={};CAT.forEach(function(s){o[s.c]=1});return Object.keys(o).sort(function(a,b){return a.localeCompare(b,"pt-BR")})}
+function appBx(){var A=all();return Object.keys(A).map(function(k){return A[k]}).filter(function(b){return b.o==="app"})}
+function expSet(){var m={};Object.keys(S.reps).forEach(function(id){(S.reps[id].ids||[]).forEach(function(x){m[x]=1})});S.lrep.forEach(function(r){(r.ids||[]).forEach(function(x){m[x]=1})});return m}
+function pendN(){return Object.keys(S.pend).length}
+
+/* ---------- Ordens de compra ---------- */
+var OCX=null,DRO={q:{},pu:{},pt:{},pl:{},dvc:{},dvt:{},nf:"",d:"",ob:""};
+function ocIdx(){if(OCX)return OCX;var m={};OCS.forEach(function(o){o.it.forEach(function(l,j){var k=o.s+"|"+l[0];(m[k]=m[k]||[]).push({o:o,j:j,q:+l[1],pu:+l[2]})})});
+ Object.keys(m).forEach(function(k){m[k].sort(function(a,b){return a.o.d<b.o.d?-1:a.o.d>b.o.d?1:(a.o.n<b.o.n?-1:1)})});OCX=m;return m}
+function ocOf(n){for(var i=0;i<OCS.length;i++)if(OCS[i].n===n)return OCS[i];return null}
+function ocAlloc(){var X=ocIdx(),A={},byK={},B=all();
+ Object.keys(X).forEach(function(k){X[k].forEach(function(L){A[L.o.n+"|"+L.j]=0})});
+ CAT.forEach(function(s){s.it.forEach(function(a,i){if(+a[3]>0){var k=s.id+"|"+i;(byK[k]=byK[k]||[]).push({q:+a[3],d:"2026-11-12",t:0})}})});
+ Object.keys(B).forEach(function(id){var b=B[id];if(b.v)return;var k=b.s+"|"+b.i;(byK[k]=byK[k]||[]).push(b)});
+ Object.keys(byK).forEach(function(k){var ls=X[k]||[];byK[k].slice().sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:(a.t||0)-(b.t||0)}).forEach(function(b){var q=+b.q||0,put=function(L){var key=L.o.n+"|"+L.j,u=Math.min(Math.max(L.q-A[key],0),q);A[key]+=u;q-=u};
+  if(b.oc)ls.forEach(function(L){if(L.o.n===b.oc&&q>1e-9)put(L)});ls.forEach(function(L){if(q>1e-9)put(L)})})});
+ return A}
+function ocCalc(o,A,R){R=R||recv();var s=solById(o.s),cs=s?calc(s,R):null,t={sd:0,n:o.it.length,ok:0,q:0,rc:0},ls=o.it.map(function(l,j){var a=s?s.it[l[0]]:null,rc=A[o.n+"|"+j]||0,sd=Math.max(l[1]-rc,0);
+  if(cs&&cs.it[l[0]])sd=Math.min(sd,cs.it[l[0]].sd);t.q+=l[1];t.rc+=rc;t.sd+=sd;if(sd<=1e-9)t.ok++;return{j:j,i:l[0],a:a,q:+l[1],pu:+l[2],rc:rc,sd:sd}});
+ t.stt=t.sd<=1e-9?"ok":t.rc>0?"par":"ab";t.atr=t.sd>1e-9&&o.e&&o.e<today()?idade(o.e):0;return{ls:ls,t:t}}
+function ocStL(x){return x==="ok"?"Entregue":x==="par"?"Parcial":"Pendente"}
+function ocMsg(k){var ls=ocIdx()[k]||[];return ls.length?" · OC "+ls.map(function(L){return L.o.n+" ("+L.o.f+", prev. "+brs(L.o.e)+")"}).join(", "):" · sem OC emitida"}
+function ocInfo(k,sd){if(!(sd>1e-9))return"";var ls=ocIdx()[k]||[];return ls.length?'<div class="arr">OC '+ls.map(function(L){return E(L.o.n)+" · "+E(L.o.f)}).join(", ")+" — prefira receber pela OC</div>":'<div class="arr" style="color:var(--bad)">Sem OC emitida: a baixa fica marcada “sem OC” no painel</div>'}
+function rvChips(){return'<div class="chips" role="group" aria-label="Receber por"><button type="button" data-rv="oc" aria-pressed="'+(S.rv!=="sol")+'">Por ordem de compra</button><button type="button" data-rv="sol" aria-pressed="'+(S.rv==="sol")+'">Por solicitação</button></div>'}
+function ocLista(){var A=ocAlloc(),R=recv(),q=S.q.toLowerCase().trim(),L=[],nA=0,nV=0;
+ OCS.forEach(function(o){var c=ocCalc(o,A,R),t=c.t;if(t.sd>1e-9)nA++;if(t.atr)nV++;
+  if(S.of==="a"&&t.sd<=1e-9)return;if(S.of==="v"&&!t.atr)return;if(S.of==="r"&&t.sd>1e-9)return;
+  if(q){var hs=[o.n,o.s,o.f].concat(c.ls.map(function(l){return l.a?l.a[0]:""})).join(" ").toLowerCase();if(hs.indexOf(q)<0)return}L.push({o:o,c:c})});
+ L.sort(function(a,b){return(b.c.t.atr-a.c.t.atr)||(a.o.e<b.o.e?-1:a.o.e>b.o.e?1:0)});
+ var h=msgH()+permH()+rvChips()+'<div class="fld"><button type="button" class="g" data-pm="1" style="width:100%">Montar mensagem de pendentes</button></div><div class="fld"><label for="bq">Buscar OC, fornecedor ou material</label><input id="bq" type="search" inputmode="search" autocomplete="off" value="'+E(S.q)+'" placeholder="ex.: 3094, Eletro, prego"></div>';
+ h+='<div class="chips" role="group" aria-label="Filtro">'+[["a","Com saldo ("+nA+")"],["v","Vencidas ("+nV+")"],["r","Entregues"],["t","Todas"]].map(function(x){return'<button type="button" data-of="'+x[0]+'" aria-pressed="'+(S.of===x[0])+'">'+x[1]+"</button>"}).join("")+"</div>";
+ h+=L.length?'<div class="lst">'+L.map(function(x){var o=x.o,t=x.c.t,pc=t.q?Math.round(t.rc/t.q*100):0;return'<button type="button" class="card'+(t.atr?" old":"")+'" data-ooc="'+E(o.n)+'"><div class="c1"><b>OC '+E(o.n)+" · "+E(o.f)+'</b><span class="tag '+t.stt+'">'+ocStL(t.stt)+'</span></div><div class="c2">Sol. '+E(o.s)+" · previsão "+br(o.e)+(t.atr?' · <span class="tag old">'+t.atr+" dias</span>":"")+" · "+t.ok+" de "+t.n+(t.n===1?" item":" itens")+' entregues</div><div class="bar"><i style="width:'+pc+'%"></i></div></button>'}).join("")+"</div>":'<div class="empty"><b>Nenhuma OC neste filtro.</b>Troque o filtro ou limpe a busca. Material sem OC (por exemplo locações) é recebido em “Por solicitação”.</div>';
+ document.getElementById("app").innerHTML=h;var qi=document.getElementById("bq");qi.oninput=function(){S.q=this.value;RPq()}}
+function detailOc(){var o=ocOf(S.openOc);if(!o){S.openOc=null;render(true);return}var c=ocCalc(o,ocAlloc()),t=c.t,s=solById(o.s);
+ var h='<button type="button" class="back" data-backoc="1">← Voltar às OCs</button><div class="hd2"><h2>OC '+E(o.n)+" · "+E(o.f)+"</h2><p>Sol. "+E(o.s)+(s?" · "+E(s.ds):"")+" · emitida "+br(o.d)+" · previsão "+br(o.e)+'</p><p><span class="tag '+t.stt+'">'+ocStL(t.stt)+"</span>"+(t.atr?' <span class="tag old">'+t.atr+" dias de atraso</span>":"")+" "+t.ok+" de "+t.n+" itens entregues</p></div>";
+ if(o.ob)h+='<div class="msg warn">'+E(o.ob)+"</div>";
+ h+=(S.err?'<div class="msg bad" role="alert">'+E(S.err)+"</div>":"")+permH();
+ c.ls.forEach(function(l){var a=l.a||["?","",0],dn=l.sd<=1e-9,j=l.j;h+='<div class="it'+(dn?" done":"")+'"><h3>'+E(a[0])+'</h3><div class="kv"><span>Na OC <b>'+fq(l.q)+" "+E(a[1])+"</b></span><span>Recebido <b>"+fq(l.rc)+"</b></span><span>Saldo <b>"+fq(l.sd)+"</b></span><span>Preço OC <b>R$ "+fm2(l.pu)+"</b></span></div>";
+  if(!dn)h+='<div class="qrow"><input inputmode="decimal" autocomplete="off" aria-label="Quantidade recebida de '+E(a[0])+'" placeholder="Receber agora" data-oq="'+j+'" value="'+E(DRO.q[j]==null?"":DRO.q[j])+'"><button type="button" class="g" data-oall="'+j+'" data-mx="'+l.sd+'">Tudo ('+fq(l.sd)+")</button></div>"
+   +'<div class="prow"><label>Valor unit. (R$) · confira na NF<input inputmode="decimal" autocomplete="off" data-opu="'+j+'" value="'+E(DRO.pu[j]!=null?DRO.pu[j]:fm2(l.pu))+'"></label><label>Valor total (R$)<input inputmode="decimal" autocomplete="off" data-opt="'+j+'" value="'+E(DRO.pt[j]||"")+'" placeholder="0,00"></label></div>'
+   +'<label style="display:flex;gap:8px;align-items:center;margin:10px 0 0;color:var(--ink);font-size:14px"><input type="checkbox" data-odv="'+j+'" style="width:22px;min-height:22px;flex:none"'+(DRO.dvc[j]?" checked":"")+"> Veio diferente na NF</label>"
+   +(DRO.dvc[j]?'<div class="fld" style="margin:6px 0 0"><input autocomplete="off" data-odt="'+j+'" value="'+E(DRO.dvt[j]||"")+'" placeholder="o que veio na NF (descrição do material)"></div>':"");
+  else h+='<div class="kv" style="margin-top:6px"><span>Item entregue</span></div>';
+  h+="</div>"});
+ if(t.sd>1e-9)h+='<div class="sec">Dados do recebimento</div><div class="row"><div class="fld"><label for="ond">Nota fiscal ou recibo (obrigatório)</label><input id="ond" autocomplete="off" value="'+E(DRO.nf)+'" placeholder="nº da NF ou “recibo”"></div><div class="fld"><label for="odd">Data</label><input id="odd" type="date" max="'+today()+'" value="'+E(DRO.d||today())+'"></div></div><div class="fld"><label for="fr">Quem recebeu</label><input id="fr" autocomplete="name" value="'+E(DR.rc)+'" placeholder="nome de quem conferiu o material"></div><div class="fld"><label for="odo">Observação (opcional)</label><textarea id="odo" placeholder="avaria, falta…">'+E(DRO.ob)+"</textarea></div>";
+ document.getElementById("app").innerHTML=h;
+ document.getElementById("actin").innerHTML=t.sd>1e-9?'<button type="button" id="lanoc" style="width:100%">Lançar recebimento da OC</button>':'<button type="button" class="g" style="width:100%" data-backoc="1">Voltar às OCs</button>'}
+function oSync(j){var q=num(DRO.q[j]),fu=document.querySelector('[data-opu="'+j+'"]'),ft=document.querySelector('[data-opt="'+j+'"]');if(!(q>0))return;
+ if(DRO.pl[j]==="t"){var tt=num(DRO.pt[j]);if(tt>=0&&fu){DRO.pu[j]=fm2(tt/q);fu.value=DRO.pu[j]}}else{var u=num(DRO.pu[j]!=null?DRO.pu[j]:(fu?fu.value:""));if(u>=0&&ft){DRO.pt[j]=fmt2(u*q);ft.value=DRO.pt[j]}}}
+function lancarOc(){var o=ocOf(S.openOc);if(!o)return;var c=ocCalc(o,ocAlloc()),td=today(),d=DRO.d||td,nf=DRO.nf.trim(),rc=DR.rc.trim(),L=[],er=null;
+ if(!nf)er="Informe o número da NF ou recibo (obrigatório).";else if(d>td)er="A data do recebimento não pode ser futura.";else if(!rc)er="Informe quem recebeu o material.";
+ if(!er)c.ls.forEach(function(l){var j=l.j,v=DRO.q[j];if(v==null||String(v).trim()==="")return;var n=num(v),nm=l.a?l.a[0]:"item";if(!(n>0)){er=er||"Quantidade inválida em: "+nm+".";return}if(n>l.sd+1e-6){er=er||"Quantidade acima do saldo da OC em: "+nm+" (saldo "+fq(l.sd)+").";return}
+  var pu=l.pu,su=DRO.pu[j],st=String(DRO.pt[j]||"").trim();if(DRO.pl[j]==="t"&&st!==""){var tt=num(st);if(!(tt>=0)){er=er||"Valor total inválido em: "+nm+".";return}pu=tt/n}else if(su!=null&&String(su).trim()!==""){var u=num(su);if(!(u>=0)){er=er||"Valor unitário inválido em: "+nm+".";return}pu=u}
+  var dv="";if(DRO.dvc[j]){dv=String(DRO.dvt[j]||"").trim();if(!dv){er=er||"Descreva o que veio na NF em: "+nm+".";return}}
+  L.push({i:l.i,q:+n.toFixed(6),pu:+pu.toFixed(6),dv:dv})});
+ if(!er&&!L.length)er="Digite a quantidade recebida em pelo menos um item.";
+ if(er){S.err=er;render(true);window.scrollTo(0,0);return}
+ var lote="l"+uid(),ts=Date.now(),bs=L.map(function(x,k){var b={id:"b"+uid()+k,s:o.s,i:x.i,q:x.q,d:d,nf:nf,ob:DRO.ob.trim(),rc:rc,t:ts+k,l:lote,o:"app",pu:x.pu,oc:o.n};if(x.dv)b.dv=x.dv;return b}),p=Promise.resolve(),res=[];
+ document.getElementById("lanoc").disabled=true;bs.forEach(function(b){p=p.then(function(){return put(b)}).then(function(r){res.push(r)})});
+ p.then(function(){ls("rc",rc);var bad=res.filter(function(r){return r!=="ok"}).length,ndv=L.filter(function(x){return x.dv}).length;S.msg="Recebimento da OC "+o.n+" lançado: "+bs.length+(bs.length===1?" item":" itens")+" (NF "+nf+")"+(ndv?". "+ndv+(ndv===1?" item com NF divergente vai":" itens com NF divergente vão")+" para aprovação do engenheiro":"")+(bad?". Salvo neste aparelho; será enviado ao banco sozinho.":".");S.msgK=bad||ndv?"warn":"";S.err=null;DRO={q:{},pu:{},pt:{},pl:{},dvc:{},dvt:{},nf:"",d:"",ob:""};S.openOc=null;S.tab="receber";mirror();render(true);window.scrollTo(0,0)})}
+
+/* ---------- Estoque: catálogo unificado (mesmo arquivo no Painel e no app do almoxarife) ----------
+ ESTC: [código, nome, unidade, tipo, grupo, [[solicitação|linha, fator], ...]]
+ tipo: c = consumo (sai por baixa) · f = ferramenta/equipamento (cautela: empresta e devolve) · x = fora do estoque (locação, verba, aplicado direto)
+ fator: quantas unidades de estoque vale 1 unidade da solicitação (1 dúzia = 12 peças). */
+var ESTV="07/12/2026";
+var ESTC=[
+["areia","Areia lavada média","m³","c","Agregados e cimento",[["1788|0",1],["1989|0",1]]],
+["brita1","Brita nº 1","m³","c","Agregados e cimento",[["1788|1",1],["1850|0",1],["1989|1",1]]],
+["cim","Cimento CP II 50 kg","sc","c","Agregados e cimento",[["1788|2",1],["1916|0",1]]],
+["arame","Arame recozido nº 18","kg","c","Aço e serralheria",[["1974|0",1],["2006|4", 1]]],
+["aco10","Vergalhão CA-50 Ø10,0 mm (barra 12 m)","barra","c","Aço e serralheria",[["1974|1",1],["2030|0", 1]]],
+["aco125","Vergalhão CA-50 Ø12,5 mm (barra 12 m)","barra","c","Aço e serralheria",[["1974|2",1],["2006|0", 1],["2030|1", 1]]],
+["cant","Cantoneira 3/16\" × 3 m","und","c","Aço e serralheria",[["1818|0",1]]],
+["chapa6","Chapa de ferro 6 mm 20×20 cm","und","c","Aço e serralheria",[["1784|1",1]]],
+["solda","Eletrodo de solda 6013 Ø2,5","und","c","Aço e serralheria",[["1784|3",1]]],
+["disco7","Disco de corte 7\"","und","c","Aço e serralheria",[["1784|2",1],["1949|3",1]]],
+["dserra","Disco de serra circular 185 mm","und","c","Aço e serralheria",[["1849|3",1]]],
+["pern4","Pernamanca 4 m","pç","c","Madeira",[["1787|1",1],["1886|4",12],["1924|1",12],["1990|0",12]]],
+["tab4","Tábua 4 m","pç","c","Madeira",[["1787|4",1],["1886|5",12],["1990|1",12]]],
+["ripao4","Ripão 4 m","pç","c","Madeira",[["1924|2",12]]],
+["flex4","Flexal 4 m","pç","c","Madeira",[["1886|0",1]]],
+["flex5","Flexal 5 m","pç","c","Madeira",[["1987|1",12],["2066|0", 12]]],
+["flex6","Flexal 6 m","pç","c","Madeira",[["1886|1",1]]],
+["est6","Esteio 10×10 cm × 6 m","pç","c","Madeira",[["1787|0",1]]],
+["est4","Esteio 8×8 cm × 4 m","pç","c","Madeira",[["1987|0",12]]],
+["mad10r","Madeirite resinado 10 mm","chapa","c","Madeira",[["1886|2",1]]],
+["mad12r","Madeirite resinado 12 mm","chapa","c","Madeira",[["1886|3",1]]],
+["mad12p","Madeirite plastificado 12 mm 2,20×1,10","chapa","c","Madeira",[["1924|0",1]]],
+["p1213","Prego 1.1/2×13","kg","c","Pregos e ferragens",[["1887|3",1],["1950|0",1],["1988|1",1]]],
+["p21211","Prego 2.1/2×11","kg","c","Pregos e ferragens",[["1787|2",1],["1950|1",1],["1988|2",1]]],
+["p21212","Prego 2.1/2×12","kg","c","Pregos e ferragens",[["1887|4",1]]],
+["p211","Prego 2×11","kg","c","Pregos e ferragens",[["1887|5",1],["1988|3",1]]],
+["p212","Prego 2×12","kg","c","Pregos e ferragens",[["1950|2",1]]],
+["p39","Prego 3×9","kg","c","Pregos e ferragens",[["1787|3",1],["1887|6",1],["1950|3",1],["1988|4",1]]],
+["p3149","Prego 3.1/4×9","kg","c","Pregos e ferragens",[["1988|0",1]]],
+["ptelha","Prego p/ telha 2.1/2×10 (pct 0,5 kg)","pct","c","Pregos e ferragens",[["1786|0",1]]],
+["dob2","Dobradiça 2\" (cartela)","cartela","c","Pregos e ferragens",[["1887|0",1],["2031|6", 1]]],
+["dob3","Dobradiça zincada 3\"","cj","c","Pregos e ferragens",[["1887|1",1]]],
+["dob4","Dobradiça leme reforçada 4\"","und","c","Pregos e ferragens",[["1849|4",1]]],
+["fech","Fechadura p/ porta externa","und","c","Pregos e ferragens",[["1887|2",1]]],
+["trinco","Trinco pequeno p/ porta","und","c","Pregos e ferragens",[["1887|7",1]]],
+["cadeado","Cadeado Pado E-50","und","c","Pregos e ferragens",[["1849|0",1]]],
+["corr38","Corrente 3/8\"","m","c","Pregos e ferragens",[["1849|2",1]]],
+["clips14","Clips grampo p/ cabo de aço 1/4\"","und","c","Pregos e ferragens",[["1951|6",1]]],
+["telhatr","Telha trapezoidal galvanizada 6 m","und","c","Canteiro e cobertura",[["1786|1",1]]],
+["telhafc","Telha fibrocimento ondulada 4 mm 2,44×0,50","und","c","Canteiro e cobertura",[["1960|0",1]]],
+["lona","Lona plástica 4×100 m","rolo","c","Canteiro e cobertura",[["1959|0",1]]],
+["telatap","Tela tapume laranja 1,2×50 m","rolo","c","Canteiro e cobertura",[["1959|1",1]]],
+["bisaz","Bisnaga (pigmento) azul","und","c","Pintura",[["1925|0",1]]],
+["bispr","Bisnaga (pigmento) preta","und","c","Pintura",[["1925|1",1]]],
+["bisvm","Bisnaga (pigmento) vermelha","und","c","Pintura",[["1949|2",1]]],
+["crepe","Fita crepe 24 mm","rolo","c","Pintura",[["1925|2",1]]],
+["rolo23","Rolo de lã pelo alto 23 cm","und","c","Pintura",[["1925|3",1]]],
+["acraz","Tinta acrílica azul fosco","gl","c","Pintura",[["1925|4",1]]],
+["acrbr18","Tinta acrílica branca 18 L","lata","c","Pintura",[["1925|5",1]]],
+["acrbrgl","Tinta acrílica branco fosco","gl","c","Pintura",[["1949|25",1]]],
+["esmaz","Esmalte sintético azul del rey","gl","c","Pintura",[["1925|6",1]]],
+["esmbr","Esmalte sintético branco","gl","c","Pintura",[["1925|7",1]]],
+["esmbr14","Esmalte sintético branco 1/4","1/4 gl","c","Pintura",[["1925|8",1]]],
+["esmvm14","Esmalte sintético vermelho 1/4","1/4 gl","c","Pintura",[["1925|9",1]]],
+["luvvaq","Luva de vaqueta","par","c","EPI e uniforme",[["1785|0",1],["1890|3",1],["2033|0", 1]]],
+["luvor","Luva Orange Flex","par","c","EPI e uniforme",[["1890|4",1]]],
+["luvpig","Luva pigmentada","par","c","EPI e uniforme",[["1890|5",1],["2033|1", 1]]],
+["oculos","Óculos de proteção escuro (cinza)","und","c","EPI e uniforme",[["1785|1",1],["1890|7",1]]],
+["pff2","Máscara PFF2","und","c","EPI e uniforme",[["1890|6",1]]],
+["plug","Protetor auricular plug silicone","und","c","EPI e uniforme",[["1890|8",1]]],
+["solar","Protetor solar 5 L","und","c","EPI e uniforme",[["1890|9",1]]],
+["capbr","Capacete branco","und","c","EPI e uniforme",[["1890|0",1]]],
+["capvd","Capacete verde","und","c","EPI e uniforme",[["1890|1",1]]],
+["capvm","Capacete vermelho","und","c","EPI e uniforme",[["1890|2",1]]],
+["bota38","Bota de couro nº 38","par","c","EPI e uniforme",[["1892|0",1]]],
+["bota40","Bota de couro nº 40","par","c","EPI e uniforme",[["1892|1",1],["1892|2",1]]],
+["bota41","Bota de couro nº 41","par","c","EPI e uniforme",[["1892|3",1]]],
+["brimgg","Uniforme brim GG","cj","c","EPI e uniforme",[["1892|4",1]]],
+["brimm","Uniforme brim M","cj","c","EPI e uniforme",[["1892|5",1]]],
+["unifg","Uniforme operacional G","cj","c","EPI e uniforme",[["1892|6",1]]],
+["unifm","Uniforme operacional M","cj","c","EPI e uniforme",[["1892|7",1]]],
+["cabopp","Cabo PP 2×2,5 mm","m","c","Elétrica",[["1784|0",1],["2031|3", 1]]],
+["c25az","Cabo 2,5 mm² 750 V azul","m","c","Elétrica",[["1956|0",1]]],
+["c25pr","Cabo 2,5 mm² 750 V preto","m","c","Elétrica",[["1956|1",1]]],
+["c4br","Cabo 4,0 mm² 750 V branco","m","c","Elétrica",[["1956|2",1]]],
+["c4pr","Cabo 4,0 mm² 750 V preto","m","c","Elétrica",[["1956|3",1]]],
+["c6pr","Cabo 6 mm² 1 kV preto","m","c","Elétrica",[["1957|1",1]]],
+["dj16","Disjuntor DIN 16 A","und","c","Elétrica",[["1956|4",1]]],
+["dj25","Disjuntor DIN bifásico 20–25 A","und","c","Elétrica",[["1956|5",1]]],
+["dr100","Disjuntor DR tetrapolar 100 A","und","c","Elétrica",[["1957|7",1]]],
+["fitaaf","Fita isolante autofusão 19 mm × 10 m","rolo","c","Elétrica",[["1956|6",1]]],
+["fitais","Fita isolante 19 mm × 20 m","rolo","c","Elétrica",[["1956|7",1]]],
+["fixafio","Fixa-fio p/ cabo 2,5–4 mm²","und","c","Elétrica",[["1956|8",1]]],
+["interr","Interruptor 1 tecla de sobrepor","und","c","Elétrica",[["1956|9",1]]],
+["lamp25","Lâmpada LED bulbo 25 W","und","c","Elétrica",[["1956|10",1]]],
+["painled","Painel LED sobrepor 30×30 24 W","und","c","Elétrica",[["1956|11",1]]],
+["refl150","Refletor LED 150 W","und","c","Elétrica",[["1956|12",1]]],
+["rele","Relé fotocélula c/ base","und","c","Elétrica",[["1956|13",1]]],
+["tom20s","Tomada de sobrepor 20 A","und","c","Elétrica",[["1956|14",1]]],
+["tom20c","Tomada 20 A p/ condulete","und","c","Elétrica",[["1957|11",1]]],
+["tomind","Tomada industrial 3P+T 32 A","cj","c","Elétrica",[["1957|5",1]]],
+["plugf","Plug fêmea 20 A","und","c","Elétrica",[["1949|21",1]]],
+["plugm","Plug macho 20 A","und","c","Elétrica",[["1949|22",1]]],
+["botoe","Botoeira de emergência","und","c","Elétrica",[["1957|0",1]]],
+["condul","Condulete 3/4\" tipo X","und","c","Elétrica",[["1957|2",1]]],
+["espcond","Espelho p/ condulete 3/4\"","und","c","Elétrica",[["1957|8",1]]],
+["canal","Canaleta PVC 50×50 mm","m","c","Elétrica",[["1957|3",1]]],
+["condt","Conduíte flexível 3/4\" (25 m)","rolo","c","Elétrica",[["1957|4",1]]],
+["contat","Contatora 3 polos 125 A","und","c","Elétrica",[["1957|6",1]]],
+["paraf","Parafuso ponta agulha 4,2×13","und","c","Elétrica",[["1957|9",1]]],
+["quadro","Quadro de comando 800×600×250","und","c","Elétrica",[["1957|10",1]]],
+["trilho","Trilho DIN","m","c","Elétrica",[["1957|12",1]]],
+["abrac","Abraçadeira tipo U 3/4\"","und","c","Hidráulica",[["1954|0",1]]],
+["adesivo","Adesivo PVC 850 g","und","c","Hidráulica",[["1954|1",1]]],
+["cxagua","Caixa d'água 1.500 L","und","c","Hidráulica",[["1954|2",1]]],
+["chuv","Chuveiro PVC c/ registro 1/2\"","und","c","Hidráulica",[["1954|3",1]]],
+["curva50","Curva 90° 50 mm","und","c","Hidráulica",[["1954|4",1]]],
+["engate","Engate flexível PVC 40 cm","und","c","Hidráulica",[["1954|5",1]]],
+["vedar","Fita veda-rosca 18 mm × 50 m","rolo","c","Hidráulica",[["1954|6",1]]],
+["fl25","Flange 25 mm","und","c","Hidráulica",[["1954|7",1]]],
+["fl50","Flange 50 mm","und","c","Hidráulica",[["1954|8",1]]],
+["j9025","Joelho 90° 25 mm soldável","und","c","Hidráulica",[["1954|9",1]]],
+["j25r","Joelho 25 mm × 1/2\" c/ rosca","und","c","Hidráulica",[["1954|10",1]]],
+["lavat","Lavatório PVC completo","und","c","Hidráulica",[["1954|11",1]]],
+["niple","Niple PVC 1/2\"","und","c","Hidráulica",[["1954|12",1]]],
+["red5025","Redução 50×25 mm","und","c","Hidráulica",[["1954|13",1]]],
+["reg50","Registro PVC 50 mm","und","c","Hidráulica",[["1954|14",1]]],
+["reg25","Registro esfera 25 mm","und","c","Hidráulica",[["1954|15",1]]],
+["te25","Tê 25 mm soldável","und","c","Hidráulica",[["1954|16",1]]],
+["te25r","Tê 25 mm × 1/2\"","und","c","Hidráulica",[["1954|17",1]]],
+["te5025","Tê 50×25 mm","und","c","Hidráulica",[["1954|18",1]]],
+["tubo50","Tubo soldável 50 mm","barra","c","Hidráulica",[["1954|19",1]]],
+["tubo25","Tubo soldável 25 mm","barra","c","Hidráulica",[["1954|20",1]]],
+["vaso","Vaso sanitário c/ caixa acoplada","und","c","Hidráulica",[["1954|21",1]]],
+["anel100","Anel de borracha esgoto 100 mm","und","c","Hidráulica",[["1955|0",1]]],
+["cxsif","Caixa sifonada 100×50","und","c","Hidráulica",[["1955|1",1]]],
+["espude","Espude p/ vaso DN40","und","c","Hidráulica",[["1955|2",1]]],
+["je45100","Joelho esgoto 45° 100 mm","und","c","Hidráulica",[["1955|3",1]]],
+["je4550","Joelho esgoto 45° 50 mm","und","c","Hidráulica",[["1955|4",1]]],
+["je90100","Joelho esgoto 90° 100 mm","und","c","Hidráulica",[["1955|5",1]]],
+["je9050","Joelho esgoto 90° 50 mm","und","c","Hidráulica",[["1955|6",1],["1955|7",1]]],
+["jc15050","Junção esgoto 150×50 mm","und","c","Hidráulica",[["1955|8",1]]],
+["jc100","Junção esgoto 100×100 mm","und","c","Hidráulica",[["1955|9",1]]],
+["luva100","Luva esgoto 100 mm","und","c","Hidráulica",[["1955|10",1]]],
+["manilha","Manilha de concreto 1 m","und","c","Hidráulica",[["1955|11",1]]],
+["red10050","Redução esgoto 100×50","und","c","Hidráulica",[["1955|12",1]]],
+["torn","Torneira de jardim 1/2\"","und","c","Hidráulica",[["1955|13",1]]],
+["te50","Tubo esgoto 50 mm","barra","c","Hidráulica",[["1955|14",1]]],
+["te40","Tubo esgoto 40 mm","barra","c","Hidráulica",[["1955|15",1]]],
+["te100","Tubo esgoto 100 mm","barra","c","Hidráulica",[["1955|16",1]]],
+["alcool","Álcool 70° 1 L","und","c","Limpeza e escritório",[["1986|0",1],["2032|0", 1]]],
+["desinf","Desinfetante 1 L","und","c","Limpeza e escritório",[["1986|1",1]]],
+["deterg","Detergente 500 ml","und","c","Limpeza e escritório",[["1986|2",1]]],
+["papelh","Papel higiênico","fardo","c","Limpeza e escritório",[["1986|3",1]]],
+["papelt","Papel toalha","fardo","c","Limpeza e escritório",[["1986|4",1]]],
+["saco200","Saco de lixo 200 L","pct","c","Limpeza e escritório",[["1986|5",1]]],
+["saco50","Saco de lixo 50 L","pct","c","Limpeza e escritório",[["1986|6",1]]],
+["vassp","Vassoura de piaçava","und","c","Limpeza e escritório",[["1986|7",1]]],
+["vassn","Vassourão nylon 40 cm","und","c","Limpeza e escritório",[["1986|8",1]]],
+["borr","Borracha","und","c","Limpeza e escritório",[["1951|0",1]]],
+["cader","Caderno 160 folhas","und","c","Limpeza e escritório",[["1951|1",1]]],
+["clipe","Clipe de papel","cx","c","Limpeza e escritório",[["1951|2",1]]],
+["canaz","Caneta azul","und","c","Limpeza e escritório",[["1951|3",1]]],
+["canpr","Caneta preta","und","c","Limpeza e escritório",[["1951|4",1]]],
+["canvm","Caneta vermelha","und","c","Limpeza e escritório",[["1951|5",1]]],
+["corret","Corretivo","und","c","Limpeza e escritório",[["1951|7",1]]],
+["fitadf","Fita dupla face","rolo","c","Limpeza e escritório",[["1951|9",1]]],
+["durex","Fita adesiva larga","rolo","c","Limpeza e escritório",[["1951|10",1]]],
+["lapis","Lápis 0,7","und","c","Limpeza e escritório",[["1951|12",1]]],
+["mtexto","Marca-texto verde","und","c","Limpeza e escritório",[["1951|13",1]]],
+["marcp","Marcador permanente","und","c","Limpeza e escritório",[["1951|14",1]]],
+["pastaab","Pasta aba","und","c","Limpeza e escritório",[["1951|15",1]]],
+["pastaar","Pasta arquivo","und","c","Limpeza e escritório",[["1951|16",1]]],
+["pranch","Prancheta A4","und","c","Limpeza e escritório",[["1951|17",1]]],
+["resma","Papel A4","resma","c","Limpeza e escritório",[["1951|18",1],["1991|2", 1]]],
+["tachin","Tachinha","cx","c","Limpeza e escritório",[["1951|19",1]]],
+["lamina","Lâmina de serra manual","und","c","Ferramentas",[["1949|10",1]]],
+["lapcarp","Lápis de carpinteiro","und","c","Ferramentas",[["1949|11",1]]],
+["linha","Linha de pesca nº 100","rolo","c","Ferramentas",[["1889|1",1],["1949|12",1]]],
+["carro","Carro de mão","und","f","Ferramentas",[["1849|1",1]]],
+["draga","Draga cavadeira articulada","und","f","Ferramentas",[["1849|5",1],["1889|0",1]]],
+["enxada","Enxada com cabo","und","f","Ferramentas",[["1849|6",1],["1949|4",1]]],
+["enxo","Enxó","und","f","Ferramentas",[["1949|5",1]]],
+["esquad","Esquadro 12\"","und","f","Ferramentas",[["1949|6",1]]],
+["ferrocv","Ferro de cova 1,5 m","und","f","Ferramentas",[["1849|7",1],["1949|7",1]]],
+["formao","Formão 1\"","und","f","Ferramentas",[["1949|8",1]]],
+["chaves","Jogo de chaves combinadas 6–22 mm","jogo","f","Ferramentas",[["1949|9",1]]],
+["machad","Machadinha 600 g","und","f","Ferramentas",[["1949|13",1]]],
+["marr5","Marreta 5 kg","und","f","Ferramentas",[["1949|14",1]]],
+["marr3","Marreta oitavada 3 kg","und","f","Ferramentas",[["1849|9",1]]],
+["marr1","Marreta oitavada 1 kg","und","f","Ferramentas",[["1889|2",1]]],
+["martelo","Martelo unha 27 mm","und","f","Ferramentas",[["1849|10",1],["1949|15",1]]],
+["mangnv","Mangueira de nível 3/8\"","m","f","Ferramentas",[["1849|8",1]]],
+["nivel","Nível de mão 1 m","und","f","Ferramentas",[["1949|16",1]]],
+["pabico","Pá de bico com cabo","und","f","Ferramentas",[["1849|11",1],["1949|17",1],["1949|18",1]]],
+["paquad","Pá quadrada","und","f","Ferramentas",[["1949|19",1]]],
+["pecabra","Pé de cabra","und","f","Ferramentas",[["1849|12",1]]],
+["picar","Picareta alvião","und","f","Ferramentas",[["1949|20",1]]],
+["prumoc","Prumo de centro","und","f","Ferramentas",[["1849|13",1]]],
+["prumof","Prumo de face 1 kg","und","f","Ferramentas",[["1849|14",1]]],
+["regua3","Régua de alumínio 3 m","und","f","Ferramentas",[["1949|23",1]]],
+["serrote","Serrote","und","f","Ferramentas",[["1849|16",1],["1949|24",1]]],
+["trena10","Trena 10 m","und","f","Ferramentas",[["1949|26",1]]],
+["trena5","Trena 5 m","und","f","Ferramentas",[["1949|27",1]]],
+["alicate","Alicate universal 8\"","und","f","Ferramentas",[["1949|0",1]]],
+["arco","Arco de serra 12\"","und","f","Ferramentas",[["1949|1",1]]],
+["estil","Estilete","und","f","Ferramentas",[["1951|8",1]]],
+["grampe","Grampeador","und","f","Ferramentas",[["1951|11",1]]],
+["serrac","Serra circular manual Bosch","und","f","Máquinas e equipamentos",[["1849|15",1],["1889|3",1]]],
+["serrab","Serra de bancada","und","f","Máquinas e equipamentos",[["1889|4",1]]],
+["esmeril","Esmerilhadeira 7\"","und","f","Máquinas e equipamentos",[["1952|0",1]]],
+["serram","Serra mármore Bosch","und","f","Máquinas e equipamentos",[["1952|1",1]]],
+["bebed","Bebedouro industrial inox","und","f","Máquinas e equipamentos",[["1888|0",1]]],
+["garraf","Garrafa térmica 20 L","und","f","Máquinas e equipamentos",[["1888|1",1]]],
+["split","Ar-condicionado split 12.000 BTU","und","f","Máquinas e equipamentos",[["1888|2",1]]],
+["ventil","Ventilador de parede","und","f","Máquinas e equipamentos",[["1888|3",1]]],
+["aco16","Vergalhão CA-50 Ø16,0 mm (barra 12 m)","barra","c","Aço e serralheria",[["2006|1",1]]],
+["aco63","Vergalhão CA-50 Ø6,3 mm (barra 12 m)","barra","c","Aço e serralheria",[["2006|2",1]]],
+["aco5","Vergalhão CA-60 Ø5,0 mm (barra 12 m)","barra","c","Aço e serralheria",[["2006|3",1]]],
+["sds10","Broca SDS Plus 10 mm","und","c","Ferramentas",[["2031|1",1]]],
+["sds12","Broca SDS Plus 12 mm","und","c","Ferramentas",[["2031|2",1]]],
+["cad20","Cadeado 20 mm","und","c","Pregos e ferragens",[["2031|4",1]]],
+["dobport","Dobradiça de ferro tipo porteira","und","c","Pregos e ferragens",[["2031|7",1]]],
+["portcad","Porta-cadeado p/ armário","und","c","Pregos e ferragens",[["2031|8",1]]],
+["mosq","Tela mosquiteiro","m","c","Canteiro e cobertura",[["2031|9",1]]],
+["boia","Boia elétrica p/ caixa d'água bivolt","und","c","Hidráulica",[["2031|0",1]]],
+["cxagua1000","Caixa d'água 1.000 L","und","c","Hidráulica",[["2031|5",1],["2064|0",1]]],
+["manil50","Manilha de concreto Ø1 m × 50 cm","und","c","Hidráulica",[["2063|0",1]]],
+["tintimp","Tinta p/ impressora Epson (kit 4 cores)","kit","c","Limpeza e escritório",[["1991|3",1]]],
+["cartpto","Cartão de ponto Topdata (100 und)","cx","c","Limpeza e escritório",[["1992|0",1]]],
+["ps_alg","Algodão","pct","c","Primeiros socorros",[["2032|1",1]]],
+["ps_atad","Atadura crepe 10 cm × 1,80 m","und","c","Primeiros socorros",[["2032|2",1]]],
+["ps_band","Curativo adesivo (band-aid)","cx","c","Primeiros socorros",[["2032|3",1]]],
+["ps_espar","Esparadrapo impermeável 2,5 cm × 3 m","und","c","Primeiros socorros",[["2032|4",1]]],
+["ps_gaze","Gaze (kit)","kit","c","Primeiros socorros",[["2032|5",1]]],
+["ps_rifo","Rifocina","und","c","Primeiros socorros",[["2032|6",1]]],
+["ps_soro","Soro fisiológico 500 ml","und","c","Primeiros socorros",[["2032|7",1]]],
+["ps_tes","Tesoura (kit de socorros)","und","c","Primeiros socorros",[["2032|8",1]]],
+["impres","Impressora Epson EcoTank","und","f","Máquinas e equipamentos",[["1991|0",1]]],
+["notebk","Notebook do almoxarifado","und","f","Máquinas e equipamentos",[["1991|1",1]]],
+["relpto","Relógio de ponto cartográfico","und","f","Máquinas e equipamentos",[["1992|1",1]]],
+["servico","Serviços (internet da obra)","und","x","Fora do estoque",[["1993|0",0]]],
+["padrao","Padrão de energia (aplicado direto na entrega)","und","x","Fora do estoque",[["1847|0",0],["1847|1",0],["1847|2",0],["1847|3",0],["1847|4",0],["1847|5",0],["1847|6",0],["1847|7",0],["1848|0",0],["1848|1",0],["1848|2",0],["1848|3",0],["1848|4",0],["1848|5",0]]],
+["locacao","Locações (andaime, compactador, container, banheiro)","und","x","Fora do estoque",[["1783|0",0],["1783|1",0],["1783|2",0],["1783|3",0],["1851|0",0],["1852|0",0],["1852|1",0],["1917|0",0],["1923|0",0],["2005|0", 0],["2065|0", 0]]],
+["verba","Verba caixa da obra","und","x","Fora do estoque",[["1953|0",0]]]
+];
+/* destinos de aplicação (saída de consumo) */
+var ESTD=["Contenção (cortina)","Fundação","Canteiro e barracão","Instalações provisórias","Tapume e portão","Escritório e limpeza","EPI ao funcionário","Outro"];
+var ESTT={c:"Consumo",f:"Ferramenta",x:"Fora do estoque"};
+var ESTTP={s:"Saída",e:"Empréstimo",dv:"Devolução",pd:"Perda",aj:"Inventário"};
+function estNorm(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g," ").trim()}
+/* índice: linha de solicitação → item; itens novos (sem mapa) viram item automático pelo nome */
+function estIdx(sols){var K={},I={},O=[];
+ ESTC.forEach(function(r){var it={c:r[0],n:r[1],u:r[2],t:r[3],g:r[4],src:r[5]};I[r[0]]=it;O.push(it);r[5].forEach(function(m){K[m[0]]=[r[0],m[1]]})});
+ (sols||[]).forEach(function(s){(s.it||[]).forEach(function(a,i){var k=s.id+"|"+i;if(K[k])return;var t=/loca|verba|caixa da obra/i.test(s.c||"")||/aluguel|loca[cç][aã]o/i.test(a[0])?"x":/ferrament/i.test(s.c||"")&&!/disco|l[aâ]mina|l[aá]pis|linha|bisnaga|tinta|plug/i.test(a[0])?"f":"c",
+  c="a:"+estNorm(a[0]+" "+a[1]).slice(0,60);if(!I[c]){I[c]={c:c,n:a[0],u:String(a[1]||"").toLowerCase(),t:t,g:t==="x"?"Fora do estoque":(s.c||"Outros"),src:[],auto:1};O.push(I[c])}I[c].src.push([k,t==="x"?0:1]);K[k]=[c,t==="x"?0:1]})});
+ return{K:K,I:I,O:O}}
+/* saldos: rec = recebido por linha de solicitação {"1788|2":15}; mv = movimentações do almoxarife */
+function estCalc(X,rec,mv){var R={};X.O.forEach(function(it){R[it.c]={ent:0,s:0,e:0,dv:0,pd:0,pz:0,aj:0,sd:0,cz:0,pes:{},org:{},ult:""}});
+ Object.keys(rec||{}).forEach(function(k){var m=X.K[k];if(!m||!R[m[0]])return;var q=(+rec[k]||0)*m[1];R[m[0]].ent+=q;if(q)R[m[0]].org[k]=(R[m[0]].org[k]||0)+q});
+ (mv||[]).forEach(function(m){if(!m||m.v||!R[m.it])return;var r=R[m.it],q=+m.q||0,p=m.p||"?";
+  if(m.tp==="s")r.s+=q;else if(m.tp==="e"){r.e+=q;r.pes[p]=(r.pes[p]||0)+q}else if(m.tp==="dv"){r.dv+=q;r.pes[p]=(r.pes[p]||0)-q}else if(m.tp==="pd"){if(m.cz){r.pz+=q;r.pes[p]=(r.pes[p]||0)-q}else r.pd+=q}else if(m.tp==="aj")r.aj+=q;
+  if(m.d>r.ult)r.ult=m.d});
+ Object.keys(R).forEach(function(c){var r=R[c];Object.keys(r.pes).forEach(function(p){if(r.pes[p]<=1e-9)delete r.pes[p]});r.cz=Object.keys(r.pes).reduce(function(a,p){return a+r.pes[p]},0);r.sd=r.ent-r.s-r.e+r.dv-r.pd+r.aj;if(Math.abs(r.sd)<1e-9)r.sd=0});
+ return R}
+
+/* ---------- Estoque do almoxarifado ---------- */
+var EX=null;function estX(){if(!EX||EX.n!==CAT.length){EX=estIdx(CAT);EX.n=CAT.length}return EX}
+var MP={};try{MP=JSON.parse(ls("mv_pend")||"{}")||{}}catch(e){MP={}}
+S.mv={};S.ew="l";S.eo=null;S.ef="s";S.eg="";S.eq="";S.estm=null;
+var DE=null;function deNew(tp){DE={tp:tp,p:"",ds:"",dso:"",d:"",ob:"",q:{},qp:{},qs:"",g:"",pp:"",ei:""}}
+function saveMP(){ls("mv_pend",JSON.stringify(MP))}
+function mvAll(){var m={},k;for(k in S.mv)m[k]=S.mv[k];for(k in MP)if(!S.mv[k]||(MP[k].vt||0)>(S.mv[k].vt||0))m[k]=MP[k];return m}
+function mvList(){var A=mvAll();return Object.keys(A).map(function(k){return A[k]})}
+function mpN(){return Object.keys(MP).length}
+function recAll(){var R=recv(),m={};CAT.forEach(function(s){s.it.forEach(function(a,i){var k=s.id+"|"+i,q=(+a[3]||0)+(R[k]||0);if(q)m[k]=q})});return m}
+function estR(){return estCalc(estX(),recAll(),mvList())}
+function putM(m){MP[m.id]=m;saveMP();if(!S.db)return Promise.resolve("local");
+ return S.db.doc("mov/"+m.id).set(m).then(function(){delete MP[m.id];S.mv[m.id]=m;saveMP();return"ok"},function(e){if(e&&e.code==="invalid_argument")S.nowrite=true;return"pend"})}
+function flushM(){if(!S.db||S.nowrite)return;Object.keys(MP).forEach(function(id){var m=MP[id];S.db.doc("mov/"+id).set(m).then(function(){delete MP[id];S.mv[id]=m;saveMP()},function(){})})}
+function pessoas(){var o={};mvList().forEach(function(m){if(m.p)o[m.p]=1});return Object.keys(o).sort(function(a,b){return a.localeCompare(b,"pt-BR")})}
+function eun(it,q){return fq(q)+" "+E(it.u)}
+function eSearch(id,v,ph){return'<div class="fld"><label for="'+id+'">Buscar material</label><input id="'+id+'" type="search" autocomplete="off" value="'+E(v)+'" placeholder="'+E(ph||"ex.: prego, cimento, luva")+'"></div>'}
+var qE=0;function RPe(id){clearTimeout(qE);qE=setTimeout(function(){var i0=document.getElementById(id),pos=i0&&i0.selectionStart;render(true);var i=document.getElementById(id);if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(x){}}},200)}
+function mvLbl(m){return m.tp==="pd"?(m.cz?"Não devolvida":"Perda / avaria"):ESTTP[m.tp]||m.tp}
+function mvHtml(L,nome){var X=estX();L=L.slice().sort(function(a,b){return b.t-a.t});if(!L.length)return'<div class="empty">Nenhuma movimentação ainda.</div>';
+ return'<div class="lst">'+L.slice(0,150).map(function(m){var it=X.I[m.it]||{n:m.it,u:""},sg=m.tp==="dv"||(m.tp==="aj"&&m.q>0)?"+":"−",pd=MP[m.id]&&!S.mv[m.id];
+  return'<div class="hist'+(m.v?" v":"")+'"><div class="c1"><b>'+E(mvLbl(m))+(nome?" · "+E(it.n):"")+'</b><span style="font-variant-numeric:tabular-nums"><b>'+sg+fq(Math.abs(+m.q||0))+" "+E(it.u)+'</b></span></div><div class="c2">'+br(m.d)+(m.p?" · "+E(m.p):"")+(m.ds?" · "+E(m.ds):"")+(m.rc?" · lançado por "+E(m.rc):"")+(pd?' · <span class="tag at">a enviar</span>':"")+(m.v?' · <span class="tag ab">estornado</span>':"")+"</div>"+(m.ob?'<div class="c2">Obs.: '+E(m.ob)+"</div>":"")
+   +(!m.v?'<div style="margin-top:4px">'+(S.estm===m.id?'<button type="button" class="d" data-emf="'+E(m.id)+'">Confirmar estorno</button> <button type="button" class="t" data-emc="1">Cancelar</button>':'<button type="button" class="t" data-ems="'+E(m.id)+'">Estornar</button>')+"</div>":"")+"</div>"}).join("")+"</div>"}
+
+/* lista principal */
+function estoq(){var X=estX(),R=estR(),q=estNorm(S.eq),L=[],nS=0,nC=0,nN=0,gs={};
+ X.O.forEach(function(it){if(it.t==="x")return;gs[it.g]=1;var r=R[it.c];if(r.sd>1e-9)nS++;if(r.cz>1e-9)nC++;if(r.sd<-1e-9)nN++;
+  if(S.ef==="s"&&!(r.sd>1e-9||r.cz>1e-9||r.sd<-1e-9))return;if(S.ef==="c"&&it.t!=="c")return;if(S.ef==="f"&&it.t!=="f")return;if(S.ef==="z"&&!(r.cz>1e-9))return;if(S.ef==="n"&&!(r.sd<-1e-9))return;if(S.eg&&it.g!==S.eg)return;
+  if(q&&estNorm(it.n+" "+it.g).indexOf(q)<0)return;L.push({it:it,r:r})});
+ L.sort(function(a,b){return a.it.g.localeCompare(b.it.g,"pt-BR")||a.it.n.localeCompare(b.it.n,"pt-BR")});
+ var h=msgH()+permH();
+ h+='<div class="eact"><button type="button" data-ew="req" data-et="s">Saída de material</button><button type="button" data-ew="req" data-et="e">Emprestar ferramenta</button></div><div class="eact e3"><button type="button" class="g" data-ew="dev">Devolução</button><button type="button" class="g" data-ew="inv">Inventário</button><button type="button" class="g" data-ew="mov">Movimentos</button></div>';
+ h+='<div class="kpi"><div><b>'+nS+'</b><span>itens com saldo</span></div><div><b>'+nC+"</b><span>ferramentas emprestadas</span></div></div>";
+ if(nN&&S.ef!=="n")h+='<div class="msg bad" role="alert"><b>'+nN+(nN===1?" item está":" itens estão")+" com saldo negativo.</b> Saiu mais do que entrou: conte e ajuste no Inventário.<button type=\"button\" data-ef=\"n\">Ver</button></div>";
+ h+=eSearch("eq",S.eq);
+ h+='<div class="chips" role="group" aria-label="Filtro">'+[["s","Com saldo"],["c","Consumo"],["f","Ferramentas"],["z","Emprestadas ("+nC+")"],["t","Todos"]].concat(nN?[["n","Negativos ("+nN+")"]]:[]).map(function(x){return'<button type="button" data-ef="'+x[0]+'" aria-pressed="'+(S.ef===x[0])+'">'+x[1]+"</button>"}).join("")+"</div>";
+ h+='<div class="fld"><label for="eg">Grupo</label><select id="eg"><option value="">Todos</option>'+Object.keys(gs).sort(function(a,b){return a.localeCompare(b,"pt-BR")}).map(function(g){return"<option"+(S.eg===g?" selected":"")+">"+E(g)+"</option>"}).join("")+"</select></div>";
+ if(!L.length)h+='<div class="empty"><b>Nenhum item neste filtro.</b>Troque o filtro ou limpe a busca. O estoque entra sozinho quando você lança um recebimento.</div>';
+ else{var g0="",out=[];L.forEach(function(x){var it=x.it,r=x.r;if(it.g!==g0){if(out.length)out.push("</div>");g0=it.g;out.push('<div class="sec">'+E(g0)+'</div><div class="lst">')}
+  out.push('<button type="button" class="card" data-eo="'+E(it.c)+'"><div class="c1"><b>'+E(it.n)+'</b><span class="eqt'+(r.sd<-1e-9?" neg":r.sd>1e-9?"":" zero")+'">'+eun(it,r.sd)+'</span></div><div class="c2">Recebido '+fq(r.ent)+(it.t==="f"?" · emprestado "+fq(r.cz):" · saiu "+fq(r.s))+(r.aj?" · ajuste "+(r.aj>0?"+":"")+fq(r.aj):"")+(it.t==="f"?' · <span class="tag at">ferramenta</span>':"")+"</div></button>")});out.push("</div>");h+=out.join("")}
+ document.getElementById("app").innerHTML=h;
+ document.getElementById("eq").oninput=function(){S.eq=this.value;RPe("eq")};document.getElementById("eg").onchange=function(){S.eg=this.value;render(true)}}
+
+/* telas internas (barra de ação embaixo) */
+function estSub(){if(S.ew==="item")return estItem();if(!DE)deNew(S.ew==="req"?"s":S.ew==="dev"?"dv":"aj");if(S.ew==="req")return estReq();if(S.ew==="dev")return estDev();if(S.ew==="inv")return estInv();if(S.ew==="mov")return estMov();S.ew="l";render(true)}
+function back(t){return'<button type="button" class="back" data-ew="'+(t||"l")+'">← '+(t==="item"?"Voltar ao item":"Voltar ao estoque")+"</button>"}
+function errH(){return S.err?'<div class="msg bad" role="alert">'+E(S.err)+"</div>":""}
+
+function estItem(){var X=estX(),it=X.I[S.eo];if(!it){S.ew="l";S.eo=null;render(true);return}var R=estR(),r=R[it.c];
+ var h=back()+'<div class="hd2"><h2>'+E(it.n)+"</h2><p>"+E(it.g)+" · "+ESTT[it.t]+" · unidade "+E(it.u)+"</p></div>"+msgH()+permH();
+ h+='<div class="kpi"><div><b>'+fq(r.sd)+"</b><span>no almoxarifado</span></div><div><b>"+fq(it.t==="f"?r.cz:r.s)+"</b><span>"+(it.t==="f"?"emprestado":"saiu para a obra")+"</span></div><div><b>"+fq(r.ent)+"</b><span>recebido</span></div><div><b>"+(r.aj>0?"+":"")+fq(r.aj)+"</b><span>ajuste de inventário</span></div></div>";
+ if(r.sd<-1e-9)h+='<div class="msg bad">Saldo negativo: saiu mais do que entrou. Conte o que tem e ajuste a contagem.</div>';
+ if(it.t==="f"){var ps=Object.keys(r.pes).sort();h+='<div class="sec">Com quem está</div>'+(ps.length?'<div class="lst">'+ps.map(function(p){return'<div class="hist"><div class="c1"><b>'+E(p)+"</b><span><b>"+eun(it,r.pes[p])+'</b></span></div><div style="margin-top:4px"><button type="button" class="t" data-edv="'+E(p)+'">Registrar devolução</button></div></div>'}).join("")+"</div>":'<div class="empty">Nenhuma unidade emprestada.</div>')}
+ var org=Object.keys(r.org);h+='<div class="sec">De onde veio</div>'+(org.length?'<div class="lst">'+org.map(function(k){var p=k.split("|"),s=solById(p[0]),a=s&&s.it[+p[1]],f=(X.K[k]||[0,1])[1];return'<div class="hist"><div class="c1"><b>'+E(a?a[0]:k)+"</b><span>"+eun(it,r.org[k])+'</span></div><div class="c2">'+E(s?title(s):"Sol. "+p[0])+(f!==1?" · "+fq(r.org[k]/f)+" "+E(a?a[1]:"")+" × "+fq(f):"")+"</div></div>"}).join("")+"</div>":'<div class="empty">Nada recebido ainda.</div>');
+ h+='<div class="sec">Movimentações</div>'+mvHtml(mvList().filter(function(m){return m.it===it.c}));
+ document.getElementById("app").innerHTML=h;
+ document.getElementById("actin").innerHTML='<div class="row"><button type="button" data-ew="req" data-et="'+(it.t==="f"?"e":"s")+'" data-ei="'+E(it.c)+'">'+(it.t==="f"?"Emprestar":"Dar saída")+'</button><button type="button" class="g" data-ew="inv" data-ei="'+E(it.c)+'">Ajustar contagem</button></div>'}
+
+/* saída e empréstimo: uma pessoa, vários itens */
+function estReq(){var X=estX(),R=estR(),tp=DE.tp,q=estNorm(DE.qs),ty=tp==="s"?"c":"f",sel=Object.keys(DE.q).filter(function(c){return X.I[c]&&X.I[c].t===ty}),ps=pessoas();
+ var h=back(S.eo?"item":"l")+'<div class="hd2"><h2>'+(tp==="s"?"Saída de material":"Empréstimo de ferramenta")+"</h2><p>Uma pessoa, vários itens de uma vez.</p></div>"+errH()+permH();
+ h+='<div class="chips" role="group" aria-label="Tipo"><button type="button" data-etp="s" aria-pressed="'+(tp==="s")+'">Saída (consumo)</button><button type="button" data-etp="e" aria-pressed="'+(tp==="e")+'">Empréstimo (cautela)</button></div>';
+ h+='<div class="fld"><label for="ep">'+(tp==="s"?"Quem retirou":"Com quem fica")+'</label><input id="ep" list="epl" autocomplete="off" value="'+E(DE.p)+'" placeholder="nome do funcionário ou empreiteiro"><datalist id="epl">'+ps.map(function(p){return'<option value="'+E(p)+'">'}).join("")+"</datalist></div>";
+ if(tp==="s"){h+='<label>Onde vai ser aplicado</label><div class="chips wrapc" role="group" aria-label="Destino">'+ESTD.map(function(d){return'<button type="button" data-eds="'+E(d)+'" aria-pressed="'+(DE.ds===d)+'">'+E(d)+"</button>"}).join("")+"</div>";if(DE.ds==="Outro")h+='<div class="fld"><input id="edo" autocomplete="off" value="'+E(DE.dso)+'" placeholder="qual destino?"></div>'}
+ h+='<div class="row"><div class="fld"><label for="edd">Data</label><input id="edd" type="date" max="'+today()+'" value="'+E(DE.d||today())+'"></div>'+(DR.rc?"":'<div class="fld"><label for="erc">Seu nome (almoxarife)</label><input id="erc" autocomplete="name" value="'+E(DR.rc)+'"></div>')+'</div><div class="fld"><label for="eob">Observação (opcional)</label><input id="eob" autocomplete="off" value="'+E(DE.ob)+'"></div>';
+ var C=X.O.filter(function(it){if(it.t!==ty)return false;if(DE.q[it.c]!=null)return true;if(q)return estNorm(it.n+" "+it.g).indexOf(q)>=0;return R[it.c].sd>1e-9});
+ C.sort(function(a,b){var sa=DE.q[a.c]!=null?0:1,sb=DE.q[b.c]!=null?0:1;return sa-sb||a.g.localeCompare(b.g,"pt-BR")||a.n.localeCompare(b.n,"pt-BR")});
+ h+='<div class="sec">Itens'+(sel.length?" ("+sel.length+" na lista)":"")+"</div>"+eSearch("eqs",DE.qs,tp==="s"?"ex.: prego, cimento, luva":"ex.: carro de mão, enxada");
+ h+=C.length?C.slice(0,80).map(function(it){var r=R[it.c];return'<div class="it erow"><h3>'+E(it.n)+'</h3><div class="kv"><span>No almoxarifado <b>'+eun(it,r.sd)+"</b></span>"+(it.t==="f"&&r.cz?"<span>Emprestado <b>"+fq(r.cz)+"</b></span>":"")+'</div><div class="qrow"><input inputmode="decimal" autocomplete="off" aria-label="Quantidade de '+E(it.n)+'" placeholder="Qtd ('+E(it.u)+')" data-eqq="'+E(it.c)+'" value="'+E(DE.q[it.c]||"")+'">'+(r.sd>1e-9?'<button type="button" class="g" data-eall="'+E(it.c)+'" data-mx="'+r.sd+'">Tudo</button>':"")+"</div></div>"}).join("")+(C.length>80?'<p class="c2">Mostrando 80 de '+C.length+". Use a busca.</p>":""):'<div class="empty"><b>Nenhum item encontrado.</b>'+(q?"Limpe a busca.":"Sem saldo no almoxarifado. Busque pelo nome para ver todos.")+"</div>";
+ document.getElementById("app").innerHTML=h;document.getElementById("actin").innerHTML='<button type="button" id="elan" style="width:100%">'+reqLbl()+"</button>";
+ document.getElementById("eqs").oninput=function(){DE.qs=this.value;RPe("eqs")}}
+function reqN(){return Object.keys(DE.q).filter(function(c){return String(DE.q[c]).trim()!==""}).length}
+function reqLbl(){var n=reqN();return(DE.tp==="s"?"Lançar saída":"Lançar empréstimo")+(n?" ("+n+(n===1?" item":" itens")+")":"")}
+function reqLan(){var X=estX(),R=estR(),td=today(),d=DE.d||td,p=DE.p.trim(),ds=DE.ds==="Outro"?DE.dso.trim():DE.ds,ty=DE.tp==="s"?"c":"f",L=[],er=null;
+ if(!p)er=DE.tp==="s"?"Informe quem retirou o material.":"Informe com quem a ferramenta vai ficar.";else if(DE.tp==="s"&&!ds)er="Escolha onde o material vai ser aplicado.";else if(d>td)er="A data não pode ser futura.";else if(!DR.rc.trim())er="Informe seu nome (almoxarife).";
+ if(!er)Object.keys(DE.q).forEach(function(c){var v=DE.q[c],it=X.I[c];if(!it||it.t!==ty||String(v).trim()==="")return;var n=num(v);if(!(n>0)){er=er||"Quantidade inválida em: "+it.n+".";return}if(n>R[c].sd+1e-6){er=er||"Não há saldo de "+it.n+" (tem "+fq(Math.max(R[c].sd,0))+" "+it.u+"). Se a contagem estiver errada, ajuste no Inventário.";return}L.push({c:c,q:+n.toFixed(6)})});
+ if(!er&&!L.length)er="Digite a quantidade em pelo menos um item.";
+ if(er){S.err=er;render(true);window.scrollTo(0,0);return}
+ var ts=Date.now(),lt="l"+uid(),ms=L.map(function(x,k){var m={id:"m"+uid()+k,t:ts+k,d:d,tp:DE.tp,it:x.c,q:x.q,p:p,rc:DR.rc.trim(),l:lt};if(DE.tp==="s")m.ds=ds;if(DE.ob.trim())m.ob=DE.ob.trim();return m}),pr=Promise.resolve(),res=[];
+ document.getElementById("elan").disabled=true;ms.forEach(function(m){pr=pr.then(function(){return putM(m)}).then(function(r){res.push(r)})});
+ pr.then(function(){ls("rc",DR.rc.trim());var bad=res.filter(function(r){return r!=="ok"}).length;S.msg=(DE.tp==="s"?"Saída lançada: ":"Empréstimo lançado: ")+ms.length+(ms.length===1?" item":" itens")+" para "+p+(DE.tp==="s"?" ("+ds+")":"")+(bad?". Salvo neste aparelho; será enviado sozinho.":".");S.msgK=bad?"warn":"";S.err=null;DE=null;S.ew=S.eo?"item":"l";render(true);window.scrollTo(0,0)})}
+
+/* devolução de ferramentas por pessoa */
+function estDev(){var X=estX(),R=estR(),P={};X.O.forEach(function(it){var r=R[it.c];Object.keys(r.pes).forEach(function(p){(P[p]=P[p]||[]).push({it:it,q:r.pes[p]})})});var ps=Object.keys(P).sort(function(a,b){return a.localeCompare(b,"pt-BR")});
+ if(DE.pp&&!P[DE.pp])DE.pp="";if(!DE.pp&&ps.length===1)DE.pp=ps[0];
+ var h=back(S.eo?"item":"l")+'<div class="hd2"><h2>Devolução de ferramentas</h2><p>Escolha a pessoa e marque o que voltou. O que não voltar pode ser registrado como perda.</p></div>'+errH()+permH();
+ if(!ps.length){h+='<div class="empty"><b>Nenhuma ferramenta emprestada.</b>Os empréstimos aparecem aqui para devolução.</div>';document.getElementById("app").innerHTML=h;document.getElementById("actin").innerHTML='<button type="button" class="g" style="width:100%" data-ew="l">Voltar ao estoque</button>';return}
+ h+='<label>Pessoa</label><div class="chips wrapc" role="group" aria-label="Pessoa">'+ps.map(function(p){return'<button type="button" data-epp="'+E(p)+'" aria-pressed="'+(DE.pp===p)+'">'+E(p)+" ("+P[p].length+")</button>"}).join("")+"</div>";
+ if(DE.pp){h+='<div class="row" style="margin:6px 0 10px"><button type="button" class="g" data-edall="1">Devolveu tudo</button></div>';
+  h+=P[DE.pp].map(function(x){var it=x.it,c=it.c;return'<div class="it erow"><h3>'+E(it.n)+'</h3><div class="kv"><span>Com '+E(DE.pp)+" <b>"+eun(it,x.q)+'</b></span></div><div class="prow"><label>Devolveu<input inputmode="decimal" autocomplete="off" data-edq="'+E(c)+'" value="'+E(DE.q[c]||"")+'" placeholder="0"></label><label>Não voltou (perda)<input inputmode="decimal" autocomplete="off" data-epq="'+E(c)+'" value="'+E(DE.qp[c]||"")+'" placeholder="0"></label></div></div>'}).join("");
+  h+='<div class="row"><div class="fld"><label for="edd">Data</label><input id="edd" type="date" max="'+today()+'" value="'+E(DE.d||today())+'"></div>'+(DR.rc?"":'<div class="fld"><label for="erc">Seu nome (almoxarife)</label><input id="erc" value="'+E(DR.rc)+'"></div>')+'</div><div class="fld"><label for="eob">Observação (obrigatória se houver perda)</label><input id="eob" autocomplete="off" value="'+E(DE.ob)+'" placeholder="ex.: cabo quebrado, sumiu na obra"></div>'}
+ document.getElementById("app").innerHTML=h;document.getElementById("actin").innerHTML='<button type="button" id="edlan" style="width:100%"'+(DE.pp?"":" disabled")+">Registrar devolução</button>"}
+function devLan(){var X=estX(),R=estR(),td=today(),d=DE.d||td,p=DE.pp,L=[],er=null;if(!p)er="Escolha a pessoa.";else if(d>td)er="A data não pode ser futura.";else if(!DR.rc.trim())er="Informe seu nome (almoxarife).";
+ if(!er)Object.keys(R).forEach(function(c){var com=R[c].pes[p]||0,a=String(DE.q[c]||"").trim(),b=String(DE.qp[c]||"").trim();if(!a&&!b)return;var na=a?num(a):0,nb=b?num(b):0,it=X.I[c];if(!(na>=0)||!(nb>=0)){er=er||"Quantidade inválida em: "+it.n+".";return}if(na+nb>com+1e-6){er=er||it.n+": "+p+" está com "+fq(com)+" "+it.u+".";return}if(na>0)L.push({c:c,tp:"dv",q:na});if(nb>0)L.push({c:c,tp:"pd",q:nb})});
+ if(!er&&!L.length)er="Digite o que voltou em pelo menos um item.";if(!er&&L.some(function(x){return x.tp==="pd"})&&!DE.ob.trim())er="Explique a perda na observação.";
+ if(er){S.err=er;render(true);window.scrollTo(0,0);return}
+ var ts=Date.now(),lt="l"+uid(),ms=L.map(function(x,k){var m={id:"m"+uid()+k,t:ts+k,d:d,tp:x.tp,it:x.c,q:+x.q.toFixed(6),p:p,rc:DR.rc.trim(),l:lt};if(x.tp==="pd")m.cz=1;if(DE.ob.trim())m.ob=DE.ob.trim();return m}),pr=Promise.resolve();
+ document.getElementById("edlan").disabled=true;ms.forEach(function(m){pr=pr.then(function(){return putM(m)})});
+ pr.then(function(){ls("rc",DR.rc.trim());var nd=L.filter(function(x){return x.tp==="dv"}).length,np=L.length-nd;S.msg="Devolução de "+p+" registrada: "+nd+(nd===1?" item voltou":" itens voltaram")+(np?"; "+np+(np===1?" item registrado como perda":" itens registrados como perda"):"")+".";S.msgK=np?"warn":"";S.err=null;DE=null;S.ew=S.eo?"item":"l";render(true);window.scrollTo(0,0)})}
+
+/* inventário: conta e o sistema lança a diferença */
+function estInv(){var X=estX(),R=estR(),q=estNorm(DE.qs),gs={};X.O.forEach(function(it){if(it.t!=="x")gs[it.g]=1});
+ var C=X.O.filter(function(it){if(it.t==="x")return false;if(DE.ei)return it.c===DE.ei;if(DE.q[it.c]!=null&&String(DE.q[it.c]).trim()!=="")return true;if(DE.g&&it.g!==DE.g)return false;if(q)return estNorm(it.n).indexOf(q)>=0;return R[it.c].ent>0||R[it.c].sd!==0});
+ C.sort(function(a,b){return a.g.localeCompare(b.g,"pt-BR")||a.n.localeCompare(b.n,"pt-BR")});
+ var h=back(S.eo?"item":"l")+'<div class="hd2"><h2>Inventário</h2><p>Conte o que tem no almoxarifado e digite. O app lança só a diferença. Ferramentas emprestadas não entram na contagem.</p></div>'+errH()+permH();
+ if(!DE.ei){h+='<div class="fld"><label for="eig">Grupo</label><select id="eig"><option value="">Todos</option>'+Object.keys(gs).sort(function(a,b){return a.localeCompare(b,"pt-BR")}).map(function(g){return"<option"+(DE.g===g?" selected":"")+">"+E(g)+"</option>"}).join("")+"</select></div>"+eSearch("eqs",DE.qs)}
+ h+=C.slice(0,120).map(function(it){var r=R[it.c],v=DE.q[it.c],n=v!=null&&String(v).trim()!==""?num(v):NaN,df=n>=0?n-r.sd:null;return'<div class="it erow"><h3>'+E(it.n)+'</h3><div class="kv"><span>No sistema <b>'+eun(it,r.sd)+"</b></span>"+(df!=null?'<span data-edf="'+E(it.c)+'">Diferença <b class="'+(Math.abs(df)<1e-9?"":"dfx")+'">'+(df>0?"+":"")+fq(df)+"</b></span>":'<span data-edf="'+E(it.c)+'"></span>')+'</div><div class="qrow"><input inputmode="decimal" autocomplete="off" aria-label="Contagem de '+E(it.n)+'" placeholder="Contado ('+E(it.u)+')" data-eiq="'+E(it.c)+'" data-sd="'+r.sd+'" value="'+E(v||"")+'"></div></div>'}).join("")||'<div class="empty"><b>Nenhum item.</b>Troque o grupo ou a busca.</div>';
+ h+='<div class="row"><div class="fld"><label for="edd">Data da contagem</label><input id="edd" type="date" max="'+today()+'" value="'+E(DE.d||today())+'"></div>'+(DR.rc?"":'<div class="fld"><label for="erc">Seu nome (almoxarife)</label><input id="erc" value="'+E(DR.rc)+'"></div>')+"</div>";
+ document.getElementById("app").innerHTML=h;document.getElementById("actin").innerHTML='<button type="button" id="eilan" style="width:100%">'+invLbl()+"</button>";
+ var g=document.getElementById("eig");if(g)g.onchange=function(){DE.g=this.value;render(true)};var s=document.getElementById("eqs");if(s)s.oninput=function(){DE.qs=this.value;RPe("eqs")}}
+function invLbl(){var n=reqN();return"Lançar contagem"+(n?" ("+n+(n===1?" item":" itens")+")":"")}
+function invLan(){var X=estX(),R=estR(),td=today(),d=DE.d||td,L=[],ok=0,er=null;if(d>td)er="A data não pode ser futura.";else if(!DR.rc.trim())er="Informe seu nome (almoxarife).";
+ if(!er)Object.keys(DE.q).forEach(function(c){var v=String(DE.q[c]||"").trim(),it=X.I[c];if(!v||!it)return;var n=num(v);if(!(n>=0)){er=er||"Contagem inválida em: "+it.n+".";return}var df=n-R[c].sd;if(Math.abs(df)<1e-9){ok++;return}L.push({c:c,q:+df.toFixed(6),n:n,s:R[c].sd})});
+ if(!er&&!L.length&&!ok)er="Digite a contagem de pelo menos um item.";if(er){S.err=er;render(true);window.scrollTo(0,0);return}
+ if(!L.length){S.msg="Contagem conferida: "+ok+(ok===1?" item bate":" itens batem")+" com o sistema. Nada a ajustar.";S.msgK="";S.err=null;DE=null;S.ew=S.eo?"item":"l";render(true);return}
+ var ts=Date.now(),lt="l"+uid(),ms=L.map(function(x,k){var it=X.I[x.c];return{id:"m"+uid()+k,t:ts+k,d:d,tp:"aj",it:x.c,q:x.q,rc:DR.rc.trim(),l:lt,ob:"Contagem "+fq(x.n)+" "+it.u+" (sistema tinha "+fq(x.s)+")"}}),pr=Promise.resolve();
+ document.getElementById("eilan").disabled=true;ms.forEach(function(m){pr=pr.then(function(){return putM(m)})});
+ pr.then(function(){ls("rc",DR.rc.trim());S.msg="Inventário lançado: "+ms.length+(ms.length===1?" item ajustado":" itens ajustados")+(ok?" e "+ok+" conferidos sem diferença":"")+".";S.msgK="";S.err=null;DE=null;S.ew=S.eo?"item":"l";render(true);window.scrollTo(0,0)})}
+
+/* todas as movimentações */
+function estMov(){var L=mvList(),f=DE.g||"",q=estNorm(DE.qs),X=estX();if(f)L=L.filter(function(m){return m.tp===f});if(q)L=L.filter(function(m){var it=X.I[m.it];return estNorm((it?it.n:"")+" "+(m.p||"")+" "+(m.ds||"")).indexOf(q)>=0});
+ var h=back()+'<div class="hd2"><h2>Movimentações do estoque</h2><p>'+mvList().filter(function(m){return!m.v}).length+" lançamentos"+(mpN()?" · "+mpN()+" a enviar":"")+"</p></div>"+msgH();
+ h+='<div class="chips" role="group" aria-label="Tipo">'+[["","Todas"],["s","Saídas"],["e","Empréstimos"],["dv","Devoluções"],["pd","Perdas"],["aj","Inventário"]].map(function(x){return'<button type="button" data-emt="'+x[0]+'" aria-pressed="'+(f===x[0])+'">'+x[1]+"</button>"}).join("")+"</div>"+eSearch("eqs",DE.qs,"material, pessoa ou destino")+mvHtml(L,1);
+ document.getElementById("app").innerHTML=h;document.getElementById("actin").innerHTML='<button type="button" class="g" style="width:100%" data-ew="l">Voltar ao estoque</button>';
+ document.getElementById("eqs").oninput=function(){DE.qs=this.value;RPe("eqs")}}
+
+/* eventos do estoque */
+document.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
+ if(b.dataset.tab){S.ew="l";S.eo=null;DE=null;S.estm=null;if(b.dataset.tab==="estoque")render(true);return}
+ if(b.dataset.ew){var w=b.dataset.ew;S.err=null;S.estm=null;if(w==="l"){S.eo=null;DE=null}else if(w==="item"){DE=null}else if(w==="req"){deNew(b.dataset.et||"s");if(b.dataset.ei)DE.q[b.dataset.ei]=""}else if(w==="dev")deNew("dv");else if(w==="inv"){deNew("aj");DE.ei=b.dataset.ei||""}else if(w==="mov")deNew("");
+  if(w!=="item"&&w!=="l"&&!b.dataset.ei&&S.ew==="l")S.eo=null;S.msg=w==="l"||w==="item"?S.msg:null;S.ew=w;render(true);window.scrollTo(0,0);return}
+ if(b.dataset.eo){S.eo=b.dataset.eo;S.ew="item";S.msg=null;render(true);window.scrollTo(0,0);return}
+ if(b.dataset.ef){S.ef=b.dataset.ef;render(true);return}
+ if(b.dataset.etp&&DE){DE.tp=b.dataset.etp;DE.q={};DE.qs="";S.err=null;render(true);return}
+ if(b.dataset.eds&&DE){DE.ds=b.dataset.eds;render(true);if(DE.ds==="Outro"){var o=document.getElementById("edo");if(o)o.focus()}return}
+ if(b.dataset.eall&&DE){DE.q[b.dataset.eall]=String(+(+b.dataset.mx).toFixed(6)).replace(".",",");render(true);return}
+ if(b.dataset.edv){deNew("dv");DE.pp=b.dataset.edv;S.ew="dev";S.err=null;render(true);window.scrollTo(0,0);return}
+ if(b.dataset.epp&&DE){DE.pp=b.dataset.epp;DE.q={};DE.qp={};S.err=null;render(true);return}
+ if(b.dataset.edall&&DE){var R=estR();Object.keys(R).forEach(function(c){var q=R[c].pes[DE.pp];if(q>0){DE.q[c]=String(+q.toFixed(6)).replace(".",",");DE.qp[c]=""}});render(true);return}
+ if(b.dataset.emt!=null&&DE){DE.g=b.dataset.emt;render(true);return}
+ if(b.dataset.ems){S.estm=b.dataset.ems;render(true);return}if(b.dataset.emc){S.estm=null;render(true);return}
+ if(b.dataset.emf){var m=mvAll()[b.dataset.emf];S.estm=null;if(m)putM(Object.assign({},m,{v:1,vt:Date.now(),vb:DR.rc||""})).then(function(){S.msg="Movimentação estornada. O saldo foi refeito.";S.msgK="";render(true)});return}
+ if(b.id==="elan"){reqLan();return}if(b.id==="edlan"){devLan();return}if(b.id==="eilan"){invLan();return}});
+document.addEventListener("input",function(e){var t=e.target;if(!DE)return;
+ if(t.dataset.eqq!=null){DE.q[t.dataset.eqq]=t.value;var l=document.getElementById("elan");if(l)l.textContent=reqLbl();return}
+ if(t.dataset.edq!=null){DE.q[t.dataset.edq]=t.value;return}if(t.dataset.epq!=null){DE.qp[t.dataset.epq]=t.value;return}
+ if(t.dataset.eiq!=null){var c=t.dataset.eiq;DE.q[c]=t.value;var n=num(t.value),sp=document.querySelector('[data-edf="'+c+'"]');if(sp){if(n>=0){var df=n-(+t.dataset.sd);sp.innerHTML='Diferença <b class="'+(Math.abs(df)<1e-9?"":"dfx")+'">'+(df>0?"+":"")+fq(df)+"</b>"}else sp.innerHTML=""}var il=document.getElementById("eilan");if(il)il.textContent=invLbl();return}
+ if(t.id==="ep")DE.p=t.value;else if(t.id==="edo")DE.dso=t.value;else if(t.id==="edd")DE.d=t.value;else if(t.id==="eob")DE.ob=t.value;else if(t.id==="erc")DR.rc=t.value});
+
+/* ---------- gravação ---------- */
+function put(b){S.pend[b.id]=b;savePend();if(!S.db)return Promise.resolve("local");
+ return S.db.doc("baixas/"+b.id).set(b).then(function(){delete S.pend[b.id];S.bx[b.id]=b;savePend();return"ok"},function(e){if(e&&e.code==="invalid_argument")S.nowrite=true;return"pend"})}
+function flush(){flushM();if(!S.db||S.nowrite||S.flushing)return;var ids=Object.keys(S.pend);if(!ids.length)return;S.flushing=true;
+ var p=Promise.resolve();ids.forEach(function(id){p=p.then(function(){var b=S.pend[id];if(!b||S.nowrite)return;return S.db.doc("baixas/"+id).set(b).then(function(){delete S.pend[id];S.bx[id]=b},function(e){if(e&&e.code==="invalid_argument")S.nowrite=true})})});
+ p.then(function(){S.flushing=false;savePend();render()},function(){S.flushing=false})}
+
+/* ---------- espelho local (última linha de defesa) ---------- */
+function mirror(){try{var A=all();ls("bx_mirror",JSON.stringify({t:Date.now(),b:Object.keys(A).map(function(k){return A[k]})}))}catch(e){}}
+
+/* ---------- render ---------- */
+var RP=false;
+function render(force){var ae=document.activeElement,root=document.getElementById("app");if(!force&&ae&&root.contains(ae)&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)){RP=true;return}RP=false;
+ var sub=document.getElementById("sub"),st=S.mode==="online"?'<span class="dot on"></span>Sincronizado'+((pendN()+mpN())?" · "+(pendN()+mpN())+" a enviar":""):S.mode==="local"?'<span class="dot off"></span>Só neste aparelho':S.mode==="erro"?'<span class="dot err"></span>Sem conexão com o banco':'<span class="dot"></span>Conectando…';
+ sub.innerHTML="Clínica Pró-Visão · "+st;
+ var nav=document.getElementById("nav"),act=document.getElementById("act");
+ if(S.openOc){nav.hidden=true;act.hidden=false;detailOc()}else if(S.open){nav.hidden=true;act.hidden=false;detail()}else if(S.pm){nav.hidden=true;act.hidden=false;pend()}else if(S.tab==="estoque"&&S.ew!=="l"){nav.hidden=true;act.hidden=false;estSub()}else{nav.hidden=false;act.hidden=true;act.querySelector("#actin").innerHTML="";navr();({receber:recebe,estoque:estoq,historico:histo,relatorio:relat,backup:bkp})[S.tab]()}
+ var sc=document.getElementById("app");}
+document.addEventListener("focusout",function(){setTimeout(function(){if(RP&&!(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)))render()},50)});
+function navr(){var n=pendN(),h="";TABS.forEach(function(t){h+='<button type="button" data-tab="'+t[0]+'"'+(S.tab===t[0]?' aria-current="page"':"")+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+t[2]+'"/></svg>'+t[1]+(t[0]==="backup"&&n?'<span class="nb">'+n+"</span>":"")+"</button>"});document.getElementById("navin").innerHTML=h}
+function msgH(){var h="";if(S.msg){h+='<div class="msg'+(S.msgK?" "+S.msgK:"")+'" role="status">'+E(S.msg)+"</div>"}return h}
+function permH(){if(S.nowrite)return'<div class="msg warn" role="alert"><b>Sem permissão para gravar no banco compartilhado.</b> Os lançamentos ficam só neste aparelho e vão no relatório daqui. Peça ao André para convidar você com permissão de edição neste app.</div>';if(S.mode==="local")return'<div class="msg warn">Banco compartilhado indisponível neste aparelho (entre com sua conta). Os lançamentos ficam só aqui e entram no relatório.</div>';if(S.slow&&!S.loaded)return'<div class="msg warn">Ainda sem resposta do banco. Os saldos podem estar desatualizados até sincronizar.</div>';return""}
+
+function recebe(){if(S.rv!=="sol"){ocLista();return}var R=recv(),L=[],q=S.q.toLowerCase().trim(),nA=0,nAt=0,nV=0;
+ CAT.forEach(function(s){var c=calc(s,R),t=c.t;if(t.sd)nA++;if(t.at)nAt++;if(velha(s,t))nV++;
+  if(S.f==="v"&&!velha(s,t))return;if(S.f==="a"&&!t.sd)return;if(S.f==="r"&&t.sd)return;if(S.f==="c"&&!t.at)return;if(S.c&&s.c!==S.c)return;
+  if(q){var hs=[s.n||"",s.ds||"",s.c||"",s.ct||""].concat(s.it.map(function(a){return a[0]+" "+(a[7]||"")+" "+(a[6]||"")})).join(" ").toLowerCase();if(hs.indexOf(q)<0)return}
+  L.push({s:s,c:c})});
+ L.sort(sortS);
+ var h=msgH()+permH()+rvChips()+'<div class="fld"><button type="button" class="g" data-pm="1" style="width:100%">Montar mensagem de pendentes</button></div><div class="fld"><label for="bq">Buscar solicitação, material ou fornecedor</label><input id="bq" type="search" inputmode="search" autocomplete="off" value="'+E(S.q)+'" placeholder="ex.: cimento, 13305, Eletro"></div>';
+ if(nV&&S.f!=="v")h+='<div class="msg bad" role="alert"><b>'+nV+(nV===1?" solicitação está":" solicitações estão")+" há "+LIM+' dias ou mais sem receber tudo.</b><button type="button" data-f="v">Ver</button></div>';
+ h+='<div class="chips" role="group" aria-label="Filtro">'+[["a","Em aberto ("+nA+")"],["v",LIM+"+ dias ("+nV+")"],["r","Recebidas"],["t","Todas"]].map(function(x){return'<button type="button" data-f="'+x[0]+'" aria-pressed="'+(S.f===x[0])+'">'+x[1]+"</button>"}).join("")+"</div>";
+ h+='<div class="fld"><label for="bc">Categoria</label><select id="bc"><option value="">Todas</option>'+cats().map(function(c){return'<option'+(S.c===c?" selected":"")+">"+E(c)+"</option>"}).join("")+"</select></div>";
+ if(!L.length)h+='<div class="empty"><b>Nenhuma solicitação neste filtro.</b>Troque o filtro ou limpe a busca.</div>';
+ else h+='<div class="lst">'+L.map(function(x){var s=x.s,t=x.c.t,pc=t.n?Math.round(t.ok/t.n*100):0,od=velha(s,t);return'<button type="button" class="card'+(od?" old":"")+'" data-open="'+E(s.id)+'"><div class="c1"><b>'+E(title(s))+" · "+E(s.ds||s.c)+'</b><span class="tag '+t.stt+'">'+sttL(t.stt)+'</span></div><div class="c2">'+E(s.c)+" · "+br(s.d)+(s.e?" · entrega "+brs(s.e):"")+(od?' · <span class="tag old">'+idade(s.d)+" dias</span>":"")+(s.ct?" · "+E(s.ct):"")+" · "+t.ok+" de "+t.n+(t.n===1?" item":" itens")+(t.at?' · <span class="tag at">'+t.at+" a chegar</span>":"")+'</div><div class="bar"><i style="width:'+pc+'%"></i></div></button>'}).join("")+"</div>";
+ document.getElementById("app").innerHTML=h;
+ var qi=document.getElementById("bq");qi.oninput=function(){S.q=this.value;RPq()};document.getElementById("bc").onchange=function(){S.c=this.value;render(true)}}
+var qT=0;function RPq(){clearTimeout(qT);qT=setTimeout(function(){var v=S.q,ae=document.activeElement,pos=ae&&ae.selectionStart;render(true);var i=document.getElementById("bq");if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(e){}}},180)}
+
+function pmList(){var R=recv(),q=S.q.toLowerCase().trim(),L=[];CAT.forEach(function(s){var c=calc(s,R),t=c.t;if(!t.sd)return;if(S.f==="c"&&!t.at)return;if(S.c&&s.c!==S.c)return;if(q){var hs=[s.n||"",s.ds||"",s.c||"",s.ct||""].concat(s.it.map(function(a){return a[0]+" "+(a[7]||"")})).join(" ").toLowerCase();if(hs.indexOf(q)<0)return}L.push({s:s,c:c})});return L.sort(sortS)}
+function pmText(L){var sel=L.filter(function(x){return S.sel[x.s.id]}),ni=0,t="*Solicitações pendentes · Clínica Pró-Visão*\nEm "+stamp(Date.now())+"\n";
+ sel.forEach(function(x){var s=x.s;t+="\n*"+title(s)+" · "+(s.ds||s.c)+"* (solicitada em "+brs(s.d)+(s.e?" · entrega "+brs(s.e):"")+(velha(s,x.c.t)?" · ⚠️ há "+idade(s.d)+" dias":"")+")\n";x.c.it.forEach(function(i){if(i.sd<=1e-9)return;ni++;var a=i.a;t+="• "+a[0]+": faltam "+fq(i.sd)+" "+a[1]+(i.r>0?" de "+fq(i.q):"");t+=ocMsg(i.k);if(S.pmd){if(i.at>0)t+=" · Sienge atendeu "+fq(a[4])+(a[7]?" ("+a[7]+")":"")+(a[6]?" · NF "+a[6]:"");else if(a[7])t+=" · fornecedor "+a[7]}t+="\n"})});
+ return{t:t+"\nTotal: "+sel.length+(sel.length===1?" solicitação":" solicitações")+", "+ni+(ni===1?" item pendente":" itens pendentes")+".",n:sel.length}}
+function pend(){var L=pmList(),h=msgH();document.getElementById("act");
+ h+='<button type="button" class="back" data-pmx="1">← Voltar à lista</button><div class="hd2"><h2>Mensagem de pendentes</h2><p>Marque as solicitações que entram na mensagem. Só os itens com saldo aparecem no texto.</p></div>';
+ h+='<div class="fld"><label for="bq">Buscar</label><input id="bq" type="search" value="'+E(S.q)+'" placeholder="material, nº, fornecedor"></div><div class="chips" role="group" aria-label="Filtro">'+[["a","Todas pendentes"]].map(function(x){return'<button type="button" data-f="'+x[0]+'" aria-pressed="'+(S.f===x[0]||(x[0]==="a"&&S.f!=="c"))+'">'+x[1]+"</button>"}).join("")+'<button type="button" data-pmall="1">Marcar todas</button><button type="button" data-pmnone="1">Limpar</button></div>';
+ h+='';
+ if(!L.length)h+='<div class="empty"><b>Nenhuma solicitação pendente neste filtro.</b></div>';
+ else h+='<div class="lst">'+L.map(function(x){var s=x.s,t=x.c.t,on=!!S.sel[s.id],od=velha(s,t);return'<button type="button" class="card sel'+(od?" old":"")+'" data-pms="'+E(s.id)+'" aria-pressed="'+on+'"><span class="bx" aria-hidden="true">'+(on?"✓":"")+'</span><span class="bd"><span class="c1"><b>'+E(title(s))+" · "+E(s.ds||s.c)+'</b><span class="tag '+t.stt+'">'+sttL(t.stt)+'</span></span><span class="c2" style="display:block">'+E(s.c)+" · "+br(s.d)+(s.e?" · entrega "+brs(s.e):"")+(od?' · <span class="tag old">'+idade(s.d)+" dias</span>":"")+" · faltam "+t.sd+(t.sd===1?" item":" itens")+(t.at?" · "+t.at+" a chegar":"")+"</span></span></button>"}).join("")+"</div>";
+ var m=pmText(L);if(m.n)h+='<div class="sec">Prévia</div><pre class="txt" id="pmtx">'+E(m.t)+"</pre>";
+ document.getElementById("app").innerHTML=h;
+ document.getElementById("actin").innerHTML='<button type="button" id="pmcp" style="width:100%"'+(m.n?"":" disabled")+">Copiar mensagem"+(m.n?" ("+m.n+(m.n===1?" solicitação":" solicitações")+")":"")+"</button>";
+ var qi=document.getElementById("bq");qi.oninput=function(){S.q=this.value;RPq()};}
+function detail(){var s=solById(S.open);if(!s){S.open=null;render(true);return}
+ var R=recv(),c=calc(s,R),t=c.t,h='<button type="button" class="back" data-back="1">← Voltar à lista</button><div class="hd2"><h2>'+E(title(s))+" · "+E(s.ds||s.c)+"</h2><p>"+E(s.c)+" · solicitada em "+br(s.d)+(s.e?" · entrega "+br(s.e):"")+(s.ct?" · contrato "+E(s.ct):"")+'</p><p><span class="tag '+t.stt+'">'+sttL(t.stt)+"</span>"+(velha(s,t)?' <span class="tag old">'+idade(s.d)+" dias em aberto</span>":"")+" "+t.ok+" de "+t.n+" itens completos</p></div>";
+ h+=(S.err?'<div class="msg bad" role="alert">'+E(S.err)+"</div>":"")+permH();
+ c.it.forEach(function(i){var a=i.a,dn=i.sd<=1e-9;h+='<div class="it'+(dn?" done":"")+'"><h3>'+E(a[0])+'</h3><div class="kv"><span>Pedido <b>'+fq(i.q)+" "+E(a[1])+"</b></span><span>Recebido <b>"+fq(i.r)+"</b></span><span>Saldo <b>"+fq(i.sd)+"</b></span></div>"+ocInfo(i.k,i.sd)+(i.cx>0?'<div class="arr" style="color:var(--bad)">Cancelado no painel: '+fq(i.cx)+" "+E(a[1])+(CXT[i.k]?" · "+E(CXT[i.k]):"")+"</div>":"");
+  if(a[8])h+='<div class="arr" style="color:var(--warn)">Obs.: '+E(a[8])+"</div>";
+  if(i.at>0)h+='<div class="arr">Chegando: o Sienge atendeu '+fq(a[4])+" "+E(a[1])+(a[7]?" · "+E(a[7]):"")+(a[6]?" · NF "+E(a[6]):"")+(a[5]?" · "+br(a[5]):"")+"</div>";else if(a[7]&&!dn)h+='<div class="arr">Fornecedor: '+E(a[7])+(a[6]?" · NF "+E(a[6]):"")+"</div>";
+  if(!dn)h+='<div class="qrow"><input inputmode="decimal" autocomplete="off" aria-label="Quantidade recebida de '+E(a[0])+'" placeholder="Receber agora" data-q="'+i.i+'" value="'+E(DR.q[i.i]==null?"":DR.q[i.i])+'"><button type="button" class="g" data-all="'+i.i+'" data-mx="'+i.sd+'">Tudo ('+fq(i.sd)+")</button></div>"+priceRow(i);
+  else h+='<div class="kv" style="margin-top:6px"><span>Item completo</span></div>';h+="</div>"});
+ var any=t.sd>0;
+ if(any)h+='<div class="sec">Dados do recebimento</div><div class="row"><div class="fld"><label for="fd">Data</label><input id="fd" type="date" max="'+today()+'" value="'+E(DR.d||today())+'"></div><div class="fld"><label for="fn">Nota fiscal (opcional)</label><input id="fn" autocomplete="off" value="'+E(DR.nf)+'"></div></div><div class="fld"><label for="fr">Quem recebeu</label><input id="fr" autocomplete="name" value="'+E(DR.rc)+'" placeholder="nome de quem conferiu o material"></div><div class="fld"><label for="fo">Observação (opcional)</label><textarea id="fo" placeholder="avaria, falta, material trocado…">'+E(DR.ob)+"</textarea></div>";
+ document.getElementById("app").innerHTML=h;
+ var n=0;Object.keys(DR.q).forEach(function(k){if(String(DR.q[k]).trim()!=="")n++});
+ document.getElementById("actin").innerHTML=any?'<button type="button" id="lan" style="width:100%">Lançar recebimento'+(n?" ("+n+(n===1?" item":" itens")+")":"")+"</button>":'<button type="button" class="g" style="width:100%" data-back="1">Voltar à lista</button>'}
+
+function lancar(){var s=solById(S.open);if(!s)return;var R=recv(),c=calc(s,R),td=today(),d=DR.d||td,rc=DR.rc.trim(),L=[],er=null;
+ if(d>td)er="A data do recebimento não pode ser futura.";else if(!rc)er="Informe quem recebeu o material.";
+ if(!er)c.it.forEach(function(i){var v=DR.q[i.i];if(v==null||String(v).trim()==="")return;var n=num(v);if(!(n>0)){er=er||"Quantidade inválida em: "+i.a[0]+".";return}if(n>i.sd+1e-6){er=er||"Quantidade acima do saldo em: "+i.a[0]+" (saldo "+fq(i.sd)+").";return}var su=String(DR.pu[i.i]||"").trim(),st=String(DR.pt[i.i]||"").trim(),pu=null;
+  if(su!==""&&DR.pl[i.i]!=="t"){var u=num(su);if(!(u>=0)){er=er||"Valor unitário inválido em: "+i.a[0]+".";return}pu=u}
+  else if(st!==""){var tt=num(st);if(!(tt>=0)){er=er||"Valor total inválido em: "+i.a[0]+".";return}pu=tt/n}
+  else if(su!==""){var u2=num(su);if(!(u2>=0)){er=er||"Valor unitário inválido em: "+i.a[0]+".";return}pu=u2}
+  L.push({i:i.i,q:+n.toFixed(6),pu:pu==null?null:+pu.toFixed(6)})});
+ if(!er&&!L.length)er="Digite a quantidade recebida em pelo menos um item.";
+ if(er){S.err=er;render(true);window.scrollTo(0,0);return}
+ var lote="l"+uid(),ts=Date.now(),bs=L.map(function(x,k){return{id:"b"+uid()+k,s:s.id,i:x.i,q:x.q,d:d,nf:DR.nf.trim(),ob:DR.ob.trim(),rc:rc,t:ts+k,l:lote,o:"app",pu:x.pu}}),p=Promise.resolve(),res=[];
+ document.getElementById("lan").disabled=true;
+ bs.forEach(function(b){p=p.then(function(){return put(b)}).then(function(r){res.push(r)})});
+ p.then(function(){ls("rc",rc);var bad=res.filter(function(r){return r!=="ok"}).length;S.msg="Recebimento lançado: "+bs.length+(bs.length===1?" item":" itens")+" da "+title(s)+" em "+br(d)+(bad?(S.mode==="online"&&!S.nowrite?". "+bad+" ainda a enviar; será reenviado sozinho.":". Salvo só neste aparelho."):".");S.msgK=bad?"warn":"";S.err=null;DR.q={};DR.pu={};DR.pt={};DR.pl={};DR.nf="";DR.ob="";DR.d="";S.open=null;S.tab="receber";mirror();render(true);window.scrollTo(0,0)})}
+
+function histo(){var A=all(),L=Object.keys(A).map(function(k){return A[k]}).sort(function(a,b){return b.t-a.t}),q=S.q.toLowerCase().trim(),h=msgH();
+ h+='<div class="kpi"><div><b>'+L.filter(function(b){return!b.v&&b.o==="app"}).length+"</b><span>lançamentos no app</span></div><div><b>"+pendN()+"</b><span>a enviar ao banco</span></div></div>";
+ if(!L.length){h+='<div class="empty"><b>Nenhum recebimento lançado ainda.</b>Quando você der baixa em um item na aba Receber, ele aparece aqui, com quem recebeu e a data.</div>';document.getElementById("app").innerHTML=h;return}
+ h+='<div class="fld"><label for="hq">Buscar no histórico</label><input id="hq" type="search" value="'+E(S.q)+'" placeholder="material, nº, nome, NF"></div>';
+ var out=[],day="";L.forEach(function(b){var s=solById(b.s),a=s&&s.it[b.i];if(!a)return;var hs=[a[0],s.n||"",b.rc||"",b.nf||"",b.ob||""].join(" ").toLowerCase();if(q&&hs.indexOf(q)<0)return;
+  if(b.d!==day){day=b.d;out.push('<div class="sec" style="margin:14px 0 6px;padding:0 4px">'+br(b.d)+"</div>")}
+  var pd=S.pend[b.id]&&!(S.bx[b.id]);
+  out.push('<div class="hist'+(b.v?" v":"")+'"><div class="c1"><b>'+E(a[0])+'</b><span style="font-variant-numeric:tabular-nums"><b>'+(b.v?"":"+")+fq(b.q)+" "+E(a[1])+'</b></span></div><div class="c2">'+E(title(s))+" · "+E(b.rc||"sem nome")+(b.nf?" · NF "+E(b.nf):"")+(b.oc?" · OC "+E(b.oc):"")+(b.dv?' · <span class="tag par">NF divergente: '+E(b.dv)+"</span>":"")+(b.pu!=null?' · <span class="pv">R$ '+fm2(b.pu)+"/"+E(a[1])+" (total R$ "+fmt2(b.pu*b.q)+")</span>":(b.o==="app"&&!b.v?" · sem valor":""))+(b.o==="cr"?" · lançado antes, no Painel":"")+(pd?' · <span class="tag at">a enviar</span>':"")+(b.v?' · <span class="tag ab">estornado</span>':"")+"</div>"+(b.ob?'<div class="c2">Obs.: '+E(b.ob)+"</div>":"")+
+   (!b.v?'<div style="margin-top:6px">'+(S.estor===b.id?'<button type="button" class="d" data-estf="'+E(b.id)+'">Confirmar estorno</button> <button type="button" class="t" data-estc="1">Cancelar</button>':S.pv===b.id?pvForm(b,a):'<button type="button" class="t" data-est="'+E(b.id)+'">Estornar</button>'+(b.o==="app"?'<button type="button" class="t" data-pv="'+E(b.id)+'">'+(b.pu!=null?"Alterar valor":"Informar valor")+"</button>":""))+"</div>":"")+"</div>")});
+ h+=out.length?'<div class="lst">'+out.join("")+"</div>":'<div class="empty"><b>Nada encontrado.</b>Limpe a busca.</div>';
+ document.getElementById("app").innerHTML=h;var hq=document.getElementById("hq");if(hq)hq.oninput=function(){S.q=this.value;RPq()}}
+
+function relRows(){var ex=expSet(),td=today(),L=appBx().filter(function(b){var s=solById(b.s);return!b.v&&s&&s.it[b.i]});
+ if(S.rel==="n")L=L.filter(function(b){return!ex[b.id]||b.px});else if(S.rel==="h")L=L.filter(function(b){return b.d===td});else if(S.rel==="s")L=L.filter(function(b){return b.d>=addDays(td,-6)});
+ return L.sort(function(a,b){return a.d===b.d?a.t-b.t:a.d<b.d?-1:1})}
+function relText(L){var by={},ord=[];L.forEach(function(b){if(!by[b.s]){by[b.s]=[];ord.push(b.s)}by[b.s].push(b)});var t="*Recebimento de insumos · Clínica Pró-Visão*\nGerado em "+stamp(Date.now())+" · "+L.length+(L.length===1?" lançamento":" lançamentos")+"\n";
+ ord.forEach(function(id){var s=solById(id);t+="\n*"+title(s)+" · "+(s.ds||s.c)+"*\n";by[id].forEach(function(b){var a=s.it[b.i];t+="• "+a[0]+": "+fq(b.q)+" "+a[1]+" em "+brs(b.d)+(b.pu!=null?" · R$ "+fmt2(b.pu*b.q):"")+(b.px?" (valor informado depois)":"")+(b.oc?" · OC "+b.oc:"")+(b.dv?" · NF veio diferente: "+b.dv:"")+" · recebido por "+(b.rc||"?")+(b.nf?" · NF "+b.nf:"")+(b.ob?" · "+b.ob:"")+"\n"})});return t}
+function relJson(L){return JSON.stringify({tipo:"baixas-solicitacoes",versao:1,obra:"Clínica Pró-Visão",gerado:new Date().toISOString(),catalogo:CATV,baixas:L.map(function(b){return{id:b.id,k:b.s+"|"+b.i,s:b.s,i:b.i,q:b.q,d:b.d,nf:b.nf||"",ob:b.ob||"",rc:b.rc||"",t:b.t,l:b.l||"",pu:b.pu==null?null:b.pu,oc:b.oc||"",dv:b.dv||""}}),movs:mvList(),estoque:ESTV},null,1)}
+function relat(){var L=relRows(),h=msgH(),nM=mvList().length;
+ h+='<div class="fld"><label for="rs">O que entra no relatório</label><select id="rs">'+[["n","Ainda não exportados (padrão)"],["h","Lançados hoje"],["s","Últimos 7 dias"],["t","Tudo que foi lançado no app"]].map(function(x){return'<option value="'+x[0]+'"'+(S.rel===x[0]?" selected":"")+">"+x[1]+"</option>"}).join("")+"</select></div>";
+ if(!L.length&&!nM){h+='<div class="empty"><b>Nada neste período.</b>Lançamentos entram aqui assim que você dá baixa na aba Receber. Depois de exportados, saem do filtro padrão para não duplicar no Painel.</div>';document.getElementById("app").innerHTML=h;document.getElementById("rs").onchange=function(){S.rel=this.value;render(true)};return}
+ var by={};L.forEach(function(b){by[b.s]=1});
+ h+='<div class="kpi"><div><b>'+L.length+"</b><span>lançamentos</span></div><div><b>"+Object.keys(by).length+"</b><span>solicitações</span></div></div>";
+ h+='<div class="tw"><table><thead><tr><th>Data</th><th>Material</th><th class="r">Qtd</th><th>Quem</th></tr></thead><tbody>'+L.map(function(b){var s=solById(b.s),a=s.it[b.i];return"<tr><td>"+brs(b.d)+"</td><td>"+E(a[0])+'<div class="c2">'+E(title(s))+(b.nf?" · NF "+E(b.nf):"")+"</div></td><td class=\"r\">"+fq(b.q)+" "+E(a[1])+"</td><td>"+E(b.rc||"")+"</td></tr>"}).join("")+"</tbody></table></div>";
+ h+='<div class="sec">Texto para o grupo</div><pre class="txt" id="rtx">'+E(relText(L))+'</pre><div class="row" style="margin-top:10px"><button type="button" data-cp="1">Copiar texto</button><button type="button" class="g" data-dl="1">Baixar arquivo para o Painel</button></div>';
+ h+='<p class="c2" style="margin-top:10px">O arquivo leva também as '+nM+' movimentações do estoque (saídas, empréstimos, devoluções e inventário), sempre completas. O arquivo (.json) é o que o Painel importa. Ao copiar ou baixar, estes lançamentos ficam marcados como exportados e saem do filtro padrão. Para exportar de novo, use "Tudo que foi lançado no app".</p>';
+ document.getElementById("app").innerHTML=h;document.getElementById("rs").onchange=function(){S.rel=this.value;render(true)}}
+function markExp(L){var ids=L.map(function(b){return b.id}),id="r"+uid(),r={t:Date.now(),by:DR.rc||"",n:ids.length,ids:ids};S.lrep.push({id:id,ids:ids});ls("rep_local",JSON.stringify(S.lrep));if(S.db&&!S.nowrite)S.db.doc("rep/"+id).set(r).catch(function(){});
+ var tv=Date.now();L.forEach(function(b,j){if(b.px)put(Object.assign({},b,{px:0,vt:tv+j}))})}
+
+function bkp(){var A=all(),n=Object.keys(A).length,napp=appBx().length,h=msgH()+permH();
+ var age=S.bkd?Math.floor((Date.now()-S.bkd)/864e5):null,warn=(!S.bkd&&napp>0)||(age!=null&&age>=7)||(napp-S.bkn>=25);
+ h+='<div class="kpi"><div><b>'+n+"</b><span>baixas guardadas</span></div><div><b>"+pendN()+"</b><span>só neste aparelho</span></div></div>";
+ h+='<div class="msg'+(warn?" warn":"")+'">Último backup baixado: <b>'+(S.bkd?stamp(S.bkd):"nunca")+"</b>"+(warn?". Baixe um novo agora.":".")+"</div>";
+ h+='<div class="sec">Camadas de proteção</div><div class="lst"><div class="hist"><b>1. Banco compartilhado</b><div class="c2">'+(S.mode==="online"?"Ativo. Cada baixa é gravada no banco do artefato e aparece nos outros aparelhos.":S.mode==="local"?"Inativo neste aparelho.":"Conectando.")+'</div></div><div class="hist"><b>2. Cópia neste aparelho</b><div class="c2">Cada baixa também fica guardada no navegador deste celular'+(ls("bx_mirror")?" (última cópia: "+stamp(JSON.parse(ls("bx_mirror")).t)+")":"")+'.</div></div><div class="hist"><b>3. Arquivo de backup</b><div class="c2">Baixe o arquivo e guarde (WhatsApp, Drive). Restaure aqui se algo se perder.</div></div></div>';
+ h+='<div class="row" style="margin-top:14px"><button type="button" data-bk="1">Baixar backup (.json)</button>'+(pendN()&&S.db?'<button type="button" class="g" data-fl="1">Reenviar pendentes</button>':"")+"</div>";
+ h+='<div class="sec">Restaurar de um arquivo</div><div class="fld"><label for="rf">Arquivo de backup (.json)</label><input id="rf" type="file" accept=".json,application/json"></div>';
+ if(S.rest)h+='<div class="msg warn" role="alert">O arquivo traz <b>'+S.rest.novos+" baixas que não estão aqui</b> ("+S.rest.ja+' já existentes serão ignoradas). Restaurar só acrescenta, nunca apaga.<div class="row" style="margin-top:8px"><button type="button" data-rok="1">Restaurar '+S.rest.novos+'</button><button type="button" class="g" data-rno="1">Cancelar</button></div></div>';
+ if(S.admin){h+='<div class="sec">Atualizar catálogo pelo Painel</div>';
+ if(S.mode!=="online"||S.nowrite)h+='<p class="c2">Disponível só com o banco sincronizado e permissão de edição.</p>';
+ else{h+='<p class="c2">Carregue o arquivo "Baixar arquivo para o app" do Painel Pró-Visão (Solicitações › App do almoxarife). O app traz as solicitações novas e as baixas lançadas lá desde a última atualização. Não apaga nem altera nada que já foi lançado aqui.</p><div class="fld"><label for="cf">Arquivo do Painel (.json)</label><input id="cf" type="file" accept=".json,application/json"></div>';
+  if(S.cup){var C=S.cup,any=C.nov.length||C.nb.length||C.cx||(C.est&&C.est.length);if(C.est&&C.est.length)h+='<div class="msg warn">'+C.est.length+(C.est.length===1?" baixa deste app teve a NF recusada":" baixas deste app tiveram a NF recusada")+" pelo engenheiro e serão estornadas.</div>";h+='<div class="msg'+(any?"":" warn")+'" role="status">'+(any?"Pronto para importar: <b>"+C.nov.length+" solicitações novas</b> e <b>"+C.nb.length+" baixas</b> do Painel"+(C.cx?", e a lista de cancelamentos atualizada (<b>"+C.cxn+(C.cxn===1?" item cancelado":" itens cancelados")+"</b>)":"")+".":"Nada novo para importar.")+(C.ja?" "+C.ja+" baixas já importadas antes.":"")+(C.orf?" "+C.orf+" baixas ignoradas por não achar o item.":"")+(any?'<div class="row" style="margin-top:8px"><button type="button" data-cok="1">Importar agora</button><button type="button" class="g" data-cno="1">Cancelar</button></div>':"")+"</div>"}}}
+ h+='<div class="sec">Catálogo de solicitações</div><p class="c2">Versão '+E(CATV)+" · "+CAT.length+" solicitações · "+CAT.reduce(function(a,s){return a+s.it.length},0)+" itens"+(S.nx?" · "+S.nx+" importadas do Painel":"")+". Novas solicitações entram pelo botão acima.</p>";
+ document.getElementById("app").innerHTML=h;var rf=document.getElementById("rf");if(rf)rf.onchange=readBk;var cf=document.getElementById("cf");if(cf)cf.onchange=readCr}
+function readCr(){var f=this.files&&this.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){try{var d=JSON.parse(rd.result),u=d&&d.sup;if(!u||!Array.isArray(u.b))throw 0;
+ var have={},A=all(),nov=[],ign=0,nb=[],ja=0,orf=0;CAT.forEach(function(s){have[s.id]=s});
+ (u.nw||[]).forEach(function(s){if(!s||!/^[A-Za-z0-9_.~:@+-]{1,200}$/.test(String(s.id||""))||!Array.isArray(s.it))return;if(have[s.id]){ign++;return}var x={id:s.id,n:s.n||null,d:s.d||null,e:s.e||null,c:s.c||"",ds:s.ds||"",ct:null,it:s.it.map(function(a){return[a[0],a[1],a[2],0,null,null,null,null,a[3]||""]})};nov.push(x);have[s.id]=x});
+ var est=[];(u.b||[]).forEach(function(r){if(r&&r.r&&r.ap==="r"&&A[r.r]&&!A[r.r].v)est.push(r.r)});
+ (u.b||[]).forEach(function(r){if(!r||!r.k||r.r||INC[r.t]||r.ap==="r")return;var p=String(r.k).split("|"),s=have[p[0]],i=+p[1];if(!s||!s.it[i]||!(r.q>0)||!/^\d{4}-\d{2}-\d{2}$/.test(r.d||"")){orf++;return}if(A["c"+r.t]){ja++;return}var nx={id:"c"+r.t,s:p[0],i:i,q:+r.q,d:r.d,nf:r.nf||"",ob:r.ob||"",rc:"Painel",t:+r.t,o:"cr"};if(r.oc)nx.oc=String(r.oc);nb.push(nx)});
+ var cx=Array.isArray(u.cx)?u.cx.filter(function(x){var p=String(x&&x.k||"").split("|");return have[p[0]]&&have[p[0]].it[+p[1]]&&x.q>0}).map(function(x){return{k:String(x.k),q:+x.q,mt:String(x.mt||""),d:String(x.d||""),t:+x.t||0}}):null,cxc=cx&&JSON.stringify(cx)!==JSON.stringify(CXL);
+ S.cup={nov:nov,nb:nb,ja:ja,orf:orf,ign:ign,cx:cxc?cx:null,cxn:cx?cx.length:0,est:est};S.msg=null}catch(e){S.cup=null;S.msg="Arquivo inválido. Use o arquivo baixado no Painel Pró-Visão (Solicitações › App do almoxarife).";S.msgK="bad"}render(true)};rd.readAsText(f)}
+function bkJson(){var A=all();return JSON.stringify({tipo:"backup-baixa-insumos",versao:1,gerado:new Date().toISOString(),catalogo:CATV,baixas:Object.keys(A).map(function(k){return A[k]}),movs:mvList(),exportacoes:S.lrep.concat(Object.keys(S.reps).map(function(k){return{id:k,ids:S.reps[k].ids||[]}}))},null,1)}
+function readBk(){var f=this.files&&this.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){try{var d=JSON.parse(rd.result);if(d.tipo!=="backup-baixa-insumos"||!Array.isArray(d.baixas))throw 0;var A=all(),nv=[],ja=0;d.baixas.forEach(function(b){if(!b||!b.id||!b.s||b.i==null||!(b.q>0)||!/^\d{4}-\d{2}-\d{2}$/.test(b.d||"")||!solById(b.s))return;if(A[b.id])ja++;else nv.push(b)});var MA=mvAll(),nm=(Array.isArray(d.movs)?d.movs:[]).filter(function(m){return m&&m.id&&m.it&&m.tp&&!MA[m.id]});S.rest={novos:nv.length+nm.length,ja:ja,L:nv,M:nm,ex:d.exportacoes||[]};S.msg=null}catch(e){S.rest=null;S.msg="Arquivo inválido. Use um backup baixado por este app.";S.msgK="bad"}render(true)};rd.readAsText(f)}
+
+/* ---------- eventos ---------- */
+document.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
+ if(b.dataset.tab){S.pm=false;S.tab=b.dataset.tab;S.q="";S.msg=null;S.err=null;S.rest=null;try{history.replaceState(null,"","#"+S.tab)}catch(x){}render(true);window.scrollTo(0,0);return}
+ if(b.dataset.f){S.f=b.dataset.f;render(true);return}
+ if(b.dataset.open){S.open=b.dataset.open;S.err=null;S.msg=null;DR.q={};DR.pu={};DR.pt={};DR.pl={};DR.d="";DR.nf="";DR.ob="";render(true);window.scrollTo(0,0);return}
+ if(b.dataset.back){S.open=null;S.err=null;render(true);return}
+ if(b.dataset.all!=null){var i=b.dataset.all;DR.q[i]=String(+(+b.dataset.mx).toFixed(6)).replace(".",",");render(true);pSync(i);return}
+ if(b.id==="lan"){lancar();return}
+ if(b.dataset.rv){S.rv=b.dataset.rv;S.q="";render(true);return}
+ if(b.dataset.of){S.of=b.dataset.of;render(true);return}
+ if(b.dataset.ooc){S.openOc=b.dataset.ooc;S.err=null;S.msg=null;DRO={q:{},pu:{},pt:{},pl:{},dvc:{},dvt:{},nf:"",d:"",ob:""};render(true);window.scrollTo(0,0);return}
+ if(b.dataset.backoc){S.openOc=null;S.err=null;render(true);return}
+ if(b.dataset.oall!=null){var oj=b.dataset.oall;DRO.q[oj]=String(+(+b.dataset.mx).toFixed(6)).replace(".",",");render(true);oSync(oj);return}
+ if(b.id==="lanoc"){lancarOc();return}
+ if(b.dataset.pv){S.pv=b.dataset.pv;S.estor=null;render(true);var f=document.getElementById("pvu");if(f)f.focus();return}
+ if(b.dataset.pvx){S.pv=null;render(true);return}
+ if(b.dataset.pvs){var A0=all()[b.dataset.pvs];if(!A0)return;var su=document.getElementById("pvu").value.trim(),st=document.getElementById("pvt").value.trim(),pu=null;
+  if(su!==""&&S.pvl!=="t"){pu=num(su)}else if(st!==""){var tt=num(st);pu=tt>=0?tt/A0.q:NaN}else if(su!=="")pu=num(su);
+  if(pu!=null&&!(pu>=0)){S.msg="Valor inválido. Digite só números, com vírgula nos centavos.";S.msgK="bad";render(true);return}
+  S.pv=null;S.pvl=null;put(Object.assign({},A0,{pu:pu==null?null:+pu.toFixed(6),px:expSet()[A0.id]?1:(A0.px||0),vt:Date.now()})).then(function(){S.msg=pu==null?"Valor removido.":"Valor salvo: R$ "+fmt2(pu*A0.q)+". Ele vai no próximo relatório para o Painel.";S.msgK="";mirror();render(true)});return}
+ if(b.dataset.est){S.estor=b.dataset.est;render(true);return}if(b.dataset.estc){S.estor=null;render(true);return}
+ if(b.dataset.estf){var id=b.dataset.estf,A=all()[id];S.estor=null;if(A){put(Object.assign({},A,{v:1,vt:Date.now(),vb:DR.rc||""})).then(function(){S.msg="Baixa estornada. O saldo voltou ao item.";S.msgK="";mirror();render(true)})}return}
+ if(b.dataset.cp){var L=relRows(),t=relText(L);markExp(L);var ok=function(){S.msg="Texto copiado. "+L.length+" lançamentos marcados como exportados.";S.msgK="";render(true)};try{navigator.clipboard.writeText(t).then(ok,function(){S.msg="Não foi possível copiar sozinho: toque no texto, selecione tudo e copie. Lançamentos marcados como exportados.";S.msgK="warn";render(true)})}catch(x){S.msg="Não foi possível copiar sozinho: selecione o texto e copie.";S.msgK="warn";render(true)}return}
+ if(b.dataset.dl){var L2=relRows();dl("baixas-solicitacoes-"+today()+".json",relJson(L2),function(){markExp(L2);S.msg="Arquivo salvo. "+L2.length+" lançamentos marcados como exportados. Importe no Painel, aba Solicitações.";S.msgK="";render(true)});return}
+ if(b.dataset.bk){dl("backup-baixa-insumos-"+today()+".json",bkJson(),function(){S.bkd=Date.now();S.bkn=appBx().length;ls("bk_t",String(S.bkd));ls("bk_n",String(S.bkn));S.msg="Backup salvo.";S.msgK="";render(true)});return}
+ if(b.dataset.fl){S.nowrite=false;flush();S.msg="Reenviando pendentes…";S.msgK="";render(true);return}
+ if(b.dataset.rok&&S.rest){var R=S.rest,p=Promise.resolve();R.L.forEach(function(x){p=p.then(function(){return put(x)})});(R.M||[]).forEach(function(x){p=p.then(function(){return putM(x)})});R.ex.forEach(function(r){if(r&&r.id&&!S.lrep.some(function(y){return y.id===r.id}))S.lrep.push({id:r.id,ids:r.ids||[]})});ls("rep_local",JSON.stringify(S.lrep));p.then(function(){S.msg="Restauradas "+R.L.length+" baixas"+((R.M||[]).length?" e "+R.M.length+" movimentações do estoque":"")+".";S.msgK="";S.rest=null;mirror();render(true)});return}
+ if(b.dataset.rno){S.rest=null;render(true);return}
+ if(b.dataset.cno){S.cup=null;render(true);return}
+ if(b.dataset.pm){S.pm=true;S.q="";S.f="a";S.msg=null;render(true);window.scrollTo(0,0);return}
+ if(b.dataset.pmx){S.pm=false;S.q="";S.f="a";S.msg=null;render(true);return}
+ if(b.dataset.pms){var k=b.dataset.pms;if(S.sel[k])delete S.sel[k];else S.sel[k]=1;render(true);return}
+ if(b.dataset.pmall){pmList().forEach(function(x){S.sel[x.s.id]=1});render(true);return}
+ if(b.dataset.pmnone){S.sel={};render(true);return}
+ if(b.id==="pmcp"){var mm=pmText(pmList());try{navigator.clipboard.writeText(mm.t).then(function(){S.msg="Mensagem copiada. Cole no grupo.";S.msgK="";render(true)},function(){S.msg="Não foi possível copiar sozinho: toque no texto da prévia, selecione tudo e copie.";S.msgK="warn";render(true)})}catch(x){S.msg="Não foi possível copiar sozinho: selecione o texto da prévia e copie.";S.msgK="warn";render(true)}return}
+ if(b.dataset.cok&&S.cup&&S.db){var C=S.cup,p=Promise.resolve(),er=0;b.disabled=true;C.nov.forEach(function(s){p=p.then(function(){return S.db.doc("cat/"+s.id).set(s).catch(function(){er++})})});C.nb.forEach(function(x){p=p.then(function(){return put(x)})});if(C.cx)p=p.then(function(){return S.db.doc("cfg/cancel").set({m:C.cx,t:Date.now()}).catch(function(){er++})});(C.est||[]).forEach(function(id){p=p.then(function(){var X=all()[id];if(X&&!X.v)return put(Object.assign({},X,{v:1,vt:Date.now(),vb:"Painel: NF recusada"}))})});p.then(function(){S.msg=er?"Algumas alterações não foram gravadas ("+er+"). Confirme sua permissão de edição.":"Catálogo atualizado: "+C.nov.length+" solicitações novas e "+C.nb.length+" baixas do Painel"+(C.cx?"; "+C.cxn+" itens cancelados.":".");S.msgK=er?"bad":"";S.cup=null;mirror();render(true)});return}});
+function pSync(i){var q=num(DR.q[i]),fu=document.querySelector('[data-pu="'+i+'"]'),ft=document.querySelector('[data-pt="'+i+'"]');if(!(q>0))return;
+ if(DR.pl[i]==="t"){var tt=num(DR.pt[i]);if(tt>=0&&fu){DR.pu[i]=fm2(tt/q);fu.value=DR.pu[i]}}else if(DR.pl[i]==="u"){var u=num(DR.pu[i]);if(u>=0&&ft){DR.pt[i]=fmt2(u*q);ft.value=DR.pt[i]}}}
+document.addEventListener("change",function(e){var t=e.target;if(t.dataset&&t.dataset.odv!=null){DRO.dvc[t.dataset.odv]=t.checked;render(true);if(t.checked){var f=document.querySelector('[data-odt="'+t.dataset.odv+'"]');if(f)f.focus()}}});
+document.addEventListener("input",function(e){var t=e.target;
+ if(t.dataset&&t.dataset.oq!=null){DRO.q[t.dataset.oq]=t.value;oSync(t.dataset.oq);return}
+ if(t.dataset&&t.dataset.opu!=null){var jj=t.dataset.opu;DRO.pu[jj]=t.value;DRO.pl[jj]="u";oSync(jj);return}
+ if(t.dataset&&t.dataset.opt!=null){var jt=t.dataset.opt;DRO.pt[jt]=t.value;DRO.pl[jt]=t.value.trim()?"t":"u";oSync(jt);return}
+ if(t.dataset&&t.dataset.odt!=null){DRO.dvt[t.dataset.odt]=t.value;return}
+ if(t.id==="ond"){DRO.nf=t.value;return}if(t.id==="odd"){DRO.d=t.value;return}if(t.id==="odo"){DRO.ob=t.value;return}
+ if(t.dataset&&t.dataset.pu!=null){var i=t.dataset.pu;DR.pu[i]=t.value;DR.pl[i]=t.value.trim()?"u":"";if(!t.value.trim()){DR.pt[i]="";var o=document.querySelector('[data-pt="'+i+'"]');if(o)o.value=""}pSync(i);return}
+ if(t.dataset&&t.dataset.pt!=null){var j=t.dataset.pt;DR.pt[j]=t.value;DR.pl[j]=t.value.trim()?"t":"";if(!t.value.trim()){DR.pu[j]="";var o2=document.querySelector('[data-pu="'+j+'"]');if(o2)o2.value=""}pSync(j);return}
+ if(t.id==="pvu"||t.id==="pvt"){var q2=+document.getElementById("pvu").dataset.pq,nv=num(t.value);S.pvl=t.id==="pvu"?"u":"t";if(t.id==="pvu"){if(nv>=0)document.getElementById("pvt").value=fmt2(nv*q2)}else{if(nv>=0&&q2>0)document.getElementById("pvu").value=fm2(nv/q2)}return}
+ if(t.dataset&&t.dataset.q!=null){DR.q[t.dataset.q]=t.value;pSync(t.dataset.q);var n=0;Object.keys(DR.q).forEach(function(k){if(String(DR.q[k]).trim()!=="")n++});var l=document.getElementById("lan");if(l)l.textContent="Lançar recebimento"+(n?" ("+n+(n===1?" item":" itens")+")":"")}
+ else if(t.id==="fd")DR.d=t.value;else if(t.id==="fn")DR.nf=t.value;else if(t.id==="fr")DR.rc=t.value;else if(t.id==="fo")DR.ob=t.value});
+function dl(name,data,ok){var done=false,fb=function(){S.msg="Não foi possível salvar o arquivo neste aparelho. Use 'Copiar texto' ou tente de novo pelo navegador.";S.msgK="bad";render(true)};
+ if(!S.dl){fb();return}S.dl.save({filename:name,data:data}).then(function(){ok()},function(er){if(er&&er.code==="declined")return;fb()})}
+
+/* ---------- conexão ---------- */
+function boot(){var h=(location.hash||"").slice(1);if(TABS.some(function(t){return t[0]===h}))S.tab=h;render(true);
+ window.addEventListener("hashchange",function(){var x=(location.hash||"").slice(1);if(TABS.some(function(t){return t[0]===x})&&x!==S.tab&&!S.open){S.tab=x;render(true)}});
+ window.addEventListener("online",flush);document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")flush()});
+ if(!window.claude||!claude.use){S.mode="local";render(true);return}
+ var tm=setTimeout(function(){if(!S.loaded){S.slow=true;render()}},10000);
+ Promise.all([claude.use("db").catch(function(){return null}),claude.use("downloads").catch(function(){return null}),claude.use("user").catch(function(){return null})]).then(function(r){S.db=r[0];S.dl=r[1];S.user=r[2];
+  if(!S.db){clearTimeout(tm);S.mode="local";render();return}
+  S.db.collection("baixas").onSnapshot(function(sn){var m={};sn.docs.forEach(function(d){m[d.id]=d.data()});S.bx=m;Object.keys(S.pend).forEach(function(id){if(m[id]&&!(S.pend[id].vt>(m[id].vt||0)))delete S.pend[id]});savePend();
+    if(!sn.metadata.fromCache){S.loaded=true;clearTimeout(tm);S.slow=false}S.mode="online";mirror();render();flush()},function(er){clearTimeout(tm);S.mode=er&&er.code==="revoked"?"local":"erro";render()});
+  S.db.collection("cat").onSnapshot(function(sn){var ex=[];sn.docs.forEach(function(d){var x=d.data();if(x&&x.id&&Array.isArray(x.it)&&!BASE.some(function(b){return b.id===x.id}))ex.push(x)});ex.sort(function(a,b){return String(a.id)<String(b.id)?-1:1});CAT=BASE.concat(ex);S.nx=ex.length;render()},function(){});
+  S.db.doc("cfg/cancel").onSnapshot(function(sn){var d=sn.exists?sn.data():null;if(!sn.exists&&sn.metadata.fromCache)return;setCx(d&&d.m);ls("cx_cache",JSON.stringify(CXL));render()},function(){});
+  if(S.user&&S.user.canEdit)S.user.canEdit().then(function(v){S.admin=!!v;render()}).catch(function(){});
+  S.db.collection("mov").onSnapshot(function(sn){var m={};sn.docs.forEach(function(d){m[d.id]=d.data()});S.mv=m;Object.keys(MP).forEach(function(id){if(m[id]&&!((MP[id].vt||0)>(m[id].vt||0)))delete MP[id]});saveMP();render();flushM()},function(){});
+  S.db.collection("rep").onSnapshot(function(sn){var m={};sn.docs.forEach(function(d){m[d.id]=d.data()});S.reps=m;render()},function(){});
+  if(S.user&&S.user.can)S.user.can("data.write").then(function(v){if(v===false){S.nowrite=true;render()}}).catch(function(){})},function(){S.mode="local";render()})}
+boot();
+})();
+</script>
+</body></html>
