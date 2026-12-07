@@ -469,7 +469,7 @@ var OPEN={},MSG=null,DEL=null,EDT=null,NR=4,QT=null;
 try{var r0=localStorage.getItem(LKEY);if(r0){var o0=JSON.parse(r0);if(o0&&o0.b)U=o0}}catch(e){}
 try{var r1=localStorage.getItem(VKEY);if(r1){var o1=JSON.parse(r1);if(o1&&o1.f)V=Object.assign(V,o1)}}catch(e){}
 function fixU(){if(!U.cx)U.cx=[];if(!U.b)U.b=[];if(!U.vu)U.vu={};if(!U.nw)U.nw=[];if(!U.ok)U.ok={};if(!U.cfg)U.cfg={title:"Clínica Pró-Visão"};if(!U.ex)U.ex={};if(!U.emp)U.emp=[];if(!U.mv)U.mv=[];if(!U.pl)U.pl={}}fixU();
-var H=location.hash.replace("#","");if(["inicio","solicitacoes","pendencias","compras","valores","levantamento","projeto","medicao","estoque","orcamento","cronograma","cenarios","apresentacao","refeicao","projetos","composicoes"].indexOf(H)>=0)V.tab=H;
+var H=location.hash.replace("#","");if(["inicio","solicitacoes","pendencias","compras","valores","levantamento","projeto","medicao","estoque","orcamento","cronograma","cenarios","apresentacao","refeicao","projetos","composicoes","contencao"].indexOf(H)>=0)V.tab=H;
 if(!V.of)V.of={s:"a",q:""};
 if(!V.vf)V.vf={s:"s",c:"",q:""};
 
@@ -531,11 +531,11 @@ function sync(c,t){var e=document.getElementById("bks");if(!e)return;if(!c){c=DB
  e.title=c==="ok"?"As baixas ficam salvas na nuvem do painel e aparecem em qualquer dispositivo.":DB?"":"Sem conexão com a nuvem do painel: as alterações ficam só neste navegador."}
 
 /* ---------- menu ---------- */
-var SBG=[[null,[["inicio","Início","M3 11l9-8 9 8M5 9.5V20h5v-6h4v6h5V9.5"]]],["Obra",[["suprimentos","Suprimentos","M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"],["estoque","Estoque","M3 21V8l9-5 9 5v13M7 21v-6h10v6M7 12h10"],["projetos","Projetos","M4 3h11l5 5v13H4zM14 3v6h6M8 13h8M8 17h5"],["levantamento","Levantamento","M3 17L17 3l4 4L7 21H3zM7 13l2 2M10 10l2 2M13 7l2 2"],["projeto","Projeto 3D","M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5"],["medicao","Medição","M9 4h6v3H9zM7 5H5v16h14V5h-2M8 12h8M8 16h5"],["refeicao","Refeição","M6 3v6a2.5 2.5 0 0 0 5 0V3M8.5 3v18M17 21v-8h-3c0-5 1-9 3-10z"]]],["Planejamento",[["orcamento","Orçamento","M4 4h16v16H4zM4 9h16M9 9v11M13 13h4M13 16h4"],["composicoes","Composições","M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM15 14v4M13 16h4"],["cronograma","Cronograma","M3 5h18M3 5v15h18M6 9h7M9 13h8M12 17h6"],["cenarios","Cenários","M4 20V10M10 20V4M16 20v-7M22 20H2"],["apresentacao","Apresentação","M3 4h18v12H3zM12 16v4M8 20h8M7 12l3-3 3 2 4-4"]]]];
+var SBG=[[null,[["inicio","Início","M3 11l9-8 9 8M5 9.5V20h5v-6h4v6h5V9.5"]]],["Obra",[["suprimentos","Suprimentos","M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"],["estoque","Estoque","M3 21V8l9-5 9 5v13M7 21v-6h10v6M7 12h10"],["projetos","Projetos","M4 3h11l5 5v13H4zM14 3v6h6M8 13h8M8 17h5"],["levantamento","Levantamento","M3 17L17 3l4 4L7 21H3zM7 13l2 2M10 10l2 2M13 7l2 2"],["projeto","Projeto 3D","M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5"],["medicao","Medição","M9 4h6v3H9zM7 5H5v16h14V5h-2M8 12h8M8 16h5"],["refeicao","Refeição","M6 3v6a2.5 2.5 0 0 0 5 0V3M8.5 3v18M17 21v-8h-3c0-5 1-9 3-10z"]]],["Planejamento",[["orcamento","Orçamento","M4 4h16v16H4zM4 9h16M9 9v11M13 13h4M13 16h4"],["composicoes","Composições","M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM15 14v4M13 16h4"],["cronograma","Cronograma","M3 5h18M3 5v15h18M6 9h7M9 13h8M12 17h6"],["contencao","Cronograma contenção","M3 5h18M3 5v15h18M6 10h5M10 14h6M15 18h4M19 3v4"],["cenarios","Cenários","M4 20V10M10 20V4M16 20v-7M22 20H2"],["apresentacao","Apresentação","M3 4h18v12H3zM12 16v4M8 20h8M7 12l3-3 3 2 4-4"]]]];
 var SUPT=[["solicitacoes","Solicitações"],["compras","Ordens de compra"],["pendencias","Pendências"],["valores","Valores"]];
 function isSup(t){return t==="solicitacoes"||t==="compras"||t==="pendencias"||t==="valores"}
 function subNav(np){return'<nav class="stb" aria-label="Suprimentos">'+SUPT.map(function(x){var on=V.tab===x[0];return'<button type="button" data-sub="'+x[0]+'"'+(on?' aria-current="page"':"")+">"+x[1]+(x[0]==="pendencias"&&np?"<em>"+np+"</em>":"")+"</button>"}).join("")+"</nav>"}
-var TABS=["inicio","solicitacoes","pendencias","compras","valores","levantamento","projeto","medicao","estoque","orcamento","cronograma","cenarios","apresentacao","refeicao","projetos","composicoes"];
+var TABS=["inicio","solicitacoes","pendencias","compras","valores","levantamento","projeto","medicao","estoque","orcamento","cronograma","cenarios","apresentacao","refeicao","projetos","composicoes","contencao"];
 function sbCol(){return V.sb==null?window.innerWidth<900:!!V.sb}
 function sbR(np){var col=sbCol(),h="";document.body.classList.toggle("sbc",col);
  h+='<div class="sbh"><span class="sbt">'+E(U.cfg.title||"Pró-Visão")+'</span><button type="button" class="sbx" id="sbx" aria-label="'+(col?"Expandir menu":"Recolher menu")+'" aria-expanded="'+(!col)+'">'+ic(col?"M10 6l6 6-6 6":"M14 6l-6 6 6 6",18)+"</button></div>";
@@ -551,7 +551,7 @@ window.addEventListener("hashchange",function(){var h=location.hash.replace("#",
 function render(){var R=rcv(),L=all().map(function(s){return{s:s,c:calc(s,R)}}),np=0;L.forEach(function(x){np+=x.c.t.sd});
  var tt=document.getElementById("tt");if(document.activeElement!==tt)tt.textContent=U.cfg.title||"Clínica Pró-Visão";
  sbR(np);var v=document.getElementById("view");
- if(V.tab==="solicitacoes")solic(v,L);else if(V.tab==="pendencias")pend(v,L);else if(V.tab==="valores")vals(v,L);else if(V.tab==="compras")compras(v,L);else if(V.tab==="levantamento")lev(v);else if(V.tab==="projeto")pj(v);else if(V.tab==="medicao")med(v);else if(V.tab==="estoque")estq(v);else if(V.tab==="refeicao")refei(v);else if(V.tab==="projetos")prjs(v);else if(V.tab==="composicoes")cmpV(v);else if(V.tab==="orcamento")plOrc(v);else if(V.tab==="cronograma")plGantt(v);else if(V.tab==="cenarios")plCen(v);else if(V.tab==="apresentacao")plApr(v);else home(v,L);
+ if(V.tab==="solicitacoes")solic(v,L);else if(V.tab==="pendencias")pend(v,L);else if(V.tab==="valores")vals(v,L);else if(V.tab==="compras")compras(v,L);else if(V.tab==="levantamento")lev(v);else if(V.tab==="projeto")pj(v);else if(V.tab==="medicao")med(v);else if(V.tab==="estoque")estq(v);else if(V.tab==="refeicao")refei(v);else if(V.tab==="projetos")prjs(v);else if(V.tab==="composicoes")cmpV(v);else if(V.tab==="contencao")ctcV(v);else if(V.tab==="orcamento")plOrc(v);else if(V.tab==="cronograma")plGantt(v);else if(V.tab==="cenarios")plCen(v);else if(V.tab==="apresentacao")plApr(v);else home(v,L);
  if(isSup(V.tab)){V.sup=V.tab;v.insertAdjacentHTML("afterbegin",subNav(np));v.querySelectorAll("[data-sub]").forEach(function(b){b.onclick=function(){go(b.dataset.sub)}})}}
 
 /* ---------- aba Ordens de compra ---------- */
@@ -734,7 +734,7 @@ function pjBuild(){if(PJ)return PJ;var L=[],M={},esp=4*1.5*AKG["12.5"];
   if(sid){var r=null;PGSAP.forEach(function(s){if(p[1]>s[0]&&p[1]<s[2]&&p[2]>s[1]&&p[2]<s[3])r=s});
    var ls=LSAP.filter(function(x){return x[0]===sid})[0],B=ls?ls[5]/100:(r[2]-r[0])/100,H=ls?ls[6]/100:(r[3]-r[1])/100,h=PSH[sid]/100,ar=1.5-h,c=B*H*h+a*b*ar,e=B*H*1.5;
    var arm=PJA2[sid]?pjKg(PJA2[sid]):pjAcoEl(sid==="S10"||sid==="S12"||sid==="S18"||sid==="S19"||sid==="S20"?"CONT-04":"CONT-03",sid);
-   var S={id:sid,t:"S",nm:"Sapata "+sid+" (pilar "+id+")",r:r,h:PSH[sid],p:p,dim:fm(B*100)+" × "+fm(H*100)+" × "+fm(h*100)+" cm · arranque "+p[3]+"×"+p[4]+" até −200",q:{esc:e,frm:2*(B+H)*h+2*(a+b)*ar,arm:arm,cnc:c,rea:e-c}};L.push(S);M[sid]=S}
+   var S={id:sid,t:"S",nm:"Sapata "+sid+" (pilar "+id+")",r:r,h:PSH[sid],p:p,dim:fm(B*100)+" × "+fm(H*100)+" × "+fm(h*100)+" cm · arranque "+p[3]+"×"+p[4]+" até −200",q:{esc:e,frm:2*(B+H)*h+2*(a+b)*ar,arm:arm,cnc:c,rea:e-c},sp:{sp:{frm:2*(B+H)*h,cnc:B*H*h},ar:{frm:2*(a+b)*ar,cnc:a*b*ar}}};L.push(S);M[sid]=S}
   var pa=0,nt="";
   if(id==="P10"||id==="P28")pa=pjAcoEl("CONT-05","P10 = P28 (2×)")/2;else if(id==="P18"||id==="P27")pa=pjAcoEl("CONT-05","P18 = P27 (2×)")/2;else pa=pjAcoEl("CONT-05",id);
   if(!sid)nt="Pilar que nasce no nível −200 (sobre a parede): a CONT-05 não traz a armadura dele.";
@@ -2337,6 +2337,100 @@ function cmpWire(el,I){el.querySelectorAll("[data-cpgo]").forEach(function(b){b.
   if(!nm||!un){o.er="Informe nome e unidade do insumo.";render();return}if(c&&!(f>0)){o.er="O fator precisa ser maior que zero.";render();return}o.er=null;
   U.cp.ins.push({id:cmpId("i"),nm:nm,un:un,c:c,f:c?f:1,p:p});go()}});
  el.querySelectorAll("[data-insdel]").forEach(function(b){b.onclick=function(){var id=b.dataset.insdel;if(o.di!==id){o.di=id;render();return}o.di=null;U.cp.ins=U.cp.ins.filter(function(x){return x.id!==id});go()}})}
+
+/* ===================== Cronograma da contenção por marcos de concretagem =====================
+ Programação para trás a partir dos marcos (o mais tarde possível), em dias úteis.
+ Horas de cada atividade: as mesmas do cronograma geral (orçamento 2.1, 3.1.4 e 3.2.1 abertos em fôrma/armação/concreto, quantidades do projeto).
+ Sapata × arranque: horas de fôrma e concreto divididas pela proporção das quantidades de cada parte no projeto.
+ U.ctc = {m:{m1:"2026-12-14",...}, ok:{m1:1}, cr:{typ:{função:n}}, a:{id:{s,e}}, sab:0, cura:7} */
+var CTCM=[["m1","Concretagem das sapatas","2026-12-14"],["m2","Concretagem dos arranques","2026-12-16"],["m3","Concretagem do muro de arrimo (pilares e paredes)","2026-12-23"]];
+var CTCX={};
+function ctcFix(){if(!U.ctc)U.ctc={};var c=U.ctc;if(!c.m)c.m={};CTCM.forEach(function(m){if(!c.m[m[0]])c.m[m[0]]=m[2]});if(!c.ok)c.ok={};if(!c.cr)c.cr={};if(!c.a)c.a={};if(c.cura==null)c.cura=7}
+function ctcK(t){return plKey(t)}function ctcT(k){return Date.parse(k+"T00:00:00Z")}
+function ctcCal(P){var H=plHol(P,2026,2028),sab=!!U.ctc.sab;var w=function(k){var d=new Date(ctcT(k)).getUTCDay();return!H[k]&&(d>=1&&d<=5||(d===6&&sab))};
+ var add=function(k,n){var t=ctcT(k);return ctcK(t+n*864e5)};
+ var nextW=function(k){for(var i=0;i<60&&!w(k);i++)k=add(k,1);return k},prevW=function(k){for(var i=0;i<60&&!w(k);i++)k=add(k,-1);return k};
+ var mv=function(k,n){var s=n<0?-1:1,c=0;while(c<Math.abs(n)){k=add(k,s);if(w(k))c++}return k};
+ var cnt=function(a,b){if(b<a)return 0;var n=0,k=a;for(var i=0;i<400&&k<=b;i++){if(w(k))n++;k=add(k,1)}return n};
+ return{H:H,w:w,add:add,nextW:nextW,prevW:prevW,mv:mv,cnt:cnt}}
+/* fração executada pelas marcações da aba Projeto */
+function ctcEx(ts,s,part){var q=0,x=0;pjBuild().L.forEach(function(pc){if(ts.indexOf(pc.t)<0)return;var v=part&&pc.sp?pc.sp[part][s]:pc.q[s];if(!(v>0))return;q+=v;if(pjMk(pc.id,s))x+=v});return{q:q,x:x,f:q?x/q:0}}
+function ctcQ(ts,s,part){return ctcEx(ts,s,part).q}
+function ctcV(el){ctcFix();var P=plP(U.pl),B=plBuild(P),M=B.M,C=ctcCal(P),c=U.ctc,o=CTCX,dis=CANW?"":" disabled",today=ctcK(Date.parse(new Date().toISOString().slice(0,10)+"T00:00:00Z"));
+ var mk=c.m,m1=mk.m1,m2=mk.m2,m3=mk.m3;
+ /* divisão sapata × arranque */
+ var sq={sp:{frm:0,cnc:0},ar:{frm:0,cnc:0}};pjBuild().L.forEach(function(pc){if(pc.sp){sq.sp.frm+=pc.sp.sp.frm;sq.sp.cnc+=pc.sp.sp.cnc;sq.ar.frm+=pc.sp.ar.frm;sq.ar.cnc+=pc.sp.ar.cnc}});
+ var shF=sq.sp.frm/(sq.sp.frm+sq.ar.frm),shC=sq.sp.cnc/(sq.sp.cnc+sq.ar.cnc);
+ /* atividades: [id, nome, marco, origem no motor, fator das horas, quantidade e unidade, marcações] */
+ var AD=[
+  {id:"CE",nm:"Escavação das sapatas",mc:"m1",src:"CE",k:1,q:ctcQ(["S"],"esc"),u:"m³",ex:ctcEx(["S"],"esc")},
+  {id:"CL",nm:"Lastro de concreto magro (5 cm)",mc:"m1",src:"CL",k:1,q:M.CL.p[0]?M.CL.p[0].q:0,u:M.CL.p[0]?M.CL.p[0].u:"",ex:null},
+  {id:"CSA",nm:"Armação das sapatas e arranques",mc:"m1",src:"CSA",k:1,q:ctcQ(["S"],"arm"),u:"kg",ex:ctcEx(["S"],"arm")},
+  {id:"CSF1",nm:"Fôrma das sapatas",mc:"m1",src:"CSF",k:shF,q:sq.sp.frm,u:"m²",ex:ctcEx(["S"],"frm","sp")},
+  {id:"CSC1",nm:"Concretagem das sapatas",mc:"m1",src:"CSC",k:shC,q:sq.sp.cnc,u:"m³",ex:ctcEx(["S"],"cnc","sp"),cc:1},
+  {id:"CSF2",nm:"Fôrma dos arranques",mc:"m2",src:"CSF",k:1-shF,q:sq.ar.frm,u:"m²",ex:ctcEx(["S"],"frm","ar")},
+  {id:"CSC2",nm:"Concretagem dos arranques",mc:"m2",src:"CSC",k:1-shC,q:sq.ar.cnc,u:"m³",ex:ctcEx(["S"],"cnc","ar"),cc:1},
+  {id:"CWA",nm:"Armação de pilares e paredes",mc:"m3",src:"CWA",k:1,q:ctcQ(["P","W"],"arm"),u:"kg",ex:ctcEx(["P","W"],"arm")},
+  {id:"CWF",nm:"Fôrma de pilares e paredes",mc:"m3",src:"CWF",k:1,q:ctcQ(["P","W"],"frm"),u:"m²",ex:ctcEx(["P","W"],"frm")},
+  {id:"C3",nm:"Concretagem de pilares e paredes",mc:"m3",src:"C3",k:1,q:ctcQ(["P","W"],"cnc"),u:"m³",ex:ctcEx(["P","W"],"cnc"),cc:1}];
+ var AM={};AD.forEach(function(a){AM[a.id]=a;var e=M[a.src],cr=Object.assign({},P.cr[e.typ]||{},c.cr[e.typ]||{}),fr=a.ex?1-a.ex.f:(c.ok[a.mc]?0:1),h=0,lim="";a.typ=e.typ;a.cr=cr;a.r={};
+  for(var k in e.r){a.r[k]=e.r[k]*a.k*fr;var v=a.r[k]/((+cr[k]||1)*P.j);if(v>h){h=v;lim=k}}a.dh=h;a.lim=lim;a.fr=fr;a.dur=fr<=1e-9?0:Math.max(1,Math.ceil(h-1e-9))});
+ /* limites: fim mais tarde e início mais cedo */
+ var nx=function(k){return C.mv(k,1)},pv=function(k){return C.mv(k,-1)},LIM={},ERL={};
+ var place=function(a,fin,erl){var ov=c.a[a.id]||{};a.auto=!(ov.s&&ov.e);if(a.cc){a.e=fin;a.s=fin}else if(a.dur===0){a.s=a.e=null}else{a.e=C.prevW(fin);a.s=C.mv(a.e,-(a.dur-1))}
+  if(!a.auto){a.s=ov.s;a.e=ov.e}a.erl=erl;a.lf=fin;a.av=C.cnt(C.nextW(erl),fin);
+  a.ok=a.dur===0||(a.s>=erl&&a.e<=fin&&C.cnt(a.s,a.e)>=(a.cc?1:a.dur));
+  var hl=a.r[a.lim]||0;a.need=a.av>0&&hl>0?Math.ceil(hl/(P.j*(a.cc?1:a.av))-1e-9):null};
+ place(AM.CSC1,m1,today);place(AM.CSF1,pv(m1),today);place(AM.CSA,pv(m1),today);
+ place(AM.CL,AM.CSF1.s?pv(AM.CSF1.s):pv(m1),today);place(AM.CE,AM.CL.s?pv(AM.CL.s):pv(m1),today);
+ place(AM.CSC2,m2,nx(m1));place(AM.CSF2,pv(m2),nx(m1));
+ place(AM.C3,m3,nx(m2));place(AM.CWF,pv(m3),nx(m2));place(AM.CWA,pv(m3),nx(m1));
+ /* conflito de equipe: mesma equipe em atividades sobrepostas */
+ var cf=[];AD.forEach(function(a,i){AD.slice(i+1).forEach(function(b){if(a.typ===b.typ&&a.s&&b.s&&a.s<=b.e&&b.s<=a.e)cf.push(a.nm+" × "+b.nm)})});
+ var nok=AD.filter(function(a){return!a.ok}).length;
+ /* cabeçalho e marcos */
+ var h='<div class="wrap"><div class="dh-hd"><h2>Cronograma da contenção</h2><span>Marcos de concretagem · programação para trás em dias úteis · quantidades do '+revBadge("arrimo")+"</span></div>"+takeMsg();
+ h+='<div class="k">'+CTCM.map(function(m){var d=mk[m[0]],r=C.cnt(today,C.mv(d,-1)),past=d<today;return'<div style="box-shadow:inset 3px 0 0 '+(c.ok[m[0]]?"var(--ok)":"var(--blue)")+'"><span>'+E(m[1])+'</span><b>'+br(d).slice(0,5)+'</b><small>'+["dom","seg","ter","qua","qui","sex","sáb"][new Date(ctcT(d)).getUTCDay()]+" · "+(c.ok[m[0]]?"concretado":past?"data passada, não marcado como concretado":r+(r===1?" dia útil":" dias úteis")+" antes do marco (hoje incluído)")+"</small></div>"}).join("")
+  +'<div><span>Situação</span><b class="'+(nok||cf.length?"":"ok")+'">'+(nok?nok+(nok===1?" atividade":" atividades")+" fora":cf.length?"Conflito":"Cabe")+"</b><small>"+(nok?"não cabem no prazo com a equipe atual":cf.length?"mesma equipe em duas frentes":"todas as atividades cabem antes dos marcos")+"</small></div></div>";
+ /* gantt */
+ var g0=[today,AD.reduce(function(a,x){return x.s&&x.s<a?x.s:a},today)].sort()[0],g1=C.add(m3,(+c.cura||0)+2),days=[];for(var k=g0,i=0;k<=g1&&i<90;k=C.add(k,1),i++)days.push(k);
+ var cw=30,mcol={};CTCM.forEach(function(m){mcol[mk[m[0]]]=1});
+ var cell=function(k,inner,bg){var wkd=!C.w(k);return'<td style="padding:0;border-left:1px solid var(--line);'+(wkd?"background:var(--bg);":"")+(k===today?"box-shadow:inset 2px 0 0 var(--bad);":"")+'">'+(inner||"")+"</td>"};
+ h+='<div class="p"><h3>Gantt</h3><div class="tw"><table style="table-layout:fixed;width:'+(300+cw*days.length)+'px;border-collapse:collapse"><colgroup><col style="width:300px">'+days.map(function(){return'<col style="width:'+cw+'px">'}).join("")+"</colgroup><thead><tr><th style=\"position:sticky;left:0;background:var(--panel);z-index:1\">Atividade</th>"
+  +days.map(function(k){var d=new Date(ctcT(k)),hol=C.H[k];return'<th style="padding:4px 0;text-align:center;font-size:11px;line-height:1.25;'+(mcol[k]?"color:var(--blue);":"")+'"'+(hol?' title="'+E(hol)+'"':"")+">"+k.slice(8)+"<br>"+"DSTQQSS"[d.getUTCDay()]+(hol?"*":"")+"</th>"}).join("")+"</tr></thead><tbody>";
+ CTCM.forEach(function(m){var md=mk[m[0]];
+  h+='<tr><td style="position:sticky;left:0;background:var(--panel);z-index:1;font-weight:600">◆ '+E(m[1])+"</td>"+days.map(function(k){return cell(k,k===md?'<div style="height:22px;display:flex;align-items:center;justify-content:center;color:var(--blue);font-size:16px">◆</div>':"")}).join("")+"</tr>";
+  AD.filter(function(a){return a.mc===m[0]}).forEach(function(a){var col=a.dur===0?"var(--ok)":a.ok?(a.cc?"var(--blue)":"var(--mute)"):"var(--bad)",cu=a.cc&&a.s?C.add(a.s,+c.cura||0):null;
+   h+='<tr><td style="position:sticky;left:0;background:var(--panel);z-index:1;font-size:13.5px">'+E(a.nm)+(a.dur===0?' <span class="ch ok">feito</span>':"")+"</td>"+days.map(function(k){var on=a.s&&k>=a.s&&k<=a.e&&C.w(k),cur=cu&&k>a.s&&k<=cu;
+    return cell(k,on?'<div style="height:16px;margin:3px 1px;background:'+col+'"></div>':cur?'<div title="cura" style="height:6px;margin:8px 0;background:repeating-linear-gradient(90deg,var(--blue) 0 4px,transparent 4px 7px);opacity:.55"></div>':"")}).join("")+"</tr>"})});
+ h+='</tbody></table></div><p class="nt" style="margin-top:8px">Barra cinza = atividade que cabe · azul = concretagem · vermelho = não cabe com a equipe atual · verde = feita (pelas marcações) · tracejado = cura ('+fm(+c.cura||0)+" dias corridos) · coluna sombreada = fim de semana ou feriado (*) · traço vermelho = hoje.</p></div>";
+ /* tabela */
+ h+='<div class="p"><h3>Atividades</h3><div class="tw"><table><thead><tr><th>Atividade</th><th class="r">Quantidade</th><th class="r">Executado</th><th>Equipe (função limitante)</th><th class="r">Duração</th><th>Início</th><th>Fim</th><th>Janela</th><th>Situação</th></tr></thead><tbody>';
+ AD.forEach(function(a){var crS=Object.keys(a.cr).map(function(k){return a.cr[k]+" "+k.toLowerCase()}).join(", ");
+  var st=a.dur===0?'<span class="ch ok">feita</span>':a.ok?'<span class="ch ok">cabe</span>'+(a.cc&&a.dh>1?"<br><small>"+fm(a.dh,1)+" dia(s) de trabalho: confirme se cabe numa concretagem</small>":""):'<span class="ch ab">não cabe</span><br><small>'+(a.need?"precisa de "+a.need+" "+a.lim.toLowerCase()+(a.need>1?"s":"")+" (tem "+(+a.cr[a.lim]||1)+")":"janela sem dia útil")+"</small>";
+  var di=function(f,v){return'<input type="date" data-ctd="'+a.id+'" data-f="'+f+'" value="'+E(v||"")+'" style="min-width:140px"'+(a.cc?" disabled":dis)+">"};
+  h+="<tr><td><b>"+E(a.nm)+"</b><br><small>"+E(CTCM.filter(function(m){return m[0]===a.mc})[0][1])+"</small></td><td class=\"r\">"+fm(a.q,2)+" "+E(a.u)+'</td><td class="r">'+(a.ex?fm(a.ex.f*100,0)+"%":"–")+"<br><small>"+(a.ex?"marcações da aba Projeto":"sem marcação no projeto")+"</small></td>"
+   +"<td><small>"+E(crS)+"</small><br><small>limitante: "+E((a.lim||"–").toLowerCase())+" · "+fm(a.r[a.lim]||0,1)+" h restantes</small></td>"
+   +'<td class="r">'+(a.dur===0?"–":a.cc?"no marco":a.dur+(a.dur===1?" dia":" dias"))+"<br><small>"+fm(a.dh,2)+" dia(s) de trabalho</small></td><td>"+di("s",a.s)+"</td><td>"+di("e",a.e)+(a.auto?"":"<br><small>data manual · <button type=\"button\" class=\"lk\" data-ctr=\""+a.id+"\">voltar ao automático</button></small>")+"</td>"
+   +"<td><small>"+(a.cc?br(a.lf):br(C.nextW(a.erl))+" a "+br(a.lf)+" · "+a.av+(a.av===1?" dia útil":" dias úteis"))+"</small></td><td>"+st+"</td></tr>"});
+ h+="</tbody></table></div>";
+ if(cf.length)h+='<div class="msg bad" role="alert" style="margin-top:12px"><b>Mesma equipe em duas frentes ao mesmo tempo:</b> '+E(cf.join("; "))+". Some as equipes ou separe as datas.</div>";
+ h+='<p class="nt" style="margin-top:10px">Como é calculado: horas restantes = horas da composição × (1 − executado). Duração = maior (horas da função ÷ (pessoas × '+fm(P.j,1)+' h/dia)), arredondada para cima. Cada atividade termina o mais tarde possível antes da seguinte: escavação → lastro → fôrma e armação das sapatas → concretagem (marco 1) → fôrma dos arranques → concretagem (marco 2) → armação e fôrma de pilares e paredes → concretagem (marco 3). A janela começa hoje, ou no dia útil seguinte ao marco anterior. O lastro não tem marcação no projeto: ele conta como feito quando o marco 1 é marcado como concretado.</p></div>';
+ /* parâmetros */
+ var TY={};AD.forEach(function(a){TY[a.typ]=a.cr});var TN={};PL_TYP.forEach(function(t){TN[t[0]]=t[1]});
+ h+='<div class="g2"><div class="p"><h3>Marcos</h3>'+CTCM.map(function(m){return'<div class="fm" style="align-items:flex-end;margin-bottom:8px"><label style="flex:2 1 220px">'+E(m[1])+'<input type="date" data-ctm="'+m[0]+'" value="'+E(mk[m[0]])+'"'+dis+'></label><label style="flex-direction:row;align-items:center;gap:8px;font-size:14px;color:var(--ink);flex:1 1 140px"><input type="checkbox" data-cto="'+m[0]+'"'+(c.ok[m[0]]?" checked":"")+dis+"> Concretado</label></div>"}).join("")
+  +'<div class="fm" style="margin-top:10px"><label style="flex:0 0 150px">Cura (dias corridos)<input type="number" min="0" step="1" data-ctcura="1" value="'+E(c.cura)+'"'+dis+'></label><label style="flex-direction:row;align-items:center;gap:8px;font-size:14px;color:var(--ink)"><input type="checkbox" data-ctsab="1"'+(c.sab?" checked":"")+dis+"> Trabalhar aos sábados (hora extra)</label></div></div>";
+ h+='<div class="p"><h3>Equipes desta programação</h3><p class="nt">Começam iguais às equipes da missão do arrimo no cronograma geral. Mudar aqui não altera o cronograma geral.</p>'+Object.keys(TY).map(function(t){return'<div class="lb" style="margin-top:10px">'+E(TN[t]||t)+'</div><div class="fm">'+Object.keys(TY[t]).map(function(r){return'<label style="flex:0 0 150px">'+E(r)+'<input type="number" min="1" step="1" data-ctcr="'+t+'" data-r="'+E(r)+'" value="'+E(TY[t][r])+'"'+dis+"></label>"}).join("")+"</div>"}).join("")+(Object.keys(c.cr).length&&CANW?'<p style="margin:12px 0 0"><button type="button" class="g sm" data-ctcrx="1">Voltar às equipes do cronograma geral</button></p>':"")+"</div></div>";
+ h+="</div>";el.innerHTML=h;
+ var go=function(){save();render()};
+ el.querySelectorAll("[data-ctm]").forEach(function(i){i.onchange=function(){if(/^\d{4}-\d{2}-\d{2}$/.test(i.value)){c.m[i.dataset.ctm]=i.value;go()}}});
+ el.querySelectorAll("[data-cto]").forEach(function(i){i.onchange=function(){if(i.checked)c.ok[i.dataset.cto]=1;else delete c.ok[i.dataset.cto];go()}});
+ el.querySelectorAll("[data-ctcura]").forEach(function(i){i.onchange=function(){var n=Math.round(+i.value);c.cura=n>=0?n:7;go()}});
+ el.querySelectorAll("[data-ctsab]").forEach(function(i){i.onchange=function(){c.sab=i.checked?1:0;go()}});
+ el.querySelectorAll("[data-ctcr]").forEach(function(i){i.onchange=function(){var t=i.dataset.ctcr,n=Math.round(+i.value);if(!(n>=1))return render();(c.cr[t]=c.cr[t]||{})[i.dataset.r]=n;go()}});
+ el.querySelectorAll("[data-ctcrx]").forEach(function(b){b.onclick=function(){c.cr={};go()}});
+ el.querySelectorAll("[data-ctd]").forEach(function(i){i.onchange=function(){var id=i.dataset.ctd,a=AM[id],ov=c.a[id]||{s:a.s,e:a.e};ov[i.dataset.f]=i.value||null;if(!ov.s||!ov.e){delete c.a[id]}else{if(ov.e<ov.s){var t=ov.s;ov.s=ov.e;ov.e=t}c.a[id]=ov}go()}});
+ el.querySelectorAll("[data-ctr]").forEach(function(b){b.onclick=function(){delete c.a[b.dataset.ctr];go()}})}
 
 /* ---------- nuvem ---------- */
 render();sync(null);
