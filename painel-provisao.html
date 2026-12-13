@@ -627,17 +627,261 @@ function vals(el,L){var f=V.vf,q=(f.q||"").toLowerCase().trim(),rows=[];
 /* ---------- Levantamento de aço (projeto estrutural da contenção: Arrimo REV 1 de 25/11/2026, ver PRJ em revisoes.js) ---------- */
 /* kg/m padrão (NBR 7480) — os mesmos que o projeto usa no "Resumo do aço" */
 var AKG={"5.0":0.154,"6.3":0.245,"8.0":0.395,"10.0":0.617,"12.5":0.963,"16.0":1.578};
-var APR=[["CONT-01","Locação · paredes/sapatas","Sem armadura: só locação e tabela de cargas."],["CONT-02","Formas · escavação e meio-fio","Esperas para viga 20x40: 13 pontos × 4 Ø12.5 × 1,50 m (nota da planta de formas, nível −200)."],["CONT-03","Sapatas 01/02","S1, S11, S26, S27=S30, S28, S29, S31"],["CONT-04","Sapatas 02/02","S10, S12, S18, S19, S20"],["CONT-05","Pilares da contenção","Trecho escavação (−200) → meio-fio (0)"],["CONT-06","Paredes PAR1, PAR2 e PAR3 (nova na REV 1)","Detalhamento das paredes, e = 17 cm, −200 → 0. Resumo da prancha: C30 15,49 m³, fôrma 189,93 m², aço 1.565,2 kg (Ø10,0 793,1 kg · Ø12,5 772,1 kg)."]];
-var ADS=["Sapata","Arranque","Pilar","Espera de viga","Parede"];
-/* [prancha, elemento, N, bitola, quantidade, comprimento unitário (cm), destino, observação] */
+var APR=[["CONT-01","Locação · paredes/sapatas","Sem armadura: só locação e tabela de cargas."],["CONT-02","Formas · escavação e meio-fio","Esperas para viga 20x40: 13 pontos (REV 0/1) ou 12 pontos (REV 2) × 4 Ø12.5 × 1,50 m. REV 2: viga VII 20x40 no −200 (P29 → PF1 → P22 → P16 → V4 → P3), aço lido do desenho."],["CONT-03","Sapatas 01/02","S1, S11, S26, S27=S30, S28, S31 e S29 (REV 0/1) ou SF1 (REV 2)"],["CONT-04","Sapatas 02/02","S10, S12, S18, S19, S20"],["CONT-05","Pilares da contenção","Trecho escavação (−200) → meio-fio (0)"],["CONT-06","Paredes PAR1, PAR2 e PAR3 (nova na REV 1)","Detalhamento das paredes, e = 17 cm, −200 → 0. Resumo da prancha: C30 15,49 m³, fôrma 189,93 m², aço 1.565,2 kg (Ø10,0 793,1 kg · Ø12,5 772,1 kg)."],["FUN-001","Locação das estacas e cargas","88 estacas C40 em 15 blocos. Armadura de 1 estaca: N1 60 Ø6.3 × 126 (c/12) e N2 6 Ø10.0 × 700 = 44,4 kg. Comprimento e concreto das estacas não constam."],["FUN-002","Blocos B16 e B21","Resumo: CA-50 729,1 kg · CA-60 77,6 kg · C30 9,71 m³ · fôrma 19,69 m²."],["FUN-003","Blocos B17 e B24","Resumo: CA-50 662,4 kg · CA-60 61,0 kg · C30 10,22 m³ · fôrma 20,29 m²."],["FUN-004","Blocos B13, B14 e B23","Resumo: CA-50 645,8 kg · CA-60 99,0 kg · C30 10,74 m³ · fôrma 26,19 m²."],["FUN-005","Blocos B2 e B6","Resumo: CA-50 568,2 kg · CA-60 78,3 kg · C30 6,25 m³ · fôrma 15,88 m²."],["FUN-006","Blocos B3 e B22","Resumo: CA-50 315,0 kg · CA-60 50,8 kg · C30 6,61 m³ · fôrma 16,27 m²."],["FUN-007","Blocos B4, B5, B8 e B9","Resumo: CA-50 303,6 kg · CA-60 77,9 kg · C30 5,40 m³ · fôrma 30,36 m². N25 e N33 com C=VAR: comprimento médio tirado do resumo."],["FUN-008","Forma da fundação","Sem armadura: planta de formas."],["FUN-009","Vigas de cintamento VC1 a VC15","Resumo: CA-50 860,2 kg · CA-60 140,2 kg · C30 11,14 m³ · fôrma 138,61 m²."]];
+var ADS=["Sapata","Arranque","Pilar","Espera de viga","Parede","Viga VII","Estaca","Bloco","Viga de cintamento"];
+/* [prancha, elemento, N, bitola, quantidade, comprimento unitário (cm), destino, observação, faixa de REV do arrimo (opcional)] */
+function aIn(r,rv){var g=r[8];return!g||(rv>=g[0]&&rv<=g[1])}
 var ACO=[
-["CONT-02","Esperas p/ viga 20x40","—","12.5",52,150,"Espera de viga","13 pontos × 4 barras"],
+["CONT-02","Esperas p/ viga 20x40","—","12.5",52,150,"Espera de viga","13 pontos × 4 barras",[0,1]],["CONT-02","Esperas p/ viga 20x40","—","12.5",48,150,"Espera de viga","12 pontos × 4 barras (P29 sai: vira apoio da viga VII)",[2,99]],
+["CONT-02","Viga VII 20x40 (−200)",1,"5.0",8,111,"Viga VII","estribo · 2×4 · lida do desenho (a CONT-02 R2 não traz tabela de aço da viga)",[2,99]],["CONT-02","Viga VII 20x40 (−200)",2,"5.0",77,107,"Viga VII","estribo c/17 · 15+18+44 · lida do desenho (a CONT-02 R2 não traz tabela de aço da viga)",[2,99]],["CONT-02","Viga VII 20x40 (−200)",3,"12.5",2,715,"Viga VII","lida do desenho (a CONT-02 R2 não traz tabela de aço da viga)",[2,99]],["CONT-02","Viga VII 20x40 (−200)",4,"12.5",3,804,"Viga VII","lida do desenho (a CONT-02 R2 não traz tabela de aço da viga)",[2,99]],["CONT-02","Viga VII 20x40 (−200)",5,"12.5",1,213,"Viga VII","lida do desenho (a CONT-02 R2 não traz tabela de aço da viga)",[2,99]],["CONT-02","Viga VII 20x40 (−200)",6,"16.0",4,140,"Viga VII","lida do desenho (a CONT-02 R2 não traz tabela de aço da viga)",[2,99]],["CONT-02","Viga VII 20x40 (−200)",7,"16.0",1,417,"Viga VII","rótulo “2c” no desenho: conferir a quantidade · lida do desenho (a CONT-02 R2 não traz tabela de aço da viga)",[2,99]],["CONT-02","Viga VII 20x40 (−200)",8,"16.0",1,421,"Viga VII","lida do desenho (a CONT-02 R2 não traz tabela de aço da viga)",[2,99]],["CONT-02","Viga VII 20x40 (−200)",9,"16.0",2,1196,"Viga VII","lida do desenho (a CONT-02 R2 não traz tabela de aço da viga)",[2,99]],["CONT-02","Viga VII 20x40 (−200)",10,"16.0",2,430,"Viga VII","lida do desenho (a CONT-02 R2 não traz tabela de aço da viga)",[2,99]],
+["FUN-001","Estacas C40 (88 un.)",1,"6.3",5280,126,"Estaca","estribo c/12 · 60 por estaca × 88 estacas"],["FUN-001","Estacas C40 (88 un.)",2,"10.0",528,700,"Estaca","longitudinal · 6 por estaca × 88 estacas"],
+["FUN-002","Bloco B16",1,"5.0",5,231,"Bloco",""],
+["FUN-002","Bloco B16",2,"5.0",6,138,"Bloco",""],
+["FUN-002","Bloco B16",3,"5.0",56,30,"Bloco",""],
+["FUN-002","Bloco B16",4,"5.0",38,280,"Bloco",""],
+["FUN-002","Bloco B16",5,"5.0",33,228,"Bloco",""],
+["FUN-002","Bloco B16",6,"6.3",7,896,"Bloco",""],
+["FUN-002","Bloco B16",7,"12.5",39,355,"Bloco",""],
+["FUN-002","Bloco B16",8,"16.0",22,195,"Bloco",""],
+["FUN-002","Bloco B16",9,"16.0",24,352,"Bloco",""],
+["FUN-002","Bloco B21",10,"5.0",6,277,"Bloco",""],
+["FUN-002","Bloco B21",11,"5.0",6,164,"Bloco",""],
+["FUN-002","Bloco B21",12,"5.0",63,33,"Bloco",""],
+["FUN-002","Bloco B21",13,"5.0",50,280,"Bloco",""],
+["FUN-002","Bloco B21",14,"5.0",43,228,"Bloco",""],
+["FUN-002","Bloco B21",15,"8.0",5,896,"Bloco",""],
+["FUN-002","Bloco B21",16,"12.5",18,180,"Bloco",""],
+["FUN-002","Bloco B21",17,"12.5",51,341,"Bloco",""],
+["FUN-002","Bloco B21",18,"16.0",30,344,"Bloco",""],
+["FUN-003","Bloco B17",1,"5.0",5,227,"Bloco",""],
+["FUN-003","Bloco B17",2,"5.0",6,134,"Bloco",""],
+["FUN-003","Bloco B17",3,"5.0",56,28,"Bloco",""],
+["FUN-003","Bloco B17",4,"5.0",30,280,"Bloco",""],
+["FUN-003","Bloco B17",5,"5.0",28,228,"Bloco",""],
+["FUN-003","Bloco B17",6,"6.3",6,896,"Bloco",""],
+["FUN-003","Bloco B17",7,"12.5",33,355,"Bloco",""],
+["FUN-003","Bloco B17",8,"12.5",33,353,"Bloco",""],
+["FUN-003","Bloco B17",9,"16.0",22,195,"Bloco",""],
+["FUN-003","Bloco B24",10,"5.0",5,217,"Bloco",""],
+["FUN-003","Bloco B24",11,"5.0",6,144,"Bloco",""],
+["FUN-003","Bloco B24",12,"5.0",88,43,"Bloco",""],
+["FUN-003","Bloco B24",13,"5.0",32,280,"Bloco",""],
+["FUN-003","Bloco B24",14,"5.0",29,228,"Bloco",""],
+["FUN-003","Bloco B24",15,"6.3",6,896,"Bloco",""],
+["FUN-003","Bloco B24",16,"12.5",33,365,"Bloco",""],
+["FUN-003","Bloco B24",17,"16.0",34,200,"Bloco",""],
+["FUN-003","Bloco B24",18,"16.0",21,362,"Bloco",""],
+["FUN-004","Bloco B13",1,"5.0",7,127,"Bloco",""],
+["FUN-004","Bloco B13",2,"5.0",7,28,"Bloco",""],
+["FUN-004","Bloco B13",3,"5.0",2,201,"Bloco",""],
+["FUN-004","Bloco B13",4,"5.0",4,149,"Bloco",""],
+["FUN-004","Bloco B13",5,"5.0",4,415,"Bloco",""],
+["FUN-004","Bloco B13",6,"5.0",7,203,"Bloco",""],
+["FUN-004","Bloco B13",7,"8.0",4,208,"Bloco",""],
+["FUN-004","Bloco B13",8,"12.5",6,104,"Bloco",""],
+["FUN-004","Bloco B14",9,"5.0",5,357,"Bloco",""],
+["FUN-004","Bloco B14",10,"5.0",6,214,"Bloco",""],
+["FUN-004","Bloco B14",11,"5.0",8,158,"Bloco",""],
+["FUN-004","Bloco B14",12,"5.0",88,43,"Bloco",""],
+["FUN-004","Bloco B14",13,"5.0",22,280,"Bloco",""],
+["FUN-004","Bloco B14",14,"5.0",28,230,"Bloco",""],
+["FUN-004","Bloco B14",15,"5.0",15,178,"Bloco",""],
+["FUN-004","Bloco B14",16,"5.0",20,228,"Bloco",""],
+["FUN-004","Bloco B14",17,"8.0",5,796,"Bloco",""],
+["FUN-004","Bloco B14",18,"10.0",48,346,"Bloco",""],
+["FUN-004","Bloco B14",19,"16.0",36,190,"Bloco",""],
+["FUN-004","Bloco B14",20,"16.0",21,292,"Bloco",""],
+["FUN-004","Bloco B23",21,"5.0",7,227,"Bloco",""],
+["FUN-004","Bloco B23",22,"5.0",6,134,"Bloco",""],
+["FUN-004","Bloco B23",23,"5.0",50,28,"Bloco",""],
+["FUN-004","Bloco B23",24,"5.0",24,360,"Bloco",""],
+["FUN-004","Bloco B23",25,"5.0",50,200,"Bloco",""],
+["FUN-004","Bloco B23",26,"5.0",15,148,"Bloco",""],
+["FUN-004","Bloco B23",27,"5.0",21,308,"Bloco",""],
+["FUN-004","Bloco B23",28,"8.0",9,896,"Bloco",""],
+["FUN-004","Bloco B23",29,"12.5",20,351,"Bloco",""],
+["FUN-004","Bloco B23",30,"16.0",14,235,"Bloco",""],
+["FUN-004","Bloco B23",31,"16.0",20,514,"Bloco",""],
+["FUN-005","Bloco B2",1,"5.0",5,197,"Bloco",""],
+["FUN-005","Bloco B2",2,"5.0",6,134,"Bloco",""],
+["FUN-005","Bloco B2",3,"5.0",8,78,"Bloco",""],
+["FUN-005","Bloco B2",4,"5.0",72,43,"Bloco",""],
+["FUN-005","Bloco B2",5,"5.0",20,280,"Bloco",""],
+["FUN-005","Bloco B2",6,"5.0",32,200,"Bloco",""],
+["FUN-005","Bloco B2",7,"5.0",11,148,"Bloco",""],
+["FUN-005","Bloco B2",8,"5.0",19,228,"Bloco",""],
+["FUN-005","Bloco B2",9,"6.3",6,736,"Bloco",""],
+["FUN-005","Bloco B2",10,"10.0",36,262,"Bloco",""],
+["FUN-005","Bloco B2",11,"16.0",36,190,"Bloco",""],
+["FUN-005","Bloco B2",12,"16.0",18,344,"Bloco",""],
+["FUN-005","Bloco B6",13,"5.0",5,217,"Bloco",""],
+["FUN-005","Bloco B6",14,"5.0",6,144,"Bloco",""],
+["FUN-005","Bloco B6",15,"5.0",8,88,"Bloco",""],
+["FUN-005","Bloco B6",16,"5.0",88,43,"Bloco",""],
+["FUN-005","Bloco B6",17,"5.0",24,280,"Bloco",""],
+["FUN-005","Bloco B6",18,"5.0",37,200,"Bloco",""],
+["FUN-005","Bloco B6",19,"5.0",12,148,"Bloco",""],
+["FUN-005","Bloco B6",20,"5.0",22,228,"Bloco",""],
+["FUN-005","Bloco B6",21,"6.3",9,736,"Bloco",""],
+["FUN-005","Bloco B6",22,"12.5",34,345,"Bloco",""],
+["FUN-005","Bloco B6",23,"12.5",27,263,"Bloco",""],
+["FUN-005","Bloco B6",24,"16.0",32,190,"Bloco",""],
+["FUN-006","Bloco B3",1,"5.0",5,127,"Bloco",""],
+["FUN-006","Bloco B3",2,"5.0",6,84,"Bloco",""],
+["FUN-006","Bloco B3",3,"5.0",32,28,"Bloco",""],
+["FUN-006","Bloco B3",4,"5.0",10,281,"Bloco",""],
+["FUN-006","Bloco B3",5,"5.0",16,201,"Bloco",""],
+["FUN-006","Bloco B3",6,"5.0",11,149,"Bloco",""],
+["FUN-006","Bloco B3",7,"5.0",10,229,"Bloco",""],
+["FUN-006","Bloco B3",8,"5.0",6,735,"Bloco",""],
+["FUN-006","Bloco B3",9,"10.0",24,357,"Bloco",""],
+["FUN-006","Bloco B3",10,"12.5",12,274,"Bloco",""],
+["FUN-006","Bloco B3",11,"16.0",16,195,"Bloco",""],
+["FUN-006","Bloco B22",12,"5.0",5,137,"Bloco",""],
+["FUN-006","Bloco B22",13,"5.0",6,94,"Bloco",""],
+["FUN-006","Bloco B22",14,"5.0",24,33,"Bloco",""],
+["FUN-006","Bloco B22",15,"5.0",16,280,"Bloco",""],
+["FUN-006","Bloco B22",16,"5.0",25,200,"Bloco",""],
+["FUN-006","Bloco B22",17,"5.0",11,148,"Bloco",""],
+["FUN-006","Bloco B22",18,"5.0",15,228,"Bloco",""],
+["FUN-006","Bloco B22",19,"6.3",6,736,"Bloco",""],
+["FUN-006","Bloco B22",20,"10.0",30,282,"Bloco",""],
+["FUN-006","Bloco B22",21,"16.0",12,200,"Bloco",""],
+["FUN-006","Bloco B22",22,"16.0",14,364,"Bloco",""],
+["FUN-007","Bloco B4",1,"5.0",13,227,"Bloco",""],
+["FUN-007","Bloco B4",2,"5.0",6,134,"Bloco",""],
+["FUN-007","Bloco B4",3,"5.0",32,28,"Bloco",""],
+["FUN-007","Bloco B4",4,"5.0",2,201,"Bloco",""],
+["FUN-007","Bloco B4",5,"5.0",4,415,"Bloco",""],
+["FUN-007","Bloco B4",6,"5.0",7,203,"Bloco",""],
+["FUN-007","Bloco B4",7,"6.3",5,151,"Bloco",""],
+["FUN-007","Bloco B4",8,"10.0",9,207,"Bloco",""],
+["FUN-007","Bloco B4",9,"12.5",8,280,"Bloco",""],
+["FUN-007","Bloco B5",10,"5.0",13,227,"Bloco",""],
+["FUN-007","Bloco B5",11,"5.0",6,134,"Bloco",""],
+["FUN-007","Bloco B5",12,"5.0",64,28,"Bloco",""],
+["FUN-007","Bloco B5",13,"5.0",2,201,"Bloco",""],
+["FUN-007","Bloco B5",14,"5.0",4,415,"Bloco",""],
+["FUN-007","Bloco B5",15,"5.0",7,203,"Bloco",""],
+["FUN-007","Bloco B5",16,"6.3",5,151,"Bloco",""],
+["FUN-007","Bloco B5",17,"8.0",13,208,"Bloco",""],
+["FUN-007","Bloco B5",18,"12.5",12,280,"Bloco",""],
+["FUN-007","Bloco B8",19,"5.0",13,227,"Bloco",""],
+["FUN-007","Bloco B8",20,"5.0",6,134,"Bloco",""],
+["FUN-007","Bloco B8",21,"5.0",32,28,"Bloco",""],
+["FUN-007","Bloco B8",22,"5.0",36,200,"Bloco",""],
+["FUN-007","Bloco B8",23,"5.0",28,148,"Bloco",""],
+["FUN-007","Bloco B8",24,"6.3",4,576,"Bloco",""],
+["FUN-007","Bloco B8",25,"10.0",32,241,"Bloco","C=VAR (médio pelo resumo)"],
+["FUN-007","Bloco B8",26,"12.5",8,280,"Bloco",""],
+["FUN-007","Bloco B9",27,"5.0",11,227,"Bloco",""],
+["FUN-007","Bloco B9",28,"5.0",6,134,"Bloco",""],
+["FUN-007","Bloco B9",29,"5.0",98,28,"Bloco",""],
+["FUN-007","Bloco B9",30,"5.0",36,200,"Bloco",""],
+["FUN-007","Bloco B9",31,"5.0",28,148,"Bloco",""],
+["FUN-007","Bloco B9",32,"6.3",6,576,"Bloco",""],
+["FUN-007","Bloco B9",33,"12.5",22,261,"Bloco","C=VAR (médio pelo resumo)"],
+["FUN-007","Bloco B9",34,"16.0",18,300,"Bloco",""],
+["FUN-009","VC1",1,"5.0",140,107,"Viga de cintamento",""],
+["FUN-009","VC1",2,"10.0",5,1158,"Viga de cintamento",""],
+["FUN-009","VC1",3,"10.0",5,179,"Viga de cintamento",""],
+["FUN-009","VC1",4,"10.0",2,725,"Viga de cintamento",""],
+["FUN-009","VC1",5,"10.0",2,708,"Viga de cintamento",""],
+["FUN-009","VC1",6,"10.0",3,826,"Viga de cintamento",""],
+["FUN-009","VC1",7,"12.5",2,358,"Viga de cintamento",""],
+["FUN-009","VC1",8,"12.5",2,788,"Viga de cintamento",""],
+["FUN-009","VC1",9,"12.5",5,1200,"Viga de cintamento",""],
+["FUN-009","VC1",10,"12.5",1,399,"Viga de cintamento",""],
+["FUN-009","VC1",11,"12.5",1,836,"Viga de cintamento",""],
+["FUN-009","VC1",12,"12.5",2,558,"Viga de cintamento",""],
+["FUN-009","VC2",13,"5.0",12,107,"Viga de cintamento",""],
+["FUN-009","VC2",14,"10.0",3,285,"Viga de cintamento",""],
+["FUN-009","VC2",15,"12.5",2,308,"Viga de cintamento",""],
+["FUN-009","VC3",16,"5.0",5,111,"Viga de cintamento",""],
+["FUN-009","VC3",17,"16.0",2,122,"Viga de cintamento",""],
+["FUN-009","VC3",18,"16.0",2,153,"Viga de cintamento",""],
+["FUN-009","VC4",19,"5.0",71,107,"Viga de cintamento",""],
+["FUN-009","VC4",20,"10.0",5,530,"Viga de cintamento",""],
+["FUN-009","VC4",21,"10.0",2,755,"Viga de cintamento",""],
+["FUN-009","VC4",22,"12.5",2,333,"Viga de cintamento",""],
+["FUN-009","VC4",23,"12.5",1,733,"Viga de cintamento",""],
+["FUN-009","VC4",24,"12.5",2,1178,"Viga de cintamento",""],
+["FUN-009","VC4",25,"12.5",2,216,"Viga de cintamento",""],
+["FUN-009","VC5",26,"5.0",36,107,"Viga de cintamento",""],
+["FUN-009","VC5",27,"10.0",2,122,"Viga de cintamento",""],
+["FUN-009","VC5",28,"10.0",2,760,"Viga de cintamento",""],
+["FUN-009","VC5",29,"12.5",1,465,"Viga de cintamento",""],
+["FUN-009","VC5",30,"12.5",2,800,"Viga de cintamento",""],
+["FUN-009","VC6",31,"5.0",35,107,"Viga de cintamento",""],
+["FUN-009","VC6",32,"10.0",5,736,"Viga de cintamento",""],
+["FUN-009","VC6",33,"12.5",3,736,"Viga de cintamento",""],
+["FUN-009","VC7",34,"5.0",5,111,"Viga de cintamento",""],
+["FUN-009","VC7",35,"16.0",2,122,"Viga de cintamento",""],
+["FUN-009","VC7",36,"16.0",2,134,"Viga de cintamento",""],
+["FUN-009","VC8",37,"5.0",156,107,"Viga de cintamento",""],
+["FUN-009","VC8",38,"10.0",2,505,"Viga de cintamento",""],
+["FUN-009","VC8",39,"10.0",2,743,"Viga de cintamento",""],
+["FUN-009","VC8",40,"10.0",2,759,"Viga de cintamento",""],
+["FUN-009","VC8",41,"10.0",2,758,"Viga de cintamento",""],
+["FUN-009","VC8",42,"12.5",2,1197,"Viga de cintamento",""],
+["FUN-009","VC8",43,"12.5",2,1200,"Viga de cintamento",""],
+["FUN-009","VC8",44,"12.5",2,553,"Viga de cintamento",""],
+["FUN-009","VC9",45,"5.0",74,107,"Viga de cintamento",""],
+["FUN-009","VC9",46,"10.0",3,1101,"Viga de cintamento",""],
+["FUN-009","VC9",47,"10.0",2,1200,"Viga de cintamento",""],
+["FUN-009","VC9",48,"10.0",2,322,"Viga de cintamento",""],
+["FUN-009","VC9",49,"12.5",2,327,"Viga de cintamento",""],
+["FUN-009","VC9",50,"12.5",1,1193,"Viga de cintamento",""],
+["FUN-009","VC9",51,"12.5",1,210,"Viga de cintamento",""],
+["FUN-009","VC9",52,"12.5",2,1200,"Viga de cintamento",""],
+["FUN-009","VC9",53,"12.5",2,353,"Viga de cintamento",""],
+["FUN-009","VC10",54,"5.0",19,107,"Viga de cintamento",""],
+["FUN-009","VC10",55,"10.0",2,362,"Viga de cintamento",""],
+["FUN-009","VC10",56,"12.5",2,369,"Viga de cintamento",""],
+["FUN-009","VC11",57,"5.0",18,111,"Viga de cintamento",""],
+["FUN-009","VC11",58,"5.0",77,107,"Viga de cintamento",""],
+["FUN-009","VC11",59,"8.0",6,93,"Viga de cintamento",""],
+["FUN-009","VC11",60,"12.5",2,715,"Viga de cintamento",""],
+["FUN-009","VC11",61,"12.5",3,804,"Viga de cintamento",""],
+["FUN-009","VC11",62,"12.5",1,213,"Viga de cintamento",""],
+["FUN-009","VC11",63,"12.5",1,443,"Viga de cintamento",""],
+["FUN-009","VC11",64,"12.5",1,447,"Viga de cintamento",""],
+["FUN-009","VC11",65,"12.5",1,973,"Viga de cintamento",""],
+["FUN-009","VC11",66,"12.5",2,1197,"Viga de cintamento",""],
+["FUN-009","VC11",67,"12.5",2,412,"Viga de cintamento",""],
+["FUN-009","VC11",68,"16.0",4,140,"Viga de cintamento",""],
+["FUN-009","VC12",69,"5.0",20,107,"Viga de cintamento",""],
+["FUN-009","VC12",70,"10.0",4,369,"Viga de cintamento",""],
+["FUN-009","VC12",71,"12.5",2,400,"Viga de cintamento",""],
+["FUN-009","VC13",72,"5.0",43,107,"Viga de cintamento",""],
+["FUN-009","VC13",73,"10.0",1,619,"Viga de cintamento",""],
+["FUN-009","VC13",74,"10.0",2,622,"Viga de cintamento",""],
+["FUN-009","VC13",75,"10.0",2,788,"Viga de cintamento",""],
+["FUN-009","VC13",76,"12.5",2,250,"Viga de cintamento",""],
+["FUN-009","VC13",77,"12.5",1,831,"Viga de cintamento",""],
+["FUN-009","VC13",78,"12.5",2,811,"Viga de cintamento",""],
+["FUN-009","VC14",79,"5.0",78,107,"Viga de cintamento",""],
+["FUN-009","VC14",80,"6.3",1,106,"Viga de cintamento",""],
+["FUN-009","VC14",81,"10.0",1,1118,"Viga de cintamento",""],
+["FUN-009","VC14",82,"10.0",2,1121,"Viga de cintamento",""],
+["FUN-009","VC14",83,"10.0",2,1198,"Viga de cintamento",""],
+["FUN-009","VC14",84,"10.0",2,344,"Viga de cintamento",""],
+["FUN-009","VC14",85,"12.5",2,307,"Viga de cintamento",""],
+["FUN-009","VC14",86,"12.5",1,1173,"Viga de cintamento",""],
+["FUN-009","VC14",87,"12.5",1,235,"Viga de cintamento",""],
+["FUN-009","VC14",88,"12.5",2,1200,"Viga de cintamento",""],
+["FUN-009","VC14",89,"12.5",2,378,"Viga de cintamento",""],
+["FUN-009","VC15",90,"5.0",60,107,"Viga de cintamento",""],
+["FUN-009","VC15",91,"10.0",1,1132,"Viga de cintamento",""],
+["FUN-009","VC15",92,"10.0",4,1135,"Viga de cintamento",""],
+["FUN-009","VC15",93,"12.5",3,1147,"Viga de cintamento",""],
 ["CONT-03","S1",1,"5.0",9,137,"Arranque","estribo"],["CONT-03","S1",2,"5.0",8,94,"Arranque","estribo"],["CONT-03","S1",3,"5.0",26,34,"Arranque","grampo"],["CONT-03","S1",4,"10.0",12,268,"Sapata","malha c/7"],["CONT-03","S1",5,"12.5",8,205,"Arranque","longitudinal"],["CONT-03","S1",6,"12.5",12,157,"Sapata","malha c/16"],
 ["CONT-03","S11",7,"5.0",10,107,"Arranque","estribo"],["CONT-03","S11",8,"5.0",8,84,"Arranque","estribo"],["CONT-03","S11",9,"12.5",10,342,"Sapata","malha c/11"],["CONT-03","S11",10,"16.0",12,215,"Arranque","longitudinal"],["CONT-03","S11",11,"16.0",14,216,"Sapata","malha c/17"],
 ["CONT-03","S26",12,"5.0",14,107,"Arranque","estribo"],["CONT-03","S26",13,"12.5",4,205,"Arranque","longitudinal · C=VAR (usado o nominal)"],["CONT-03","S26",14,"12.5",9,372,"Sapata","malha c/11"],["CONT-03","S26",15,"16.0",19,216,"Sapata","malha c/13"],
 ["CONT-03","S27 = S30 (2×)",16,"5.0",16,107,"Arranque","estribo"],["CONT-03","S27 = S30 (2×)",17,"5.0",14,84,"Arranque","estribo"],["CONT-03","S27 = S30 (2×)",18,"5.0",28,39,"Arranque","grampo"],["CONT-03","S27 = S30 (2×)",19,"12.5",18,342,"Sapata","malha c/11"],["CONT-03","S27 = S30 (2×)",20,"16.0",12,215,"Arranque","longitudinal"],["CONT-03","S27 = S30 (2×)",21,"16.0",32,206,"Sapata","malha c/15"],
 ["CONT-03","S28",22,"5.0",10,107,"Arranque","estribo"],["CONT-03","S28",23,"5.0",8,84,"Arranque","estribo"],["CONT-03","S28",24,"5.0",28,39,"Arranque","grampo"],["CONT-03","S28",25,"10.0",12,323,"Sapata","malha c/8"],["CONT-03","S28",26,"12.5",20,197,"Sapata","malha c/11"],["CONT-03","S28",27,"16.0",8,215,"Arranque","longitudinal"],
-["CONT-03","S29",28,"5.0",10,107,"Arranque","estribo"],["CONT-03","S29",29,"5.0",8,84,"Arranque","estribo"],["CONT-03","S29",30,"10.0",17,168,"Sapata","malha c/10"],["CONT-03","S29",31,"10.0",10,238,"Sapata","malha c/10"],["CONT-03","S29",32,"16.0",4,215,"Arranque","longitudinal"],
+["CONT-03","S29",28,"5.0",10,107,"Arranque","estribo",[0,1]],["CONT-03","S29",29,"5.0",8,84,"Arranque","estribo",[0,1]],["CONT-03","S29",30,"10.0",17,168,"Sapata","malha c/10",[0,1]],["CONT-03","S29",31,"10.0",10,238,"Sapata","malha c/10",[0,1]],["CONT-03","S29",32,"16.0",4,215,"Arranque","longitudinal",[0,1]],
+["CONT-03","SF1",39,"5.0",10,107,"Arranque","estribo",[2,99]],["CONT-03","SF1",40,"5.0",8,84,"Arranque","estribo",[2,99]],["CONT-03","SF1",41,"10.0",6,138,"Sapata","malha c/16",[2,99]],["CONT-03","SF1",42,"10.0",7,128,"Sapata","malha c/16",[2,99]],["CONT-03","SF1",43,"12.5",4,159,"Arranque","longitudinal",[2,99]],
 ["CONT-03","S31",33,"5.0",10,107,"Arranque","estribo"],["CONT-03","S31",34,"5.0",8,84,"Arranque","estribo"],["CONT-03","S31",35,"5.0",28,39,"Arranque","grampo"],["CONT-03","S31",36,"10.0",15,158,"Sapata","malha c/11"],["CONT-03","S31",37,"10.0",9,223,"Sapata","malha c/11"],["CONT-03","S31",38,"16.0",8,215,"Arranque","longitudinal"],
 ["CONT-04","S10",1,"5.0",14,107,"Arranque","estribo"],["CONT-04","S10",2,"5.0",28,39,"Arranque","grampo"],["CONT-04","S10",3,"10.0",17,218,"Sapata","malha c/10"],["CONT-04","S10",4,"10.0",15,243,"Sapata","malha c/10"],["CONT-04","S10",5,"16.0",8,215,"Arranque","longitudinal · C=VAR (usado o nominal)"],
 ["CONT-04","S12",6,"5.0",9,157,"Arranque","estribo"],["CONT-04","S12",7,"5.0",8,104,"Arranque","estribo"],["CONT-04","S12",8,"5.0",91,34,"Arranque","grampo"],["CONT-04","S12",9,"16.0",26,215,"Arranque","longitudinal"],["CONT-04","S12",10,"16.0",19,416,"Sapata","malha c/16"],["CONT-04","S12",11,"16.0",17,436,"Sapata","malha c/16"],
@@ -665,33 +909,40 @@ function aArame(){var C=cxm(),R=rcv(),o={q:0,r:0,src:[]};all().forEach(function(
 function aTip(b){return+b<6?"CA-60":"CA-50"}
 function aRow(r){var m=r[4]*r[5]/100;return{p:r[0],el:r[1],n:r[2],b:r[3],q:r[4],c:r[5],d:r[6],ob:r[7],m:m,kg:m*AKG[r[3]]}}
 function aBits(rows){var o={};rows.forEach(function(x){o[x.b]=1});return Object.keys(o).sort(function(a,b){return+a-+b})}
+function aCut(rows){var P=[],sp=0,V=AVL*100;rows.forEach(function(x){for(var i=0;i<x.q;i++){var c=x.c;while(c>V){P.push(V);c-=V;sp++}P.push(c)}});P.sort(function(a,b){return b-a});var B=[];P.forEach(function(p){for(var i=0;i<B.length;i++)if(B[i]>=p-1e-9){B[i]-=p;return}B.push(V-p)});var lo=B.reduce(function(a,x){return a+x},0);
+ return{n:B.length,lo:lo/100,t:"Plano de corte em varas de 12 m (maior peça primeiro, pontas reaproveitadas na mesma bitola, sem emenda): "+B.length+" varas · sobra "+fm(lo/100,1)+" m ("+fm(B.length?lo/B.length/12:0,1)+"% das varas)"+(sp?" · "+sp+" peças acima de 12 m divididas sem traspasse":"")}}
+function aNeed(rows,b){var r=rows.filter(function(x){return x.b===b}),m=r.reduce(function(a,x){return a+x.m},0);return m?Math.max(aVar(m),aCut(r).n):0}
+function levPrF(o){var a=levPr(),f=prjRev(prjOf("fund")).pr;return o==="f"?f:o==="t"?a.concat(f):a}
 function aVar(m){return Math.ceil(m*(1+AAD)/AVL-1e-9)}
 /* barras de aço já pedidas nas solicitações (desconta o que foi cancelado) */
 function aSol(){var C=cxm(),R=rcv(),o={};all().forEach(function(s){s.it.forEach(function(a,i){var nm=String(a[0]);if(!/(barra|vergalh|vara)/i.test(nm))return;var mt=nm.match(/(\d{1,2})[.,](\d)\b/);if(!mt)return;var b=(+(mt[1]+"."+mt[2])).toFixed(1);if(!AKG[b])return;var k=s.id+"|"+i,q=Math.max((+a[2]||0)-(C[k]||0),0);
   if(!o[b])o[b]={q:0,r:0,src:[]};o[b].q+=q;o[b].r+=R[k]||0;o[b].src.push(s.n+": "+fq(q)+" "+a[1])})});return o}
-function lev(el){if(!V.lv)V.lv={p:"",d:""};var w=V.lv.v||"sap";if(w==="sap")return levSap(el);if(w==="etapa")return levEtapa(el);if(w==="mem")return levMem(el);var f=V.lv,PRV=levPr(),AL=ACO.filter(function(r){return PRV.indexOf(r[0])>=0}).map(aRow),rows=AL.filter(function(x){return(!f.p||x.p===f.p)&&(!f.d||x.d===f.d)}),bits=aBits(AL);
+function lev(el){if(!V.lv)V.lv={p:"",d:""};var w=V.lv.v||"sap";if(w==="sap")return levSap(el);if(w==="etapa")return levEtapa(el);if(w==="mem")return levMem(el);var f=V.lv,fo=f.o||"a",rv=levR().r,PRV=levPrF(fo),AL=ACO.filter(function(r){return PRV.indexOf(r[0])>=0&&aIn(r,rv)}).map(aRow),rows=AL.filter(function(x){return(!f.p||x.p===f.p)&&(!f.d||x.d===f.d)}),bits=aBits(AL);
  var sum=function(rs){var t={m:0,kg:0};rs.forEach(function(x){t.m+=x.m;t.kg+=x.kg});return t},T=sum(rows),SO=aSol(),solo=!f.p&&!f.d;
  var kc=function(v,l,s,c){return"<div><span>"+l+'</span><b class="'+(c||"")+'">'+v+"</b><small>"+s+"</small></div>"};
- var vt=0;bits.forEach(function(b){var m=sum(rows.filter(function(x){return x.b===b})).m;if(m)vt+=aVar(m)});
+ var vt=0;bits.forEach(function(b){var m=sum(rows.filter(function(x){return x.b===b})).m;if(m)vt+=aNeed(rows,b)});
+ /* frente fundação: as barras já pedidas foram para o arrimo; só a sobra delas vale para a fundação */
+ var ARR=ACO.filter(function(r){return levPr().indexOf(r[0])>=0&&aIn(r,rv)}).map(aRow),ARk=ARR.reduce(function(a,x){return a+x.kg},0);
+ var aCred=function(b){var so=SO[b]||{q:0,r:0,src:[]};if(fo!=="f")return so;var nd=aNeed(ARR,b),c=Math.max(0,so.q-nd);return{q:c,r:0,src:[fq(so.q)+" barras pedidas − "+nd+" necessárias no arrimo REV "+rv+" = sobra "+fq(c)]}};
  var h='<div class="wrap">'+levHead()+takeMsg();
- h+='<div class="fm"><div><div class="lb">Prancha</div><div class="seg">'+[["","Todas"]].concat(APR.slice(1).filter(function(p){return PRV.indexOf(p[0])>=0}).map(function(p){return[p[0],p[0]]})).map(function(p){return'<button type="button" data-lp="'+p[0]+'" aria-pressed="'+(f.p===p[0])+'">'+p[1]+"</button>"}).join("")+"</div></div>"
-  +'<div><div class="lb">Destino</div><div class="seg">'+[""].concat(ADS).map(function(d){return'<button type="button" data-ld="'+d+'" aria-pressed="'+(f.d===d)+'">'+(d||"Todos")+"</button>"}).join("")+"</div></div></div>";
- h+='<div class="k">'+kc(fm(T.kg,1),"Peso do projeto (kg)",fm(T.m,1)+" m de barra")+kc(fm(T.kg*(1+AAD),1),"Com +"+fm(AAD*100)+"% (kg)","perdas, pontas e traspasse")+kc(fm(vt),"Varas de 12 m","soma por bitola, arredondado para cima")+kc(fm(Math.ceil(T.kg*AAR-1e-9))+" kg","Arame recozido nº 18",fm(AAR*100)+"% do peso do projeto · "+fm(rows.length)+" posições")+"</div>";
+ h+='<div class="fm"><div><div class="lb">Frente</div><div class="seg">'+[["a","Arrimo REV "+rv],["f","Fundação"],["t","Arrimo + fundação"]].map(function(x){return'<button type="button" data-lo="'+x[0]+'" aria-pressed="'+(fo===x[0])+'">'+x[1]+"</button>"}).join("")+'</div></div><div><div class="lb">Prancha</div><div class="seg">'+[["","Todas"]].concat(APR.slice(1).filter(function(p){return PRV.indexOf(p[0])>=0}).map(function(p){return[p[0],p[0]]})).map(function(p){return'<button type="button" data-lp="'+p[0]+'" aria-pressed="'+(f.p===p[0])+'">'+p[1]+"</button>"}).join("")+"</div></div>"
+  +'<div><div class="lb">Destino</div><div class="seg">'+[""].concat(ADS.filter(function(d){return AL.some(function(x){return x.d===d})})).map(function(d){return'<button type="button" data-ld="'+d+'" aria-pressed="'+(f.d===d)+'">'+(d||"Todos")+"</button>"}).join("")+"</div></div></div>";
+ h+='<div class="k">'+kc(fm(T.kg,1),"Peso do projeto (kg)",fm(T.m,1)+" m de barra")+kc(fm(T.kg*(1+AAD),1),"Com +"+fm(AAD*100)+"% (kg)","perdas, pontas e traspasse")+kc(fm(vt),"Varas de 12 m a pedir","por bitola: o maior entre +10% e o plano de corte")+kc(fm(Math.ceil(T.kg*AAR-1e-9))+" kg","Arame recozido nº 18",fm(AAR*100)+"% do peso do projeto · "+fm(rows.length)+" posições")+"</div>";
  /* compra por bitola */
- h+='<div class="p"><h3>Compra em varas de 12 m'+(solo?"":" (filtro aplicado)")+'</h3><p class="nt">Varas = comprimento total da bitola × '+fm(1+AAD,2).replace(".",",")+" ÷ 12 m, arredondado para cima. O peso de cada vara usa o kg/m padrão da bitola."+(solo?" A coluna “Já pedido” soma as barras das solicitações (sem o que foi cancelado).":"")+'</p><div class="tw"><table><thead><tr><th>Bitola</th><th>Aço</th><th class="r">kg/m</th><th class="r">Comprimento (m)</th><th class="r">Peso (kg)</th><th class="r">Peso +'+fm(AAD*100)+'% (kg)</th><th class="r">Varas 12 m</th><th class="r">kg por vara</th>'+(solo?'<th class="r">Já pedido</th><th class="r">Recebido</th><th class="r">Falta pedir</th>':"")+"</tr></thead><tbody>";
- var tk=0,tk1=0,tv=0;bits.forEach(function(b){var s=sum(rows.filter(function(x){return x.b===b}));if(!s.m)return;var v=aVar(s.m),so=SO[b]||{q:0,r:0,src:[]},fl=v-so.q;tk+=s.kg;tk1+=s.kg*(1+AAD);tv+=v;
-  h+="<tr><td><b>Ø "+b.replace(".",",")+" mm</b></td><td>"+aTip(b)+'</td><td class="r">'+fm(AKG[b],3)+'</td><td class="r">'+fm(s.m,1)+'</td><td class="r">'+fm(s.kg,1)+'</td><td class="r">'+fm(s.kg*(1+AAD),1)+'</td><td class="r"><b>'+v+'</b></td><td class="r">'+fm(AKG[b]*AVL,2)+"</td>"
+ h+='<div class="p"><h3>Compra em varas de 12 m'+(solo?"":" (filtro aplicado)")+'</h3><p class="nt">Varas = comprimento total da bitola × '+fm(1+AAD,2).replace(".",",")+" ÷ 12 m, arredondado para cima. O peso de cada vara usa o kg/m padrão da bitola."+(solo?(fo==="f"?" A coluna “Sobra do arrimo” é o que já foi pedido nas solicitações menos o que o arrimo REV "+rv+" precisa.":" A coluna “Já pedido” soma as barras das solicitações (sem o que foi cancelado)."):"")+'</p><div class="tw"><table><thead><tr><th>Bitola</th><th>Aço</th><th class="r">kg/m</th><th class="r">Comprimento (m)</th><th class="r">Peso (kg)</th><th class="r">Peso +'+fm(AAD*100)+'% (kg)</th><th class="r">Varas +'+fm(AAD*100)+'%</th><th class="r">Varas pelo corte</th><th class="r">A pedir</th><th class="r">kg por vara</th>'+(solo?'<th class="r">'+(fo==="f"?"Sobra do arrimo":"Já pedido")+'</th><th class="r">Recebido</th><th class="r">Falta pedir</th>':"")+"</tr></thead><tbody>";
+ var tk=0,tk1=0,tv=0;bits.forEach(function(b){var s=sum(rows.filter(function(x){return x.b===b}));if(!s.m)return;var rb=rows.filter(function(x){return x.b===b}),v0=aVar(s.m),ct=aCut(rb),v=Math.max(v0,ct.n),so=aCred(b),fl=v-so.q;tk+=s.kg;tk1+=s.kg*(1+AAD);tv+=v;
+  h+="<tr><td><b>Ø "+b.replace(".",",")+" mm</b></td><td>"+aTip(b)+'</td><td class="r">'+fm(AKG[b],3)+'</td><td class="r">'+fm(s.m,1)+'</td><td class="r">'+fm(s.kg,1)+'</td><td class="r">'+fm(s.kg*(1+AAD),1)+'</td><td class="r">'+v0+'</td><td class="r'+(ct.n>v0?" bad":"")+'" title="'+E(ct.t)+'">'+ct.n+'</td><td class="r"><b>'+v+'</b></td><td class="r">'+fm(AKG[b]*AVL,2)+"</td>"
    +(solo?'<td class="r"'+(so.src.length?' title="'+E(so.src.join(" · "))+'"':"")+">"+(so.q?fq(so.q):"–")+'</td><td class="r">'+(so.r?fq(so.r):"–")+'</td><td class="r'+(fl>0?" bad":"")+'">'+(fl>0?fl:fl<0?'<span style="color:var(--ok)">sobra '+(-fl)+"</span>":"0")+"</td>":"")+"</tr>"});
- h+='<tr><td colspan="4"><b>Total do aço</b></td><td class="r"><b>'+fm(tk,1)+'</b></td><td class="r"><b>'+fm(tk1,1)+'</b></td><td class="r"><b>'+tv+'</b></td><td></td>'+(solo?"<td></td><td></td><td></td>":"")+"</tr>";
- var ark=Math.ceil(tk*AAR-1e-9),AR=aArame(),afl=ark-AR.q;
- h+='<tr><td><b>Arame recozido nº 18</b></td><td>por kg</td><td class="r" colspan="2"><small>'+fm(AAR*100)+'% do peso do projeto</small></td><td class="r"><b>'+fm(ark)+' kg</b></td><td class="r">–</td><td class="r">–</td><td></td>'
+ h+='<tr><td colspan="4"><b>Total do aço</b></td><td class="r"><b>'+fm(tk,1)+'</b></td><td class="r"><b>'+fm(tk1,1)+'</b></td><td></td><td></td><td class="r"><b>'+tv+'</b></td><td></td>'+(solo?"<td></td><td></td><td></td>":"")+"</tr>";
+ var ark=Math.ceil(tk*AAR-1e-9),AR=aArame();if(fo==="f"){var an=Math.ceil(ARk*AAR-1e-9),ac=Math.max(0,AR.q-an);AR={q:ac,r:0,src:[fq(AR.q)+" kg pedidos − "+an+" kg do arrimo = sobra "+fq(ac)+" kg"]}}var afl=ark-AR.q;
+ h+='<tr><td><b>Arame recozido nº 18</b></td><td>por kg</td><td class="r" colspan="2"><small>'+fm(AAR*100)+'% do peso do projeto</small></td><td class="r"><b>'+fm(ark)+' kg</b></td><td class="r">–</td><td class="r">–</td><td class="r">–</td><td class="r">–</td><td></td>'
   +(solo?'<td class="r"'+(AR.src.length?' title="'+E(AR.src.join(" · "))+'"':"")+">"+(AR.q?fq(AR.q)+" kg":"–")+'</td><td class="r">'+(AR.r?fq(AR.r)+" kg":"–")+'</td><td class="r'+(afl>0?" bad":"")+'">'+(afl>0?fq(afl)+" kg":afl<0?'<span style="color:var(--ok)">sobra '+fq(-afl)+" kg</span>":"0")+"</td>":"")+"</tr></tbody></table></div>"
   +(solo?'<p class="nt" style="margin-top:12px">Passe o mouse em “Já pedido” para ver de quais solicitações vêm as barras. Ø 5.0 (CA-60) e Ø 6.3 costumam ser comprados em rolo/kg; aqui também aparecem em varas para comparação.</p>':"")+"</div>";
  /* destino × bitola */
  var ds=ADS.filter(function(d){return rows.some(function(x){return x.d===d})}),bs=bits.filter(function(b){return rows.some(function(x){return x.b===b})});
  h+='<div class="p"><h3>Por destino e bitola — kg com +'+fm(AAD*100)+'% (varas de 12 m)</h3><div class="tw"><table><thead><tr><th>Destino</th>'+bs.map(function(b){return'<th class="r">Ø '+b.replace(".",",")+"</th>"}).join("")+'<th class="r">Total kg</th></tr></thead><tbody>'
   +ds.map(function(d){var rr=rows.filter(function(x){return x.d===d}),tt=sum(rr);return"<tr><td><b>"+d+"</b></td>"+bs.map(function(b){var s=sum(rr.filter(function(x){return x.b===b}));return'<td class="r">'+(s.m?fm(s.kg*(1+AAD),1)+"<br><small>"+aVar(s.m)+" varas</small>":"–")+"</td>"}).join("")+'<td class="r"><b>'+fm(tt.kg*(1+AAD),1)+"</b></td></tr>"}).join("")+"</tbody></table></div>"
-  +'<p class="nt" style="margin-top:12px"><b>Sapata</b>: malhas inferiores (N com espaçamento). <b>Arranque</b>: armadura do pilar dentro da sapata (longitudinais em L + estribos e grampos). <b>Pilar</b>: trecho do pilar da escavação (−200) ao meio-fio (0). <b>Espera de viga</b>: esperas para as vigas 20x40 indicadas na planta de formas. <b>Parede</b>: paredes PAR1 a PAR3 da CONT-06 (verticais N1/N4/N7 e horizontais corridas N2/N3/N5/N6/N8; as barras corridas entram com o comprimento total da prancha dividido pela quantidade).</p></div>';
+  +'<p class="nt" style="margin-top:12px"><b>Sapata</b>: malhas inferiores (N com espaçamento). <b>Arranque</b>: armadura do pilar dentro da sapata (longitudinais em L + estribos e grampos). <b>Pilar</b>: trecho do pilar da escavação (−200) ao meio-fio (0). <b>Espera de viga</b>: esperas para as vigas 20x40 indicadas na planta de formas. <b>Parede</b>: paredes PAR1 a PAR3 da CONT-06 (verticais N1/N4/N7 e horizontais corridas N2/N3/N5/N6/N8; as barras corridas entram com o comprimento total da prancha dividido pela quantidade). <b>Viga VII</b>: viga 20x40 da Arrimo REV 2 no −200 (aço lido do desenho da CONT-02 R2). <b>Estaca</b>: armadura de 1 estaca da FUN-001 × 88 estacas C40. <b>Bloco</b> e <b>Viga de cintamento</b>: relação do aço das FUN-002 a 009.</p>'+(solo?'<p class="nt" style="margin-top:8px"><b>Varas pelo corte</b>: cada peça é cortada de varas de 12 m, maior peça primeiro, e as pontas são reaproveitadas na mesma bitola (sem emenda). Em vermelho quando o corte pede mais varas que a regra dos +'+fm(AAD*100)+'% — caso das barras de 7,00 m das estacas (Ø10,0), que deixam 5,00 m de ponta em cada vara. “A pedir” = o maior dos dois.'+(fo==="f"?" <b>Sobra do arrimo</b>: as barras já pedidas nas solicitações foram para o arrimo; aqui entra só o que passa da necessidade do arrimo REV "+rv+".":"")+"</p>":"")+"</div>";
  /* por prancha */
  APR.forEach(function(p){if(PRV.indexOf(p[0])<0||(f.p&&f.p!==p[0]))return;var rr=rows.filter(function(x){return x.p===p[0]}),tt=sum(rr);
   h+='<div class="p"><h3>'+p[0]+" · "+E(p[1])+(rr.length?' <small style="font-weight:400;color:var(--mute)">· '+fm(tt.kg,1)+" kg · "+fm(tt.kg*(1+AAD),1)+" kg com +"+fm(AAD*100)+"% · arame "+fm(Math.ceil(tt.kg*AAR-1e-9))+" kg</small>":"")+'</h3><p class="nt">'+E(p[2])+"</p>";
@@ -701,46 +952,52 @@ function lev(el){if(!V.lv)V.lv={p:"",d:""};var w=V.lv.v||"sap";if(w==="sap")retu
    +pb.map(function(b){var r2=rr.filter(function(x){return x.b===b}),s=sum(r2),dd2={};r2.forEach(function(x){dd2[x.d]=(dd2[x.d]||0)+x.kg});return"<tr><td><b>Ø "+b.replace(".",",")+'</b></td><td class="r">'+fm(s.m,1)+'</td><td class="r">'+fm(s.kg,1)+'</td><td class="r">'+fm(s.kg*(1+AAD),1)+'</td><td class="r"><b>'+aVar(s.m)+"</b></td><td><small>"+Object.keys(dd2).map(function(d){return d+" "+fm(dd2[d],1)+" kg"}).join(" · ")+"</small></td></tr>"}).join("")+"</tbody></table></div>";
   h+='<details style="margin-top:14px"><summary style="cursor:pointer;color:var(--blue);font-weight:600">Relação do aço por elemento ('+rr.length+' posições)</summary><div class="tw" style="margin-top:10px"><table><thead><tr><th>Elemento</th><th>N</th><th>Destino</th><th>Bitola</th><th class="r">Qtd</th><th class="r">C. unit (cm)</th><th class="r">C. total (m)</th><th class="r">Peso (kg)</th><th>Obs.</th></tr></thead><tbody>'
    +rr.map(function(x){return"<tr><td>"+E(x.el)+"</td><td>"+x.n+"</td><td>"+x.d+"</td><td>Ø "+x.b.replace(".",",")+'</td><td class="r">'+x.q+'</td><td class="r">'+x.c+'</td><td class="r">'+fm(x.m,2)+'</td><td class="r">'+fm(x.kg,2)+"</td><td><small>"+E(x.ob)+"</small></td></tr>"}).join("")+"</tbody></table></div></details></div>"});
- h+='<p class="nt">Fonte: tabelas “Relação do aço” das pranchas CONT-03, 04, 05 e 06 e nota de esperas da CONT-02. Na CONT-06 o resumo da prancha dá 1.565,2 kg; aqui o kg/m padrão (0,617 e 0,963) dá 1.565,5 kg. Barras com comprimento VAR (S10 N5, S18 N15, S26 N13) entram com o comprimento nominal que o projeto usa no resumo; se o pilar descer até 185 cm, cada uma cresce cerca de 35 cm — o adicional de 10% cobre essa variação.</p></div>';
+ h+='<p class="nt">Fonte: tabelas “Relação do aço” das pranchas CONT-03, 04, 05 e 06, nota de esperas e desenho da viga VII da CONT-02; fundação: relação do aço das FUN-002 a 009 e armadura de 1 estaca da FUN-001 × 88. Na CONT-06 o resumo da prancha dá 1.565,2 kg; aqui o kg/m padrão (0,617 e 0,963) dá 1.565,5 kg. Barras com comprimento VAR (S10 N5, S18 N15, S26 N13) entram com o comprimento nominal que o projeto usa no resumo; se o pilar descer até 185 cm, cada uma cresce cerca de 35 cm — o adicional de 10% cobre essa variação.</p></div>';
  el.innerHTML=h;
  el.querySelectorAll("[data-lp]").forEach(function(b){b.onclick=function(){V.lv.p=b.dataset.lp;saveV();render()}});
- el.querySelectorAll("[data-ld]").forEach(function(b){b.onclick=function(){V.lv.d=b.dataset.ld;saveV();render()}});levWireHead(el)}
+ el.querySelectorAll("[data-ld]").forEach(function(b){b.onclick=function(){V.lv.d=b.dataset.ld;saveV();render()}});el.querySelectorAll("[data-lo]").forEach(function(b){b.onclick=function(){V.lv.o=b.dataset.lo;V.lv.p="";V.lv.d="";saveV();render()}});levWireHead(el)}
 
 var PGBG={"w":[[2982,1054,3794,1054],[2438,1054,2982,1054],[1032,1042,1845,1042],[1845,1042,3794,1042],[489,1054,2438,1054],[489,1042,1032,1042],[1168,2784,1170,2784],[1158,2784,1168,2784],[1170,2601,1170,2784],[1158,2736,1158,2784],[1158,2554,1158,2736],[1158,2554,1160,2554],[1160,2554,1170,2554],[1170,2554,1170,2601],[632,2619,632,2622],[632,2610,632,2619],[632,2622,1049,2622],[632,2610,741,2610],[741,2610,1158,2610],[1049,2622,1158,2622],[2460,2554,2885,2554],[2774,2566,2885,2566],[2350,2566,2774,2566],[2350,2554,2460,2554],[3386,1446,3386,2330],[3398,1446,3398,1677],[3398,1677,3398,2560],[3386,2560,3390,2560],[3386,2330,3386,2560],[1580,1096,3794,1096],[2846,1108,3044,1108],[3044,1108,3794,1108],[632,1108,2846,1108],[632,1105,632,1108],[632,1096,632,1105],[632,1096,1580,1096],[644,1546,644,2566],[632,2128,632,2566],[632,1108,632,2128],[644,1108,644,1546],[2007,2610,3386,2610],[3026,2622,3386,2622],[1647,2622,3026,2622],[1647,2619,1647,2622],[1647,2610,1647,2619],[1647,2610,2007,2610],[750,2554,1158,2554],[1052,2566,1158,2566],[644,2566,1052,2566],[644,2554,750,2554],[2660,2526,2660,2554],[2648,2544,2648,2554],[2648,2518,2648,2544],[2648,1794,2650,1794],[2650,1794,2660,1794],[2660,1794,2660,1854],[2660,1854,2660,2004],[2648,2408,2652,2408],[2652,2408,2660,2408],[2648,2394,2648,2408],[2648,2260,2652,2260],[2652,2260,2660,2260],[2648,2234,2648,2260],[2652,2004,2660,2004],[2648,1961,2648,2004],[2660,2518,2660,2526],[2657,2518,2660,2518],[2648,1794,2648,1961],[2648,2168,2648,2234],[2648,2168,2657,2168],[2657,2168,2660,2168],[2660,2168,2660,2194],[2648,2356,2648,2394],[2648,2356,2657,2356],[2657,2356,2660,2356],[2660,2356,2660,2370],[2648,2518,2657,2518],[2660,2370,2660,2408],[2660,2194,2660,2260],[2338,1434,2340,1434],[2340,1434,2350,1434],[2338,1434,2338,1588],[2350,1434,2350,1490],[2350,1490,2350,1628],[2338,2378,2338,2610],[2338,1793,2338,2378],[2338,1793,2346,1793],[2350,1793,2350,1962],[2338,1588,2338,1628],[2338,1628,2341,1628],[2350,1962,2350,2610],[2341,1628,2350,1628],[2412,2178,2648,2178],[2586,2190,2648,2190],[2350,2190,2586,2190],[2350,2178,2412,2178],[2412,2368,2648,2368],[2586,2380,2648,2380],[2350,2380,2586,2380],[2350,2368,2412,2368],[3517,1434,3794,1434],[3676,1446,3794,1446],[3398,1446,3676,1446],[3398,1434,3398,1443],[3398,1434,3517,1434],[2412,1794,2648,1794],[2586,1806,2648,1806],[2350,1806,2586,1806],[2350,1794,2412,1794],[2647,1498,2647,1616],[2635,1566,2635,1616],[2635,1446,2635,1566],[2647,1446,2647,1498],[3398,1437,3398,1446],[2566,1434,3398,1434],[3181,1446,3398,1446],[2350,1446,3181,1446],[2350,1434,2566,1434],[3059,1616,3167,1616],[2858,1628,2907,1628],[2743,1628,2858,1628],[2907,1624,2907,1628],[3121,1628,3167,1628],[3013,1628,3121,1628],[2482,1628,2540,1628],[2350,1628,2482,1628],[2540,1624,2540,1628],[2625,1616,2635,1616],[2635,1616,2657,1616],[2625,1616,2625,1620],[2350,1616,2406,1616],[2406,1616,2540,1616],[2907,1616,2907,1624],[2540,1616,2540,1624],[2657,1624,2657,1628],[2657,1616,2657,1624],[2648,1628,2657,1628],[3013,1616,3059,1616],[3013,1616,3013,1620],[2743,1620,2743,1628],[2743,1616,2743,1620],[2743,1616,2792,1616],[3013,1620,3013,1628],[2625,1628,2648,1628],[2625,1620,2625,1628],[2792,1616,2907,1616],[2897,1482,2897,1616],[2885,1581,2885,1616],[2885,1446,2885,1581],[2897,1446,2897,1482],[3036,1788,3386,1788],[3236,1800,3386,1800],[2885,1800,3236,1800],[2885,1796,2885,1800],[2885,1788,2885,1796],[2885,1788,3036,1788],[3044,2360,3386,2360],[3240,2372,3386,2372],[2897,2372,3240,2372],[2897,2360,3044,2360],[916,2784,1032,2784],[644,2784,916,2784],[1032,2780,1032,2784],[1138,2772,1144,2772],[1144,2772,1158,2772],[1138,2772,1138,2775],[644,2772,760,2772],[760,2772,1032,2772],[1152,2784,1158,2784],[1032,2772,1032,2780],[1138,2784,1152,2784],[1138,2775,1138,2784],[3167,1446,3167,1605],[3179,1778,3179,1781],[3179,1781,3179,1788],[3176,1778,3179,1778],[3179,1446,3179,1514],[3179,1514,3179,1672],[3167,1785,3167,1788],[3167,1778,3167,1785],[3167,1778,3176,1778],[3167,1605,3167,1672],[3167,1672,3171,1672],[3171,1672,3179,1672],[2897,2504,2897,2610],[2885,2572,2885,2610],[2885,2478,2885,2572],[2897,1800,2897,1805],[2897,1805,2897,1816],[2885,1984,2885,2012],[2885,2012,2894,2012],[2885,2176,2888,2176],[2888,2176,2897,2176],[2885,2382,2888,2382],[2888,2382,2897,2382],[2885,2324,2885,2382],[2885,1816,2888,1816],[2888,1816,2897,1816],[2885,1813,2885,1816],[2897,2478,2897,2504],[2894,2478,2897,2478],[2885,1800,2885,1813],[2885,1912,2885,1984],[2885,1912,2894,1912],[2894,1912,2897,1912],[2897,1912,2897,1940],[2885,2176,2885,2324],[2897,2176,2897,2234],[2885,2478,2894,2478],[2897,2234,2897,2382],[2897,1940,2897,2012],[3044,1928,3386,1928],[3240,1940,3386,1940],[2897,1940,3240,1940],[2897,1937,2897,1940],[2897,1928,3044,1928],[1140,1548,1140,1552],[1140,1552,1140,1560],[793,1548,1140,1548],[991,1560,1140,1560],[644,1560,991,1560],[644,1548,793,1548],[1128,1358,1132,1358],[1132,1358,1140,1358],[1128,1358,1128,1491],[1140,1358,1140,1416],[1140,1416,1140,1548],[1128,1491,1128,1548],[644,1370,983,1370],[644,1358,789,1358],[789,1358,1128,1358],[983,1370,1128,1370],[760,1370,760,1494],[772,1370,772,1424],[772,1424,772,1548],[760,1494,760,1548],[885,1370,885,1494],[897,1370,897,1424],[897,1424,897,1548],[885,1494,885,1548],[3802,1042,3806,1042],[3794,1042,3802,1042],[3800,1042,3804,1042],[3804,1042,3806,1042],[3794,2194,3794,2780],[3794,2384,3794,2410],[3794,2410,3794,2422],[3794,1042,3800,1042],[3794,1042,3794,2384],[3806,1042,3806,1067],[3806,1067,3806,1080],[3806,1062,3806,1159],[3806,1159,3806,1810],[3806,1080,3806,1140],[3806,1140,3806,1262],[3806,2578,3806,2780],[3806,1262,3806,1760],[3806,1760,3806,2760],[3806,2760,3806,2780],[3794,2422,3794,2544],[3794,2605,3794,2780],[3794,2544,3794,2605],[489,1042,489,2092],[489,2092,489,2648],[484,1042,489,1042],[477,2447,477,2780],[477,1042,477,2447],[489,2648,489,2780],[480,1042,484,1042],[477,1042,480,1042],[632,2622,632,2780],[644,2622,644,2780],[3390,2560,3398,2560],[3386,2560,3386,2780],[3398,2560,3398,2724],[3398,2724,3398,2780]],"c":[[651,1434,651,1445],[651,1445,651,1484],[636,1434,651,1434],[647,1484,651,1484],[631,1484,647,1484],[631,1474,631,1484],[631,1434,631,1474],[631,1434,636,1434],[651,2516,651,2526],[651,2526,651,2566],[636,2516,651,2516],[631,2566,647,2566],[631,2556,631,2566],[631,2516,631,2556],[631,2516,636,2516],[2338,2362,2348,2362],[2348,2362,2388,2362],[2388,2362,2388,2366],[2388,2366,2388,2382],[2378,2382,2388,2382],[2338,2382,2378,2382],[2338,2378,2338,2382],[2610,2362,2620,2362],[2620,2362,2660,2362],[2610,2362,2610,2378],[2660,2366,2660,2382],[2650,2382,2660,2382],[2610,2382,2650,2382],[2610,2378,2610,2382],[2650,1810,2660,1810],[2610,1810,2650,1810],[2610,1806,2610,1810],[2610,1790,2610,1806],[2610,1790,2620,1790],[2620,1790,2660,1790],[2660,1790,2660,1795],[656,1062,666,1062],[616,1062,656,1062],[666,1046,666,1062],[616,1058,616,1062],[616,1042,616,1058],[666,1042,666,1046],[1156,1062,1166,1062],[1116,1062,1156,1062],[1166,1046,1166,1062],[1116,1058,1116,1062],[1116,1042,1116,1058],[1166,1042,1166,1046],[1906,1062,1916,1062],[1866,1062,1906,1062],[1916,1046,1916,1062],[1866,1058,1866,1062],[1866,1042,1866,1058],[1916,1042,1916,1046]],"g":[[2654,2010,2654,2010],[2654,2164,2654,2163],[2654,2163,2654,2162],[2654,2162,2654,2162],[2654,2161,2654,2162],[2654,2160,2654,2160],[2654,2160,2654,2160],[2654,2158,2654,2159],[2653,2158,2653,2158],[2652,2158,2652,2158],[2652,2158,2652,2158],[2650,2157,2650,2157],[2652,2158,2653,2158],[2654,2160,2654,2161],[2654,2162,2654,2162],[2892,2018,2892,2018],[2892,2023,2892,2023],[2894,2024,2894,2024],[2895,2024,2896,2024],[2894,2024,2895,2024],[2893,2024,2894,2024],[2892,2023,2893,2023],[2892,2022,2892,2022],[2344,1787,2344,1788],[2344,1636,2344,1638],[2344,1639,2345,1639],[2345,1640,2346,1640],[2348,1640,2348,1640],[2346,1640,2346,1640],[2345,1639,2346,1639],[2654,2010,2654,2010],[2654,2010,2654,2010],[2654,2010,2654,2011],[2654,2010,2654,2010],[2654,2010,2654,2010],[2654,2011,2654,2012],[2654,2010,2654,2010],[2654,2010,2654,2011],[2654,2012,2654,2012],[2654,2011,2654,2012],[2654,2012,2654,2012],[2654,2014,2654,2012],[2654,2012,2654,2012],[2654,2012,2654,2012],[2654,2013,2654,2012],[2654,2014,2654,2013],[2653,2015,2654,2014],[2654,2014,2654,2014],[2654,2014,2654,2014],[2652,2016,2653,2015],[2654,2014,2654,2014],[2653,2015,2654,2014],[2653,2015,2653,2015],[2652,2016,2653,2015],[2652,2016,2652,2016],[2652,2016,2652,2016],[2652,2016,2652,2016],[2650,2016,2652,2016],[2652,2016,2652,2016],[2652,2016,2652,2016],[2651,2016,2652,2016],[2650,2016,2651,2016],[2650,2016,2650,2016],[2650,2016,2650,2016],[2650,2016,2650,2016],[2650,2016,2650,2016],[2650,2016,2650,2016],[2652,2016,2652,2016],[2650,2016,2650,2016],[2650,2016,2652,2016],[2652,2016,2652,2016],[2652,2016,2652,2016],[2652,2016,2652,2016],[2652,2016,2652,2015],[2653,2014,2654,2014],[2652,2015,2652,2015],[2652,2015,2653,2014],[2653,2014,2654,2014],[2654,2014,2654,2014],[2654,2014,2654,2014],[2654,2014,2654,2014],[2654,2014,2654,2013],[2654,2013,2654,2012],[2654,2012,2654,2012],[2654,2012,2654,2012],[2654,2012,2654,2012],[2654,2011,2654,2012],[2654,2011,2654,2011],[2654,2010,2654,2011],[2653,2008,2654,2008],[2652,2008,2652,2008],[2654,2008,2654,2008],[2654,2008,2654,2010],[2654,2010,2654,2010],[2654,2010,2654,2010],[2654,2009,2654,2010],[2654,2008,2654,2009],[2653,2008,2654,2008],[2652,2008,2653,2008],[2654,2010,2654,2010],[2652,2008,2652,2008],[2654,2164,2654,2163],[2654,2163,2654,2162],[2654,2163,2654,2163],[2654,2162,2654,2162],[2654,2162,2654,2162],[2654,2160,2654,2162],[2654,2162,2654,2162],[2654,2160,2654,2160],[2654,2160,2654,2161],[2654,2159,2654,2160],[2654,2160,2654,2160],[2653,2158,2654,2159],[2654,2159,2654,2160],[2652,2158,2653,2158],[2653,2158,2654,2158],[2652,2158,2652,2158],[2652,2158,2653,2158],[2652,2157,2652,2158],[2652,2158,2652,2158],[2652,2157,2652,2158],[2651,2157,2652,2157],[2650,2157,2651,2157],[2650,2157,2650,2157],[2650,2157,2650,2157],[2650,2157,2650,2157],[2650,2157,2650,2157],[2650,2157,2651,2158],[2651,2158,2652,2158],[2652,2158,2652,2158],[2652,2158,2652,2158],[2652,2158,2652,2158],[2652,2158,2653,2158],[2652,2158,2652,2158],[2653,2158,2653,2158],[2653,2158,2654,2159],[2654,2159,2654,2160],[2654,2160,2654,2160],[2654,2160,2654,2160],[2654,2160,2654,2160],[2654,2160,2654,2162],[2654,2160,2654,2160],[2654,2162,2654,2162],[2654,2161,2654,2162],[2654,2162,2654,2162],[2654,2163,2654,2162],[2654,2164,2654,2164],[2654,2164,2654,2163],[2654,2164,2654,2166],[2654,2164,2654,2164],[2654,2164,2654,2164],[2654,2164,2654,2164],[2654,2164,2654,2165],[2654,2165,2654,2166],[2652,2166,2654,2166],[2652,2166,2652,2166],[2652,2166,2652,2166],[2654,2163,2654,2163],[2652,2166,2652,2166],[2892,2171,2892,2172],[2892,2172,2892,2172],[2891,2171,2892,2172],[2891,2170,2891,2171],[2891,2170,2891,2170],[2891,2170,2891,2170],[2891,2170,2891,2170],[2891,2170,2891,2169],[2891,2169,2891,2168],[2892,2168,2892,2167],[2891,2168,2891,2168],[2891,2168,2892,2168],[2892,2168,2892,2168],[2892,2168,2892,2167],[2892,2167,2892,2167],[2892,2167,2892,2166],[2892,2166,2892,2166],[2892,2166,2892,2166],[2892,2166,2893,2166],[2893,2166,2894,2166],[2894,2166,2894,2166],[2894,2166,2894,2165],[2894,2165,2894,2165],[2894,2165,2895,2165],[2895,2165,2895,2165],[2895,2165,2896,2165],[2894,2166,2895,2165],[2896,2165,2896,2165],[2895,2165,2896,2165],[2894,2165,2895,2165],[2894,2166,2894,2165],[2893,2166,2894,2166],[2894,2166,2894,2166],[2894,2166,2894,2166],[2894,2166,2894,2166],[2893,2166,2894,2166],[2892,2167,2892,2166],[2892,2166,2893,2166],[2892,2166,2892,2166],[2892,2167,2892,2166],[2892,2167,2892,2167],[2892,2168,2892,2168],[2892,2168,2892,2167],[2892,2168,2892,2168],[2891,2170,2892,2168],[2892,2168,2892,2168],[2892,2168,2892,2168],[2891,2170,2891,2170],[2891,2169,2892,2168],[2891,2170,2891,2169],[2891,2170,2892,2171],[2891,2170,2891,2170],[2891,2170,2891,2170],[2891,2170,2891,2170],[2891,2170,2892,2171],[2891,2174,2892,2174],[2893,2174,2893,2174],[2891,2173,2891,2174],[2891,2172,2891,2173],[2891,2172,2892,2172],[2892,2172,2892,2172],[2892,2172,2892,2172],[2892,2172,2892,2174],[2892,2174,2892,2174],[2892,2174,2893,2174],[2892,2171,2892,2171],[2893,2174,2893,2174],[2891,2018,2892,2018],[2891,2018,2892,2018],[2891,2019,2891,2018],[2891,2019,2891,2019],[2891,2020,2891,2019],[2891,2020,2891,2020],[2891,2020,2891,2020],[2891,2020,2891,2020],[2891,2020,2892,2021],[2892,2021,2892,2022],[2892,2022,2892,2022],[2892,2022,2892,2022],[2892,2022,2892,2022],[2892,2023,2892,2024],[2892,2022,2892,2023],[2892,2023,2892,2024],[2892,2024,2893,2024],[2893,2024,2894,2024],[2894,2024,2894,2024],[2894,2024,2895,2024],[2894,2024,2894,2024],[2895,2024,2896,2024],[2894,2024,2895,2024],[2896,2024,2896,2024],[2895,2024,2896,2024],[2894,2024,2895,2024],[2895,2024,2895,2024],[2894,2024,2894,2024],[2894,2024,2894,2024],[2893,2023,2894,2024],[2894,2024,2894,2024],[2892,2022,2893,2023],[2893,2023,2893,2024],[2892,2022,2892,2022],[2892,2022,2892,2023],[2892,2022,2892,2022],[2892,2022,2892,2022],[2892,2022,2892,2022],[2892,2021,2892,2022],[2892,2020,2892,2021],[2891,2020,2892,2020],[2891,2020,2891,2020],[2891,2020,2891,2020],[2891,2020,2891,2019],[2891,2019,2892,2018],[2892,2018,2892,2018],[2892,2018,2892,2018],[2892,2018,2892,2018],[2891,2016,2891,2017],[2891,2017,2891,2018],[2891,2018,2892,2018],[2892,2018,2892,2018],[2892,2016,2892,2018],[2892,2016,2892,2016],[2892,2016,2893,2016],[2893,2016,2893,2016],[2893,2016,2893,2016],[2892,2018,2892,2018],[2893,2016,2893,2016],[1150,1108,1150,1118],[650,1118,1150,1118],[1150,1118,1150,1348],[650,1108,650,1118],[650,1118,650,1348],[1150,1348,1150,1358],[685,1358,893,1358],[1102,1358,1128,1358],[1140,1358,1150,1358],[650,1348,1150,1348],[650,1348,650,1358],[1140,1118,1140,1348],[660,1118,660,1348],[2344,1787,2344,1788],[2344,1786,2344,1787],[2344,1788,2344,1788],[2344,1787,2344,1788],[2344,1786,2344,1786],[2344,1786,2344,1787],[2344,1786,2344,1786],[2344,1786,2344,1784],[2344,1786,2344,1786],[2344,1786,2344,1786],[2344,1786,2344,1785],[2344,1785,2344,1784],[2344,1784,2344,1783],[2344,1784,2344,1784],[2344,1784,2344,1784],[2344,1783,2344,1782],[2344,1784,2344,1784],[2344,1784,2344,1783],[2344,1783,2344,1783],[2344,1783,2344,1782],[2344,1782,2345,1782],[2345,1782,2345,1782],[2346,1782,2346,1781],[2345,1782,2346,1782],[2346,1782,2346,1782],[2346,1781,2348,1781],[2346,1782,2346,1782],[2346,1782,2346,1781],[2346,1781,2347,1781],[2347,1781,2348,1781],[2348,1781,2348,1781],[2348,1781,2348,1781],[2348,1781,2348,1781],[2346,1782,2348,1781],[2348,1781,2348,1781],[2348,1781,2348,1781],[2346,1782,2346,1782],[2347,1782,2348,1781],[2346,1782,2347,1782],[2346,1782,2346,1782],[2346,1782,2346,1782],[2346,1782,2346,1782],[2346,1782,2346,1782],[2345,1782,2346,1782],[2345,1782,2345,1782],[2344,1784,2344,1784],[2344,1783,2345,1782],[2344,1784,2344,1783],[2344,1784,2344,1784],[2344,1784,2344,1784],[2344,1784,2344,1784],[2344,1786,2344,1784],[2344,1784,2344,1784],[2344,1784,2344,1784],[2344,1786,2344,1786],[2344,1785,2344,1784],[2344,1786,2344,1785],[2344,1786,2344,1787],[2344,1786,2344,1786],[2344,1786,2344,1786],[2344,1786,2344,1786],[2344,1786,2344,1787],[2344,1790,2345,1790],[2346,1790,2346,1790],[2344,1789,2344,1790],[2344,1788,2344,1789],[2344,1788,2344,1788],[2344,1788,2344,1788],[2344,1788,2344,1788],[2344,1788,2344,1790],[2344,1790,2345,1790],[2345,1790,2346,1790],[2344,1787,2344,1787],[2346,1790,2346,1790],[2344,1634,2344,1634],[2344,1634,2344,1634],[2344,1635,2344,1634],[2344,1635,2344,1635],[2344,1636,2344,1635],[2344,1636,2344,1636],[2344,1636,2344,1636],[2344,1636,2344,1638],[2344,1636,2344,1636],[2344,1638,2344,1638],[2344,1638,2344,1638],[2344,1638,2344,1638],[2344,1638,2344,1638],[2344,1639,2345,1640],[2344,1638,2344,1639],[2345,1640,2346,1640],[2345,1639,2345,1640],[2346,1640,2346,1640],[2346,1640,2346,1640],[2346,1640,2346,1640],[2346,1640,2347,1640],[2348,1640,2348,1640],[2347,1640,2348,1640],[2348,1640,2348,1640],[2348,1640,2348,1640],[2348,1640,2348,1640],[2347,1640,2348,1640],[2346,1640,2347,1640],[2346,1640,2346,1640],[2346,1639,2346,1640],[2346,1640,2346,1640],[2345,1638,2346,1639],[2346,1639,2346,1640],[2345,1638,2345,1639],[2344,1638,2345,1638],[2344,1638,2344,1638],[2344,1638,2344,1638],[2344,1638,2344,1638],[2344,1637,2344,1638],[2344,1636,2344,1637],[2344,1636,2344,1636],[2344,1636,2344,1636],[2344,1636,2344,1636],[2344,1636,2344,1635],[2344,1635,2344,1634],[2344,1634,2344,1634],[2344,1634,2344,1634],[2344,1632,2344,1633],[2344,1633,2344,1634],[2344,1634,2344,1634],[2344,1634,2344,1634],[2344,1632,2344,1634],[2344,1632,2344,1632],[2344,1632,2346,1632],[2346,1632,2346,1632],[2346,1632,2346,1632],[2344,1634,2344,1634],[2346,1632,2346,1632],[1690,1736,2190,1736],[2190,1736,2190,1746],[2190,1506,2190,1736],[1690,1736,1690,1746],[1690,1506,1690,1736],[1690,1746,2190,1746],[1690,1496,2190,1496],[2190,1496,2190,1506],[1690,1496,1690,1506],[1690,1506,2190,1506],[2180,1506,2180,1736],[1700,1506,1700,1736],[1150,1588,1150,1598],[650,1598,1150,1598],[1150,1598,1150,1828],[650,1588,1150,1588],[650,1588,650,1598],[650,1598,650,1828],[650,1838,1150,1838],[650,1828,650,1838],[1140,1598,1140,1828],[660,1598,660,1828],[650,2068,1150,2068],[1150,2068,1150,2078],[1150,1838,1150,2068],[650,1838,650,2068],[650,1828,1150,1828],[1150,1828,1150,1838],[1140,1838,1140,2068],[660,1838,660,2068],[650,2078,1150,2078],[1150,2078,1150,2308],[650,2068,650,2078],[650,2078,650,2308],[650,2318,1150,2318],[650,2308,650,2318],[1140,2078,1140,2308],[660,2078,660,2308],[651,2548,1150,2548],[1150,2548,1150,2550],[1150,2318,1150,2548],[650,2318,650,2516],[650,2308,1150,2308],[1150,2308,1150,2318],[1140,2318,1140,2548],[660,2318,660,2548],[2190,1836,2190,1846],[1690,1846,2190,1846],[2190,1846,2190,2076],[1690,1836,2190,1836],[1690,1836,1690,1846],[1690,1846,1690,2076],[2190,2076,2190,2086],[2180,1846,2180,2076],[1700,1846,1700,2076],[1690,2316,2190,2316],[2190,2086,2190,2316],[1690,2316,1690,2326],[1690,2086,1690,2316],[1690,2326,2190,2326],[1690,2076,2190,2076],[1690,2076,1690,2086],[1690,2086,2190,2086],[2180,2086,2180,2316],[1700,2086,1700,2316],[2190,2316,2190,2326],[2190,2326,2190,2556],[1690,2326,1690,2556],[2190,2556,2190,2566],[1690,2566,1866,2566],[1916,2566,2190,2566],[1690,2556,1866,2556],[1916,2556,2190,2556],[1690,2556,1690,2566],[2180,2326,2180,2556],[1700,2326,1700,2556],[1684,2622,1684,2780],[1674,2622,1684,2622],[1684,2622,1914,2622],[1674,2622,1674,2780],[1924,2622,1924,2780],[1914,2622,1924,2622],[1914,2622,1914,2780],[1684,2632,1914,2632],[2269,2632,2368,2730],[2368,2715,2368,2730],[2269,2632,2284,2632],[2284,2632,2368,2715],[2327,2632,2368,2672],[2327,2632,2342,2632],[2368,2657,2368,2672],[2342,2632,2368,2657],[2258,2836,2258,2852],[2258,2721,2258,2736],[2258,2663,2258,2678],[2258,2663,2368,2773],[2258,2632,2269,2632],[2284,2632,2327,2632],[2342,2632,2368,2632],[2378,2622,2378,2780],[2248,2622,2378,2622],[2248,2622,2248,2780],[2008,2622,2248,2622],[2008,2622,2008,2780],[1998,2622,2008,2622],[1998,2622,1998,2780],[2258,2622,2258,2663],[2258,2678,2258,2721],[2258,2736,2258,2778],[2258,2794,2258,2836],[2008,2632,2248,2632],[2258,2778,2258,2780],[2258,2736,2302,2780],[2258,2721,2318,2780],[2258,2778,2260,2780],[2258,2678,2360,2780],[2368,2773,2368,2780]],"d":[[2651,2328,2651,2354],[2649,2354,2651,2354],[2648,2354,2649,2354],[2648,2289,2648,2354],[2651,2264,2651,2328],[2648,2264,2648,2289],[2648,2264,2650,2264],[2650,2264,2651,2264],[2650,2086,2650,2093],[2648,2086,2650,2086],[2650,2165,2650,2165],[2648,2165,2650,2165],[2648,2081,2648,2086],[2648,2086,2650,2086],[2650,2086,2650,2086],[2650,2081,2650,2086],[2648,2008,2648,2008],[2648,2008,2650,2008],[2648,2008,2648,2018],[2650,2008,2650,2018],[2648,2018,2648,2064],[2648,2064,2648,2081],[2650,2036,2650,2081],[2650,2018,2650,2036],[2648,2005,2651,2005],[2651,2005,2658,2005],[2658,2004,2658,2004],[2648,2004,2656,2004],[2648,2004,2648,2005],[2656,2168,2658,2168],[2648,2168,2656,2168],[2650,2110,2650,2156],[2650,2156,2650,2165],[2650,2093,2650,2110],[2648,2086,2648,2093],[2648,2086,2648,2086],[2648,2093,2648,2138],[2648,2138,2648,2156],[2648,2156,2648,2165],[2656,2166,2658,2166],[2651,2166,2656,2166],[2658,2166,2658,2166],[2651,2166,2651,2166],[2651,2166,2651,2166],[2650,2166,2651,2166],[2648,2166,2650,2166],[2648,2168,2648,2168],[2648,2166,2648,2168],[2651,2168,2658,2168],[2658,2166,2658,2168],[2651,2008,2654,2008],[2654,2008,2658,2008],[2651,2008,2651,2008],[2651,2006,2651,2008],[2649,2006,2651,2006],[2648,2006,2649,2006],[2648,2006,2648,2006],[2648,2004,2648,2006],[2648,2004,2656,2004],[2656,2004,2658,2004],[2658,2004,2658,2006],[2658,2006,2658,2008],[2649,2033,2649,2072],[2649,2072,2649,2072],[2649,2033,2649,2033],[2649,2033,2649,2072],[2649,2102,2649,2142],[2649,2102,2649,2102],[2649,2142,2649,2142],[2649,2102,2649,2142],[2896,2088,2896,2094],[2896,2094,2896,2094],[2896,2016,2896,2016],[2896,2016,2897,2016],[2897,2095,2897,2100],[2896,2095,2897,2095],[2896,2095,2896,2095],[2896,2095,2896,2100],[2896,2173,2897,2173],[2896,2173,2896,2173],[2897,2163,2897,2173],[2896,2163,2896,2173],[2897,2118,2897,2163],[2897,2100,2897,2118],[2896,2100,2896,2146],[2896,2146,2896,2163],[2894,2176,2897,2176],[2887,2176,2894,2176],[2887,2176,2887,2176],[2887,2176,2890,2176],[2897,2176,2897,2176],[2887,2013,2890,2013],[2890,2013,2897,2013],[2890,2012,2897,2012],[2896,2026,2896,2072],[2896,2016,2896,2026],[2896,2072,2896,2088],[2897,2088,2897,2094],[2896,2094,2897,2094],[2897,2043,2897,2088],[2897,2026,2897,2043],[2897,2016,2897,2026],[2887,2016,2889,2016],[2889,2016,2894,2016],[2887,2015,2887,2016],[2894,2014,2894,2015],[2894,2015,2894,2016],[2894,2014,2895,2014],[2895,2014,2897,2014],[2897,2012,2897,2013],[2897,2013,2897,2014],[2887,2012,2894,2012],[2887,2012,2887,2015],[2892,2174,2894,2174],[2887,2174,2892,2174],[2894,2174,2894,2174],[2894,2174,2894,2174],[2894,2174,2896,2174],[2896,2174,2897,2174],[2897,2174,2897,2175],[2897,2175,2897,2176],[2890,2176,2897,2176],[2887,2176,2890,2176],[2887,2176,2887,2176],[2887,2174,2887,2176],[2896,2110,2896,2148],[2896,2110,2896,2110],[2896,2148,2896,2148],[2896,2110,2896,2148],[2896,2040,2896,2078],[2896,2078,2896,2078],[2896,2040,2896,2040],[2896,2040,2896,2078],[1106,2774,1135,2774],[1135,2772,1135,2774],[1135,2772,1135,2772],[1064,2772,1135,2772],[1035,2774,1106,2774],[1035,2772,1064,2772],[1035,2772,1035,2774],[1035,2774,1035,2774],[2348,1704,2348,1710],[2348,1710,2349,1710],[2348,1632,2348,1632],[2348,1632,2350,1632],[2350,1711,2350,1716],[2348,1711,2350,1711],[2348,1711,2348,1711],[2348,1711,2348,1716],[2349,1789,2350,1789],[2348,1789,2349,1789],[2350,1779,2350,1789],[2348,1779,2348,1789],[2350,1734,2350,1779],[2350,1716,2350,1734],[2348,1716,2348,1762],[2348,1762,2348,1779],[2347,1792,2350,1792],[2340,1792,2347,1792],[2340,1792,2340,1793],[2342,1793,2350,1793],[2350,1792,2350,1793],[2340,1629,2342,1629],[2342,1629,2350,1629],[2348,1642,2348,1688],[2348,1632,2348,1642],[2348,1688,2348,1704],[2350,1704,2350,1710],[2349,1710,2350,1710],[2350,1659,2350,1704],[2350,1642,2350,1659],[2350,1632,2350,1642],[2340,1632,2342,1632],[2342,1632,2346,1632],[2340,1631,2340,1632],[2346,1630,2346,1631],[2346,1631,2346,1632],[2346,1630,2348,1630],[2348,1630,2350,1630],[2350,1628,2350,1630],[2350,1630,2350,1630],[2340,1628,2347,1628],[2340,1628,2340,1631],[2344,1790,2346,1790],[2340,1790,2344,1790],[2346,1790,2346,1790],[2346,1790,2346,1790],[2346,1790,2349,1790],[2349,1790,2350,1790],[2350,1790,2350,1791],[2350,1791,2350,1792],[2342,1792,2350,1792],[2340,1792,2342,1792],[2340,1792,2340,1792],[2340,1790,2340,1792],[2349,1726,2349,1764],[2349,1726,2349,1726],[2349,1764,2349,1764],[2349,1726,2349,1764],[2349,1656,2349,1694],[2349,1694,2349,1694],[2349,1656,2349,1656],[2349,1656,2349,1694],[2910,1619,2938,1619],[2910,1617,2910,1619],[2910,1616,2910,1617],[2910,1616,2982,1616],[2938,1619,3010,1619],[2982,1616,3010,1616],[3010,1616,3010,1618],[3010,1618,3010,1619],[3176,1747,3176,1776],[3176,1776,3178,1776],[3178,1776,3179,1776],[3179,1704,3179,1776],[3176,1676,3176,1747],[3179,1676,3179,1704],[3177,1676,3179,1676],[3176,1676,3177,1676],[2600,1619,2622,1619],[2622,1617,2622,1619],[2622,1616,2622,1617],[2565,1616,2622,1616],[2542,1619,2600,1619],[2542,1616,2565,1616],[2542,1616,2542,1618],[2542,1618,2542,1619],[2660,1619,2682,1619],[2660,1617,2660,1619],[2660,1616,2660,1617],[2660,1616,2717,1616],[2682,1619,2740,1619],[2717,1616,2740,1616],[2740,1616,2740,1618],[2740,1618,2740,1619],[2894,2384,2894,2410],[2894,2384,2896,2384],[2896,2384,2897,2384],[2897,2384,2897,2449],[2894,2410,2894,2474],[2897,2449,2897,2474],[2895,2474,2897,2474],[2894,2474,2895,2474],[2894,1820,2894,1845],[2894,1820,2896,1820],[2896,1820,2897,1820],[2897,1820,2897,1884],[2894,1845,2894,1910],[2897,1884,2897,1910],[2895,1910,2897,1910],[2894,1910,2895,1910]],"s":[[2631,1108,2631,1434],[2846,1108,2974,1108],[3044,1320,3044,1434],[3044,1108,3044,1320],[3206,2622,3206,2776],[2880,2622,2880,2780],[3206,2776,3206,2780]],"a":[[402,1112,3881,1112],[327,1112,402,1112],[3881,1112,3956,1112],[402,1452,3881,1452],[327,1452,402,1452],[3881,1452,3956,1452],[402,1690,3881,1690],[327,1690,402,1690],[3881,1690,3956,1690],[402,1800,3881,1800],[327,1800,402,1800],[3881,1800,3956,1800],[402,1934,3881,1934],[327,1934,402,1934],[3881,1934,3956,1934],[402,2245,3881,2245],[327,2245,402,2245],[3881,2245,3956,2245],[402,2372,3881,2372],[327,2372,402,2372],[3881,2372,3956,2372],[402,2548,3881,2548],[327,2548,402,2548],[3881,2548,3956,2548],[641,2780,641,960],[641,886,641,960],[1141,2880,1141,960],[1141,886,1141,960],[1515,2880,1515,960],[1515,886,1515,960],[1888,2880,1888,960],[1888,886,1888,960],[2270,2880,2270,960],[2270,886,2270,960],[2388,2780,2388,960],[2388,886,2388,960],[2610,2880,2610,960],[2610,886,2610,960],[3383,2880,3383,960]]};
-var PGSAP=[[556,2508,756,2598],[571,2178,721,2354],[3328,2128,3438,2362],[3328,1567,3438,1812],[541,1350,741,1570],[518,1062,774,1162],[1024,1062,1258,1162],[1402,1062,1627,1162],[1804,1062,1974,1162],[2152,1062,2387,1162],[2568,1062,2733,1162],[544,1620,748,1770],[504,1784,784,2084]];
+var PGSAP=[[556,2508,756,2598],[571,2178,721,2354],[3328,2128,3438,2362],[3328,1567,3438,1812],[541,1350,741,1570],[518,1062,774,1162],[1024,1062,1258,1162],[1402,1062,1627,1162],[1804,1062,1974,1162],[2152,1062,2387,1162],[2568,1062,2733,1162],[544,1620,748,1770],[504,1784,784,2084],[1833.5,1130.25,1943.5,1230.25]];
 /* ===================== Projeto (planta + 3D) e Medição de empreiteiros =====================
    Geometria em cm, no sistema da planta de locação (CONT-01 ×50; CONT-02 ×75 + deslocamento 181,5 / −1651).
    Níveis: meio-fio = 0 · escavação = −200 · fundo das sapatas = −350 (df = 150). */
 var PVS=[["esc","Escavação","m³"],["frm","Forma","m²"],["arm","Armação","kg"],["cnc","Concretagem","m³"],["rea","Reaterro","m³"]];
-var PTY={S:"Sapata",P:"Pilar",W:"Parede"};
-var PSH={S1:50,S10:50,S11:70,S12:85,S18:60,S19:75,S20:60,S26:75,S27:70,S28:65,S29:50,S30:70,S31:45};
-/* pilares: id, centro x, centro y, lado x, lado y, sapata */
+var PTY={S:"Sapata",A:"Arranque",P:"Pilar",W:"Parede"};
+var PSH={S1:50,S10:50,S11:70,S12:85,S18:60,S19:75,S20:60,S26:75,S27:70,S28:65,S29:50,S30:70,S31:45,SF1:30};
+/* pilares: id, centro x, centro y, lado x, lado y, sapata, morre no −200 (só arranque) · Arrimo REV 2: S29 saiu, P29 nasce no −200 sobre a viga VII; PF1 (30×30) na SF1, 69 cm para dentro do P29 */
 var PJP=[["P1",655.9,2553.1,50,25,"S1"],["P10",645.75,2265.5,30,30,"S10"],["P12",643.5,1934.75,25,60,"S12"],["P18",645.75,1694,30,30,"S18"],["P20",640.9,1459.6,20,50,"S20"],["P26",645.75,1111.25,30,30,"S26"],
- ["P27",1140.75,1111.25,30,30,"S27"],["P28",1515,1111.25,30,30,"S28"],["P29",1888.5,1111.25,30,30,"S29"],["P30",2269.5,1111.25,30,30,"S30"],["P31",2649.75,1111.25,30,30,"S31"],
+ ["P27",1140.75,1111.25,30,30,"S27"],["P28",1515,1111.25,30,30,"S28"],["P29",1888.5,1111.25,30,30,null],["PF1",1888.5,1180.25,30,30,"SF1",1],["P30",2269.5,1111.25,30,30,"S30"],["P31",2649.75,1111.25,30,30,"S31"],
  ["P7",3380.6,2547.9,35,35,null],["P11",3383.25,2245.25,30,30,"S11"],["P15",3383.25,1934.75,30,30,null],["P19",3383.25,1689.5,30,30,"S19"],["P25",3385.5,1452.1,35,35,null]];
 /* paredes de concreto (e = 17 cm, −200 → 0): grupo, pilar A, pilar B, x0, y0, x1, y1 */
 var PJW=[["PAR2","P1","P10",631,2280.5,648,2540.75],["PAR2","P10","P12",631,1964.75,648,2250.5],["PAR2","P12","P18",631,1709,648,1904.75],["PAR2","P18","P20",631,1484.75,648,1679],["PAR2","P20","P26",631,1126.25,648,1434.5],
  ["PAR1","P26","P27",660.75,1096.25,1125.75,1113.5],["PAR1","P27","P28",1155.75,1096.25,1500,1113.5],["PAR1","P28","P29",1530,1096.25,1873.5,1113.5],["PAR1","P29","P30",1903.5,1096.25,2254.5,1113.5],["PAR1","P30","P31",2284.5,1096.25,2634.75,1113.5],
  ["PAR3","P25","P19",3381,1469.75,3398.25,1674.5],["PAR3","P19","P15",3381,1704.5,3398.25,1919.75],["PAR3","P15","P11",3381,1949.75,3398.25,2230.25],["PAR3","P11","P7",3381,2260.25,3398.25,2530.25]];
 /* esperas para viga 20x40 (4 Ø12,5 × 1,50 m, nível −200): pilar → direção */
-var PJX={P1:[1,0],P12:[1,0],P20:[1,0],P27:[0,1],P28:[0,1],P29:[0,1],P30:[0,1],P31:[0,1],P7:[-1,0],P11:[-1,0],P15:[-1,0],P19:[-1,0],P25:[-1,0]};
+var PJX={P1:[1,0],P12:[1,0],P20:[1,0],P27:[0,1],P28:[0,1],P30:[0,1],P31:[0,1],P7:[-1,0],P11:[-1,0],P15:[-1,0],P19:[-1,0],P25:[-1,0]};
 /* S27 e S30 aparecem juntas na relação do aço (S27=S30): separação pelo detalhe de cada uma */
-var PJA2={S27:[["5.0",6,107],["5.0",6,84],["12.5",9,342],["16.0",4,215],["16.0",16,206]],S30:[["5.0",10,107],["5.0",8,84],["5.0",28,39],["12.5",9,342],["16.0",8,215],["16.0",16,206]]};
+var PJA2={S27:[["5.0",6,107,"Arranque"],["5.0",6,84,"Arranque"],["12.5",9,342,"Sapata"],["16.0",4,215,"Arranque"],["16.0",16,206,"Sapata"]],S30:[["5.0",10,107,"Arranque"],["5.0",8,84,"Arranque"],["5.0",28,39,"Arranque"],["12.5",9,342,"Sapata"],["16.0",8,215,"Arranque"],["16.0",16,206,"Sapata"]]};
 var PJ=null;
 function pjKg(rows){return rows.reduce(function(a,r){return a+r[1]*r[2]/100*AKG[r[0]]},0)}
-function pjAcoEl(pr,nm){return ACO.filter(function(r){return r[0]===pr&&r[1]===nm}).reduce(function(a,r){return a+r[4]*r[5]/100*AKG[r[3]]},0)}
+function pjRv(){return prjOf("arrimo").vig}
+function pjAcoD(pr,nm,d){return ACO.filter(function(r){return r[0]===pr&&r[1]===nm&&r[6]===d&&aIn(r,pjRv())}).reduce(function(a,r){return a+r[4]*r[5]/100*AKG[r[3]]},0)}
+function pjAcoEl(pr,nm){return ACO.filter(function(r){return r[0]===pr&&r[1]===nm&&aIn(r,pjRv())}).reduce(function(a,r){return a+r[4]*r[5]/100*AKG[r[3]]},0)}
 function pjBuild(){if(PJ)return PJ;var L=[],M={},esp=4*1.5*AKG["12.5"];
  PJP.forEach(function(p){var id=p[0],a=p[3]/100,b=p[4]/100,sid=p[5];
   if(sid){var r=null;PGSAP.forEach(function(s){if(p[1]>s[0]&&p[1]<s[2]&&p[2]>s[1]&&p[2]<s[3])r=s});
    var ls=LSAP.filter(function(x){return x[0]===sid})[0],B=ls?ls[5]/100:(r[2]-r[0])/100,H=ls?ls[6]/100:(r[3]-r[1])/100,h=PSH[sid]/100,ar=1.5-h,c=B*H*h+a*b*ar,e=B*H*1.5;
-   var arm=PJA2[sid]?pjKg(PJA2[sid]):pjAcoEl(sid==="S10"||sid==="S12"||sid==="S18"||sid==="S19"||sid==="S20"?"CONT-04":"CONT-03",sid);
-   var S={id:sid,t:"S",nm:"Sapata "+sid+" (pilar "+id+")",r:r,h:PSH[sid],p:p,dim:fm(B*100)+" × "+fm(H*100)+" × "+fm(h*100)+" cm · arranque "+p[3]+"×"+p[4]+" até −200",q:{esc:e,frm:2*(B+H)*h+2*(a+b)*ar,arm:arm,cnc:c,rea:e-c},sp:{sp:{frm:2*(B+H)*h,cnc:B*H*h},ar:{frm:2*(a+b)*ar,cnc:a*b*ar}}};L.push(S);M[sid]=S}
+   var apr=sid==="S10"||sid==="S12"||sid==="S18"||sid==="S19"||sid==="S20"?"CONT-04":"CONT-03",kd=function(d){return PJA2[sid]?pjKg(PJA2[sid].filter(function(x){return x[3]===d})):pjAcoD(apr,sid,d)};
+   var cS=B*H*h,cA=a*b*ar,aid="A"+sid.slice(1);
+   /* sapata: concretada contra o solo (sem fôrma) · reaterro = cava − sapata − arranque */
+   var S={id:sid,t:"S",nm:"Sapata "+sid+" (pilar "+id+")",r:r,h:PSH[sid],p:p,ar:aid,dim:fm(B*100)+" × "+fm(H*100)+" × "+fm(h*100)+" cm · fundo −350 · concretada contra o solo, sem fôrma",q:{esc:e,arm:kd("Sapata"),cnc:cS,rea:e-cS-cA},sp:{sp:{frm:2*(B+H)*h,cnc:cS},ar:{frm:2*(a+b)*ar,cnc:cA}}};L.push(S);M[sid]=S;
+   var A={id:aid,t:"A",nm:"Arranque "+aid+" (sapata "+sid+", pilar "+id+")",p:p,s:sid,z0:-350+PSH[sid],dim:p[3]+" × "+p[4]+" cm · do topo da sapata (−"+(350-PSH[sid])+") ao −200 · altura "+fm(ar*100)+" cm",q:{frm:2*(a+b)*ar,arm:kd("Arranque"),cnc:cA}};L.push(A);M[aid]=A}
+  if(p[6])return;
   var pa=0,nt="";
   if(id==="P10"||id==="P28")pa=pjAcoEl("CONT-05","P10 = P28 (2×)")/2;else if(id==="P18"||id==="P27")pa=pjAcoEl("CONT-05","P18 = P27 (2×)")/2;else pa=pjAcoEl("CONT-05",id);
-  if(!sid)nt="Pilar que nasce no nível −200 (sobre a parede): a CONT-05 não traz a armadura dele.";
+  if(!pa)nt="Pilar que nasce no nível −200 (sobre a parede): a CONT-05 não traz a armadura dele.";else if(!sid)nt="Arrimo REV 2: a S29 saiu e o P29 nasce no −200, apoiado na viga VII (P29 → PF1 → P22 → P16 → V4 → P3). O trecho −200 → 0 continua na CONT-05.";
   if(PJX[id])pa+=esp;
   var P={id:id,t:"P",nm:"Pilar "+id,p:p,nasce:!sid,nt:nt,dim:p[3]+" × "+p[4]+" cm · −200 → 0"+(PJX[id]?" · com espera p/ viga 20x40":""),q:{frm:2*(a+b)*2,arm:pa,cnc:a*b*2}};L.push(P);M[id]=P});
- var GK={},GL={};ACO.forEach(function(r){if(r[0]!=="CONT-06")return;var kg=r[4]*r[5]/100*AKG[r[3]];if(r[1]==="PAR1-PAR2"){GK.PAR1=(GK.PAR1||0)+kg/2;GK.PAR2=(GK.PAR2||0)+kg/2}else GK[r[1]]=(GK[r[1]]||0)+kg});PJW.forEach(function(w){GL[w[0]]=(GL[w[0]]||0)+Math.max(w[5]-w[3],w[6]-w[4])/100});var GT=0;Object.keys(GL).forEach(function(k){GT+=GL[k]});var C6=prjOf("arrimo").rs.filter(function(x){return x[0]==="CONT-06"})[0];
+ var GK={},GL={};ACO.forEach(function(r){if(r[0]!=="CONT-06")return;var kg=r[4]*r[5]/100*AKG[r[3]];if(r[1]==="PAR1-PAR2"){GK.PAR1=(GK.PAR1||0)+kg/2;GK.PAR2=(GK.PAR2||0)+kg/2}else GK[r[1]]=(GK[r[1]]||0)+kg});PJW.forEach(function(w){GL[w[0]]=(GL[w[0]]||0)+Math.max(w[5]-w[3],w[6]-w[4])/100});var GT=0;Object.keys(GL).forEach(function(k){GT+=GL[k]});var C6=prjRs(prjOf("arrimo"),prjRev(prjOf("arrimo"))).filter(function(x){return x[0]==="CONT-06"})[0];
  PJW.forEach(function(w,i){var id="W"+(i+1),Lm=Math.max(w[5]-w[3],w[6]-w[4])/100;
   var W={id:id,t:"W",nm:"Parede "+w[0]+" · "+w[1]+"–"+w[2],w:w,dim:fm(Lm,2)+" m × 0,17 m × 2,00 m",nt:"Aço, fôrma e concreto da CONT-06 (Arrimo REV 1). O aço é dividido pelo comprimento das paredes do grupo "+w[0]+" (o canto PAR1–PAR2 vai metade para cada); fôrma e concreto, pelo comprimento de todas as paredes.",q:{frm:C6[5]*Lm/GT,arm:(GK[w[0]]||0)*Lm/(GL[w[0]]||1),cnc:C6[4]*Lm/GT}};L.push(W);M[id]=W});
  PJ={L:L,M:M};return PJ}
@@ -753,37 +1010,41 @@ function pjCol(pc){if(V.pj.sel===pc.id)return PJC.sel;return PJC[pjSt(pc,V.pj.s)
 function svN(k){for(var i=0;i<PVS.length;i++)if(PVS[i][0]===k)return PVS[i];return[k,k,""]}
 function empN(id){for(var i=0;i<U.emp.length;i++)if(U.emp[i].id===id)return U.emp[i].nm;return""}
 /* marcar / desmarcar */
+function pjBulk(t,s,on){if(!CANW)return 0;var n=0;pjBuild().L.forEach(function(pc){if(pc.t!==t||pjSv(pc).indexOf(s)<0)return;var k=pc.id+"|"+s;if(on){if(!U.ex[k]){U.ex[k]={d:V.pj.d||today(),e:V.pj.e||""};n++}}else if(U.ex[k]){delete U.ex[k];n++}});save();return n}
 function pjToggle(id,svs,force){if(!CANW)return;var pc=pjBuild().M[id];if(!pc)return;var on=force!=null?force:!svs.every(function(s){return pjMk(id,s)});
  svs.forEach(function(s){var k=id+"|"+s;if(on){if(!U.ex[k])U.ex[k]={d:V.pj.d||today(),e:V.pj.e||""}}else delete U.ex[k]});save()}
 
 /* ---------- aba Projeto ---------- */
 function pj(el){pjFix();var B=pjBuild(),o=V.pj;if(!o.d)o.d=today();
  var tot={},ex={};PVS.forEach(function(s){tot[s[0]]=0;ex[s[0]]=0});B.L.forEach(function(pc){PVS.forEach(function(s){var q=pc.q[s[0]]||0;tot[s[0]]+=q;if(q&&pjMk(pc.id,s[0]))ex[s[0]]+=q})});
- var h='<div class="wrap"><div class="dh-hd"><h2>Projeto da contenção</h2><span>13 sapatas, 16 pilares, 14 painéis de parede · '+revBadge("arrimo")+'</span></div>'+takeMsg();
+ var h='<div class="wrap"><div class="dh-hd"><h2>Projeto da contenção</h2><span>'+B.L.filter(function(x){return x.t==="S"}).length+" sapatas, "+B.L.filter(function(x){return x.t==="A"}).length+" arranques, "+B.L.filter(function(x){return x.t==="P"}).length+" pilares, "+B.L.filter(function(x){return x.t==="W"}).length+' painéis de parede · '+revBadge("arrimo")+'</span></div>'+takeMsg();
  h+='<nav class="stb" style="margin:0" aria-label="Visualização"><button type="button" data-pjv="planta"'+(o.v==="planta"?' aria-current="page"':"")+'>Planta</button><button type="button" data-pjv="3d"'+(o.v==="3d"?' aria-current="page"':"")+">Modelo 3D</button></nav>";
  h+='<div class="fm"><div><div class="lb">Serviço</div><div class="seg">'+[["*","Todos"]].concat(PVS).map(function(s){return'<button type="button" data-pjs="'+s[0]+'" aria-pressed="'+(o.s===s[0])+'">'+s[1]+"</button>"}).join("")+"</div></div>"
   +'<div><div class="lb">Ao clicar numa peça</div><div class="seg"><button type="button" data-pjm="ver" aria-pressed="'+(o.m==="ver")+'">Ver detalhes</button><button type="button" data-pjm="marcar" aria-pressed="'+(o.m==="marcar")+'"'+(CANW?"":" disabled")+">Marcar executado</button></div></div>"
   +'<label>Data da execução<input type="date" id="pj_d" value="'+E(o.d)+'" max="'+today()+'"></label>'
   +'<label>Empreiteiro<select id="pj_e"><option value="">— sem empreiteiro —</option>'+U.emp.map(function(e){return'<option value="'+e.id+'"'+(o.e===e.id?" selected":"")+">"+E(e.nm)+"</option>"}).join("")+"</select></label></div>";
- h+='<p class="nt" style="margin:0">'+(o.m==="marcar"?"<b>Modo marcar:</b> cada clique marca (ou desmarca) "+(o.s==="*"?"todos os serviços da peça":"o serviço “"+svN(o.s)[1]+"”")+" com a data e o empreiteiro escolhidos. A medição do empreiteiro soma o que foi marcado para ele.":"Clique numa peça para ver as quantidades e marcar cada serviço. "+(o.v==="3d"?"Arraste para girar, roda do mouse para aproximar, botão direito para mover.":"Arraste para mover a planta e use a roda do mouse para aproximar."))+"</p>";
+ h+='<p class="nt" style="margin:0">'+(o.m==="marcar"?"<b>Modo marcar:</b> "+(o.s==="*"?"<b style=\"color:var(--bad)\">escolha um serviço acima</b> — com “Todos” o clique não marca nada.":"cada clique marca (ou desmarca) só o serviço “"+svN(o.s)[1]+"” com a data "+br(o.d||today())+(o.d&&o.d!==today()?" <b style=\"color:var(--bad)\">(diferente de hoje)</b>":"")+" e o empreiteiro escolhidos.")+" A medição do empreiteiro soma o que foi marcado para ele.":"Clique numa peça para ver as quantidades e marcar cada serviço. "+(o.v==="3d"?"Arraste para girar, roda do mouse para aproximar, botão direito para mover.":"Arraste para mover a planta e use a roda do mouse para aproximar."))+"</p>";
+ if(CANW&&o.s!=="*"){var BK=[["S","sapatas",1],["A","arranques",0],["P","pilares",0],["W","paredes",1]].map(function(t){var ps=B.L.filter(function(pc){return pc.t===t[0]&&pjSv(pc).indexOf(o.s)>=0}),nm=ps.filter(function(pc){return pjMk(pc.id,o.s)}).length;return{t:t[0],l:t[1],f:t[2],n:ps.length,m:nm}}).filter(function(x){return x.n});
+  if(BK.length)h+='<div class="gp" style="justify-content:flex-start;flex-wrap:wrap;margin:10px 0 0"><span class="lb" style="margin:0">Em lote · “'+svN(o.s)[1]+'”:</span>'+BK.map(function(x){var k=x.t+"|"+o.s,on=x.m<x.n,arm=o.bk===k;return'<button type="button" class="'+(arm?"":"g ")+'sm" data-pjb="'+x.t+'" data-on="'+(on?1:0)+'">'+(arm?"Confirmar: ":"")+(on?"Marcar":"Desmarcar")+" "+(on?(x.f?"todas as":"todos os"):(x.f?"as":"os"))+" "+x.n+" "+x.l+" ("+x.m+"/"+x.n+" marcad"+(x.f?"as":"os")+")</button>"}).join("")+"</div>"}
  h+='<div class="pjg"><div class="p pjv" id="pjv"></div><div class="p" id="pjside">'+pjSide()+"</div></div>";
  h+='<div class="p"><h3>Andamento por serviço</h3><div class="tw"><table><thead><tr><th>Serviço</th><th class="r">Projeto</th><th class="r">Executado</th><th style="width:40%">%</th></tr></thead><tbody>'
   +PVS.map(function(s){var t=tot[s[0]],x=ex[s[0]],pc=t?x/t*100:0;return"<tr><td>"+s[1]+'</td><td class="r">'+fm(t,s[0]==="arm"?1:2)+" "+s[2]+'</td><td class="r">'+fm(x,s[0]==="arm"?1:2)+" "+s[2]+'</td><td><span class="pr" style="max-width:none;margin:0"><i style="width:'+pc.toFixed(1)+'%;background:var(--ok)"></i></span><small>'+fm(pc,0)+"%</small></td></tr>"}).join("")+"</tbody></table></div>"
-  +'<p class="nt" style="margin-top:12px">Quantidades calculadas das medidas do projeto: escavação = cava da sapata (B × H × 1,50 m, sem folga); forma = laterais da sapata + arranque, pilar nas 4 faces, parede nas 2 faces; concreto = sapata + arranque, pilar e parede (0,17 m); reaterro = cava − concreto; armação = relação do aço das pranchas (esperas de viga entram no pilar). Conferência com as pranchas: sapatas e arranques 27,02 m³ de concreto e 73,79 m² de forma (medidas da tabela da CONT-01, iguais às CONT-03 e 04; memória na aba Levantamento); pilares detalhados 2,55 m³ e 33,2 m² (igual à CONT-05). P7, P15 e P25 nascem no −200 e não têm armadura detalhada. Paredes (Arrimo REV 1, CONT-06): aço de 1.565,2 kg dividido pelo comprimento dos painéis de cada grupo; fôrma de 189,93 m² e concreto de 15,49 m³ da prancha, divididos pelo comprimento de todas as paredes (a geometria da locação daria 162,75 m² e 13,83 m³; a prancha inclui o canto PAR1–PAR2).</p></div></div>';
+  +'<p class="nt" style="margin-top:12px">Quantidades calculadas das medidas do projeto. Sapata e arranque são peças separadas: a sapata tem escavação (B × H × 1,50 m, sem folga), armação (posições “Sapata”), concreto (B × H × h) e reaterro (cava − sapata − arranque), e <b>não tem fôrma</b> (concretada contra o solo); o arranque tem fôrma (4 faces, do topo da sapata ao −200), armação (posições “Arranque”) e concreto. Pilar nas 4 faces, parede nas 2 faces (0,17 m); armação = relação do aço das pranchas (esperas de viga entram no pilar). Conferência com as pranchas (Arrimo REV 2): sapatas e arranques 26,51 m³ de concreto (CONT-03 R2 + CONT-04); a fôrma de projeto (72,58 m²) inclui as laterais das sapatas, que aqui não entram; memória na aba Levantamento; pilares detalhados 2,55 m³ e 33,2 m² (igual à CONT-05). P7, P15 e P25 nascem no −200 e não têm armadura detalhada. Paredes (Arrimo REV 1, CONT-06): aço de 1.565,2 kg dividido pelo comprimento dos painéis de cada grupo; fôrma de 189,93 m² e concreto de 15,49 m³ da prancha, divididos pelo comprimento de todas as paredes (a geometria da locação daria 162,75 m² e 13,83 m³; a prancha inclui o canto PAR1–PAR2).</p></div></div>';
  el.innerHTML=h;
  var vw=document.getElementById("pjv");if(o.v==="3d")p3Mount(vw);else p2Draw(vw);
  el.querySelectorAll("[data-pjv]").forEach(function(b){b.onclick=function(){o.v=b.dataset.pjv;saveV();render()}});
- el.querySelectorAll("[data-pjs]").forEach(function(b){b.onclick=function(){o.s=b.dataset.pjs;saveV();render()}});
+ el.querySelectorAll("[data-pjs]").forEach(function(b){b.onclick=function(){o.s=b.dataset.pjs;o.bk=null;saveV();render()}});
  el.querySelectorAll("[data-pjm]").forEach(function(b){b.onclick=function(){o.m=b.dataset.pjm;saveV();render()}});
+ el.querySelectorAll("[data-pjb]").forEach(function(b){b.onclick=function(){var k=b.dataset.pjb+"|"+o.s;if(o.bk!==k){o.bk=k;render();return}o.bk=null;var n=pjBulk(b.dataset.pjb,o.s,b.dataset.on==="1");msg(n+" peça(s) "+(b.dataset.on==="1"?"marcadas":"desmarcadas")+" em “"+svN(o.s)[1]+"”.");render()}});
  document.getElementById("pj_d").onchange=function(){o.d=this.value||today();saveV()};
  document.getElementById("pj_e").onchange=function(){o.e=this.value;saveV()};
  pjSideWire()}
 function pjClick(id){var o=V.pj;if(!id){o.sel=null;saveV();render();return}var pc=pjBuild().M[id];if(!pc)return;
- if(o.m==="marcar"&&CANW){var sv=o.s==="*"?pjSv(pc):pjSv(pc).indexOf(o.s)>=0?[o.s]:[];if(!sv.length){msg(pc.nm+" não tem o serviço “"+svN(o.s)[1]+"”.",true);render();return}o.sel=id;saveV();pjToggle(id,sv);render();return}
+ if(o.m==="marcar"&&CANW){if(o.s==="*"){msg("Escolha o serviço antes de marcar (Escavação, Forma, Armação…). Com “Todos” nada é marcado, para não marcar forma ou concreto junto com a armação.",true);render();return}var sv=pjSv(pc).indexOf(o.s)>=0?[o.s]:[];if(!sv.length){msg(pc.nm+" não tem o serviço “"+svN(o.s)[1]+"”.",true);render();return}o.sel=id;saveV();pjToggle(id,sv);render();return}
  o.sel=o.sel===id?null:id;saveV();render()}
 function pjSide(){var o=V.pj,pc=o.sel&&pjBuild().M[o.sel];
- if(!pc)return'<h3>Detalhes da peça</h3><p class="nt">Clique numa sapata, pilar ou parede para ver as quantidades de cada serviço e marcar o que foi executado.</p><div class="lg" style="margin-top:4px"><span><i style="background:'+PJC.ok+'"></i>Executado</span><span><i style="background:'+PJC.part+'"></i>Em parte</span><span><i style="background:'+PJC.pend+'"></i>A executar</span><span><i style="background:'+PJC.nd+'"></i>Sem o serviço</span></div>';
- var h="<h3>"+E(pc.nm)+'</h3><p class="nt">'+E(pc.dim)+"</p>"+(pc.nt?'<div class="av">'+E(pc.nt)+"</div>":"");
+ if(!pc)return'<h3>Detalhes da peça</h3><p class="nt">Clique numa sapata, arranque, pilar ou parede para ver as quantidades de cada serviço e marcar o que foi executado.</p><div class="lg" style="margin-top:4px"><span><i style="background:'+PJC.ok+'"></i>Executado</span><span><i style="background:'+PJC.part+'"></i>Em parte</span><span><i style="background:'+PJC.pend+'"></i>A executar</span><span><i style="background:'+PJC.nd+'"></i>Sem o serviço</span></div>';
+ var h="<h3>"+E(pc.nm)+'</h3><p class="nt">'+E(pc.dim)+"</p>"+(pc.t==="S"||pc.t==="A"?'<p class="nt" style="margin-top:-4px"><button type="button" class="lk" data-pkg="'+(pc.t==="S"?pc.ar:pc.s)+'">'+(pc.t==="S"?"Ver o arranque "+pc.ar:"Ver a sapata "+pc.s)+"</button></p>":"")+(pc.nt?'<div class="av">'+E(pc.nt)+"</div>":"");
  h+='<div class="tw"><table><thead><tr><th>Serviço</th><th class="r">Qtd</th><th>Executado</th></tr></thead><tbody>'+pjSv(pc).map(function(s){var n=svN(s),m=pjMk(pc.id,s);
   return"<tr><td>"+n[1]+'</td><td class="r">'+fm(pc.q[s],s==="arm"?1:2)+" "+n[2]+"</td><td>"+(m?'<span class="ch ok">'+br(m.d)+"</span>"+(m.e?"<br><small>"+E(empN(m.e)||"empreiteiro removido")+"</small>":"<br><small>sem empreiteiro</small>")+(CANW?' <button type="button" class="lk" data-pku="'+s+'">desmarcar</button>':""):(CANW?'<button type="button" class="g sm" data-pkm="'+s+'">Marcar</button>':"–"))+"</td></tr>"}).join("")+"</tbody></table></div>";
  if(CANW)h+='<div class="gp" style="justify-content:flex-start;margin-top:12px"><button type="button" class="sm" data-pka="1">Marcar todos</button><button type="button" class="g sm" data-pkx="1">Limpar</button><button type="button" class="g sm" data-pkc="1">Fechar</button></div><p class="nt" style="margin-top:10px">Usa a data ('+br(o.d||today())+") e o empreiteiro ("+E(empN(o.e)||"nenhum")+") escolhidos acima.</p>";
@@ -793,6 +1054,7 @@ function pjSideWire(){var el=document.getElementById("pjside"),id=V.pj.sel;if(!e
  el.querySelectorAll("[data-pku]").forEach(function(b){b.onclick=function(){pjToggle(id,[b.dataset.pku],false);render()}});
  el.querySelectorAll("[data-pka]").forEach(function(b){b.onclick=function(){pjToggle(id,pjSv(pjBuild().M[id]),true);render()}});
  el.querySelectorAll("[data-pkx]").forEach(function(b){b.onclick=function(){pjToggle(id,pjSv(pjBuild().M[id]),false);render()}});
+ el.querySelectorAll("[data-pkg]").forEach(function(b){b.onclick=function(){V.pj.sel=b.dataset.pkg;saveV();render()}});
  el.querySelectorAll("[data-pkc]").forEach(function(b){b.onclick=function(){V.pj.sel=null;saveV();render()}})}
 
 /* ---------- planta (SVG) ---------- */
@@ -803,10 +1065,11 @@ function p2Draw(el){var B=pjBuild(),ly=V.pj.ly,ln=function(a,c,w,da){return a.ma
  s+='<g opacity=".9">'+ln(PGBG.a,"#c6c6c6",1,"8 4")+ln(PGBG.g,"#c6c6c6",1)+ln(PGBG.d,"#d8d8d8",1)+ln(PGBG.s,"#c6c6c6",1)+ln(PGBG.w,"#8d8d8d",1.2)+ln(PGBG.c,"#8d8d8d",1)+"</g>";
  var rect=function(id,x0,y0,x1,y1,f,sw){return'<rect data-pc="'+id+'" x="'+x0+'" y="'+(-y1)+'" width="'+(x1-x0)+'" height="'+(y1-y0)+'" fill="'+f+'" stroke="#161616" stroke-width="'+(sw||1)+'" vector-effect="non-scaling-stroke" style="cursor:pointer"><title>'+id+"</title></rect>"};
  B.L.forEach(function(pc){if(pc.t==="S")s+=rect(pc.id,pc.r[0],pc.r[1],pc.r[2],pc.r[3],pjCol(pc),V.pj.sel===pc.id?3:1)});
+ B.L.forEach(function(pc){if(pc.t==="A"){var p=pc.p,m=10;s+=rect(pc.id,p[1]-p[3]/2-m,p[2]-p[4]/2-m,p[1]+p[3]/2+m,p[2]+p[4]/2+m,pjCol(pc),V.pj.sel===pc.id?3:1)}});
  B.L.forEach(function(pc){if(pc.t==="W"){var w=pc.w;s+=rect(pc.id,w[3],w[4],w[5],w[6],pjCol(pc),V.pj.sel===pc.id?3:1)}});
  B.L.forEach(function(pc){if(pc.t==="P"){var p=pc.p,d=PJX[pc.id];if(d)s+='<line x1="'+p[1]+'" y1="'+(-p[2])+'" x2="'+(p[1]+d[0]*(p[3]/2+150))+'" y2="'+(-(p[2]+d[1]*(p[4]/2+150)))+'" stroke="#da1e28" stroke-width="1.5" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>';
   s+=rect(pc.id,p[1]-p[3]/2,p[2]-p[4]/2,p[1]+p[3]/2,p[2]+p[4]/2,pjCol(pc),V.pj.sel===pc.id?3:1.5)}});
- B.L.forEach(function(pc){if(pc.t==="P"){var p=pc.p,dx=p[1]>3000?-70:60;s+='<text x="'+(p[1]+dx)+'" y="'+(-p[2]-40)+'" font-size="34" fill="currentColor" text-anchor="middle" style="pointer-events:none;font-family:var(--fm)">'+pc.id+"</text>"}});
+ B.L.forEach(function(pc){if(pc.t==="P"||(pc.t==="A"&&pc.p[6])){var p=pc.p,dx=p[1]>3000?-70:60,dy=pc.t==="A"?80:-40;s+='<text x="'+(p[1]+dx)+'" y="'+(-p[2]+dy)+'" font-size="34" fill="currentColor" text-anchor="middle" style="pointer-events:none;font-family:var(--fm)">'+(pc.t==="A"?pc.p[0]:pc.id)+"</text>"}});
  var gl={PAR2:[560,1800],PAR1:[1650,1030],PAR3:[3470,2000]};Object.keys(gl).forEach(function(k){s+='<text x="'+gl[k][0]+'" y="'+(-gl[k][1])+'" font-size="30" fill="var(--mute)" text-anchor="middle" style="pointer-events:none">'+k+"</text>"});
  s+="</svg>";
  el.innerHTML='<div class="p2w">'+s+'<div class="zm"><button type="button" data-z="in" aria-label="Aproximar">+</button><button type="button" data-z="out" aria-label="Afastar">−</button><button type="button" data-z="fit" aria-label="Ver planta inteira">⤢</button></div></div>';
@@ -840,7 +1103,8 @@ function p3Init(){var B=pjBuild(),x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;B.L.forEach(func
  var O=new THREE.OrbitControls(C,cv);O.screenSpacePanning=true;O.addEventListener("change",p3Draw);P3.R=R;P3.S=S;P3.C=C;P3.O=O;
  var box=function(a,b,c,d,z0,z1,id,k){var g=new THREE.BoxGeometry((c-a)/100,(z1-z0)/100,(d-b)/100),m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:0xa8a8a8,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}));
   m.position.set((a+c)/200-cx,(z0+z1)/200,-((b+d)/200-cy));m.userData={id:id,k:k};var e=new THREE.LineSegments(new THREE.EdgesGeometry(g),new THREE.LineBasicMaterial({color:0x393939,transparent:true,opacity:.55}));m.add(e);S.add(m);P3.ms.push(m);return m};
- B.L.forEach(function(pc){if(pc.t==="S"){var r=pc.r,p=pc.p,z=-350+pc.h;box(r[0],r[1],r[2],r[3],-350,z,pc.id,"S");box(p[1]-p[3]/2,p[2]-p[4]/2,p[1]+p[3]/2,p[2]+p[4]/2,z,-200,pc.id,"A")}
+ B.L.forEach(function(pc){if(pc.t==="S"){var r=pc.r,p=pc.p,z=-350+pc.h;box(r[0],r[1],r[2],r[3],-350,z,pc.id,"S")}
+  else if(pc.t==="A"){var p=pc.p;box(p[1]-p[3]/2,p[2]-p[4]/2,p[1]+p[3]/2,p[2]+p[4]/2,pc.z0,-200,pc.id,"A")}
   else if(pc.t==="P"){var q=pc.p,d=PJX[pc.id];box(q[1]-q[3]/2,q[2]-q[4]/2,q[1]+q[3]/2,q[2]+q[4]/2,-200,0,pc.id,"P");
    if(d){var sx=q[1]+d[0]*q[3]/2,sy=q[2]+d[1]*q[4]/2,ex=sx+d[0]*150,ey=sy+d[1]*150;box(Math.min(sx,ex)-(d[0]?0:6),Math.min(sy,ey)-(d[1]?0:6),Math.max(sx,ex)+(d[0]?0:6),Math.max(sy,ey)+(d[1]?0:6),-190,-178,pc.id,"X")}}
   else{var w=pc.w;box(w[3],w[4],w[5],w[6],-200,0,pc.id,"W")}});
@@ -863,7 +1127,7 @@ function p3Color(){if(P3.st!=="ready")return;var M=pjBuild().M,ly=V.pj.ly,dk=mat
  P3.bld.visible=P3.bll.visible=!!ly.B;P3.R.setClearColor(dk?0x262626:0xffffff);p3Size();p3Draw()}
 
 /* ---------- aba Medição ---------- */
-var PJSTD=[["S","esc","Escavação de sapatas"],["S","frm","Forma de sapatas e arranques"],["S","arm","Armação de sapatas e arranques"],["S","cnc","Concretagem de sapatas e arranques"],["S","rea","Reaterro de sapatas"],
+var PJSTD=[["S","esc","Escavação de sapatas"],["S","arm","Armação de sapatas"],["A","arm","Armação de arranques"],["A","frm","Forma de arranques"],["S","cnc","Concretagem de sapatas"],["A","cnc","Concretagem de arranques"],["S","rea","Reaterro de sapatas"],
  ["P","frm","Forma de pilares"],["P","arm","Armação de pilares e esperas"],["P","cnc","Concretagem de pilares"],["W","frm","Forma das paredes de contenção"],["W","arm","Armação das paredes de contenção"],["W","cnc","Concretagem das paredes de contenção"]];
 function mdEmp(){var o=V.md;for(var i=0;i<U.emp.length;i++)if(U.emp[i].id===o.e)return U.emp[i];return U.emp[0]||null}
 function mdQo(it){if(!it.lk)return+it.qo||0;var t=0;pjBuild().L.forEach(function(pc){if(it.lk.t==="*"||pc.t===it.lk.t)t+=pc.q[it.lk.s]||0});return t}
@@ -1254,7 +1518,7 @@ function mvMerge(arr){var cur={},n=0,u=0;(U.mv||[]).forEach(function(m){cur[m.id
  Cada projeto tem as revisões recebidas em ordem; "vig" é a REV que o painel usa.
  Revisão nova = nova entrada em revs (nunca sobrescrever) e vig apontando para ela.
  rs (resumo das pranchas): [prancha, conteúdo, aço CA50 kg, aço CA60 kg, concreto m³, fôrma m²] — null = a prancha não traz. */
-var PRJ=[{id:"arrimo",nm:"Arrimo (contenção)",dsc:"Estrutural",aut:"Estrut Proteção e Projetos · Eng. Civil Gervânio Machado",pst:"Projetos\\Arrimo",vig:1,
+var PRJ=[{id:"arrimo",nm:"Arrimo (contenção)",dsc:"Estrutural",aut:"Estrut Proteção e Projetos · Eng. Civil Gervânio Machado",pst:"Projetos\\Arrimo",vig:2,
  /* dados técnicos das pranchas (iguais na REV 0 e na REV 1): [item, valor, detalhe, fonte] */
  dt:[["fck","30 MPa","concreto C30 · 300 kgf/cm²","carimbo de todas as pranchas (Dados técnicos) e CONT-02"],["Aço","CA-50 e CA-60","CA-50: Ø 6,3 a 16,0 · CA-60: Ø 5,0","resumo do aço das CONT-03 a 06"],["Solo sob as sapatas","> 1,70 kgf/cm²","capacidade de suporte · S1: > 5,00 kgf/cm²","notas das CONT-03 e 04"],["Reaterro sobre as sapatas","> 1.600 kgf/m³","solo compactado, peso específico","notas das CONT-03 e 04"],["Níveis (cm)","−350 · −200 · 0","fundo das sapatas · escavação · meio-fio","CONT-01 a 05"]],
  rs:[["CONT-01","Locação · paredes e sapatas",null,null,null,null],["CONT-02","Formas · escavação e meio-fio",null,null,null,null],["CONT-03","Sapatas 01/02",673.2,27,11.64,40.51],["CONT-04","Sapatas 02/02",727.9,19.8,15.38,33.28],["CONT-05","Pilares da contenção",420.8,57.1,2.55,33.2],["CONT-06","Paredes PAR1, PAR2 e PAR3",1565.2,0,15.49,189.93]],
@@ -1265,13 +1529,25 @@ var PRJ=[{id:"arrimo",nm:"Arrimo (contenção)",dsc:"Estrutural",aut:"Estrut Pro
    mud:["Prancha nova CONT-06: armadura das paredes PAR1, PAR2 e PAR3 e do canto PAR1–PAR2. 1.565,2 kg de aço CA-50 (Ø10,0: 1.286,4 m, 793,1 kg; Ø12,5: 801,5 m, 772,1 kg), concreto C30 15,49 m³ e fôrma 189,93 m².",
     "CONT-01 a CONT-05: conteúdo igual ao da REV 0. Mudaram só a linha de revisão no carimbo e a numeração das pranchas (1/6 a 5/6). Tabelas de aço, volumes, fôrmas, cargas e locação conferidos um a um.",
     "Sem DXF nesta revisão: a planta e o 3D continuam com a geometria da REV 0, que não mudou."],
-   uso:[["Levantamento","as 10 posições de aço da CONT-06 entram na compra por bitola, no destino “Parede” e no arame recozido."],["Projeto 3D","cada painel de parede recebe aço, fôrma e concreto da CONT-06, divididos pelo comprimento dos painéis (o canto PAR1–PAR2 vai metade para cada grupo)."],["Medição","serviço novo “Armação das paredes de contenção”; fôrma e concretagem das paredes passam a usar os totais da prancha."]]}]}];
+   uso:[["Levantamento","as 10 posições de aço da CONT-06 entram na compra por bitola, no destino “Parede” e no arame recozido."],["Projeto 3D","cada painel de parede recebe aço, fôrma e concreto da CONT-06, divididos pelo comprimento dos painéis (o canto PAR1–PAR2 vai metade para cada grupo)."],["Medição","serviço novo “Armação das paredes de contenção”; fôrma e concretagem das paredes passam a usar os totais da prancha."]]},
+  {r:2,d:"2026-12-10",rc:"2026-12-13",res:"Sai a S29 e entra a SF1 (pilar PF1) · viga VII 20x40 no −200",pr:["CONT-01","CONT-02","CONT-03","CONT-04","CONT-05","CONT-06"],dxf:0,
+   rs:[["CONT-01","Locação · paredes e sapatas",null,null,null,null],["CONT-02","Formas · escavação e meio-fio · viga VII",null,null,null,null],["CONT-03","Sapatas 01/02",644.1,27,11.13,39.3],["CONT-04","Sapatas 02/02",727.9,19.8,15.38,33.28],["CONT-05","Pilares da contenção",420.8,57.1,2.55,33.2],["CONT-06","Paredes PAR1, PAR2 e PAR3",1565.2,0,15.49,189.93]],
+   mud:["Reemitidas CONT-01, 02 e 03 (R2, 10/12/2026). CONT-04, 05 e 06 continuam as da REV 1.","CONT-03: sai a sapata S29 (100 × 170 × 50, posições N28 a N32) e entra a SF1 (110 × 100 × 30, df 150) com o pilar PF1 30×30, 69 cm para dentro do P29. PF1 morre no −200: só tem arranque. Posições novas N39 a N43 (Ø5,0 18 un., Ø10,0 13 un., Ø12,5 4 un.). Resumo da prancha: CA-50 644,1 kg (era 673,2), CA-60 27,0 kg, C30 11,13 m³ (era 11,64), fôrma 39,30 m² (era 40,51).","CONT-02: viga nova VII 20x40 no −200, ligando P29 → PF1 → P22 → P16 → V4 → P3. O P29 passa a nascer no −200 sobre ela. A prancha não traz tabela de aço da viga: as 10 posições (≈126,5 kg) foram lidas dos rótulos do desenho. Esperas para viga 20x40: 12 pontos (eram 13; o P29 saiu da lista).","Conferir com o projetista: a tabela de fundações da CONT-01 R2 ainda lista a S29 (100 × 170 × 50) e não lista a SF1/PF1; o rótulo da N7 da VII (“2c”) deixa a quantidade em dúvida; a VII não tem volume de concreto nem área de fôrma na prancha."],
+   uso:[["Projeto 3D","a S29 some; entram a SF1 e o arranque AF1 (PF1). O P29 vira pilar que nasce no −200. Sapata e arranque passam a ser peças separadas (sapata sem fôrma)."],["Levantamento","posições da SF1 e da viga VII (destino “Viga VII”) e 48 barras de espera no lugar de 52. A REV 0/1 continua consultável no seletor de revisão."],["Cronograma contenção","quantidades de sapatas e arranques recalculadas com a SF1."]]},
+]},
+ {id:"fund",nm:"Fundação (blocos sobre estacas)",dsc:"Estrutural · 26018-EST-PE-001 a 009",aut:"Eng. Civil Gervânio Machado",pst:"Projetos\\02 - Fundação",vig:0,
+  dt:[["Estacas","88 × C40","15 blocos · 2 a 9 estacas por bloco","FUN-001 (tabela de cargas e locação)"],["Aço por estaca","44,4 kg","N1 60 Ø6.3 × 126 (c/12) · N2 6 Ø10.0 × 700","FUN-001 (1 estaca)"],["Concreto","C30","blocos e vigas de cintamento","resumos das FUN-002 a 009"],["Arrasamento (ca)","−295 a −435 cm","varia por bloco","FUN-001"]],
+  rs:[["FUN-001","Locação das estacas · aço de 1 estaca × 88",3907.2,0,null,null],["FUN-002","Blocos B16 e B21",729.1,77.6,9.71,19.69],["FUN-003","Blocos B17 e B24",662.4,61,10.22,20.29],["FUN-004","Blocos B13, B14 e B23",645.8,99,10.74,26.19],["FUN-005","Blocos B2 e B6",568.2,78.3,6.25,15.88],["FUN-006","Blocos B3 e B22",315,50.8,6.61,16.27],["FUN-007","Blocos B4, B5, B8 e B9",303.6,77.9,5.4,30.36],["FUN-008","Forma da fundação",null,null,null,null],["FUN-009","Vigas de cintamento VC1 a VC15",860.2,140.2,11.14,138.61]],
+  revs:[{r:0,d:"2026-12-11",rc:"2026-12-13",res:"Fundação: emissão inicial (R00)",pr:["FUN-001","FUN-002","FUN-003","FUN-004","FUN-005","FUN-006","FUN-007","FUN-008","FUN-009"],dxf:0,
+   mud:["Blocos sobre estacas C40: 15 blocos (B2, B3, B4, B5, B6, B8, B9, B13, B14, B16, B17, B21, B22, B23, B24) com 88 estacas, e 15 vigas de cintamento (VC1 a VC15).","Blocos + vigas: CA-50 4.084,3 kg, CA-60 584,8 kg, C30 60,07 m³, fôrma 267,29 m². Estacas: 88 × 44,4 kg = 3.907,2 kg CA-50 (o resumo da FUN-001 é de 1 estaca).","Não constam: comprimento das estacas, concreto das estacas e lastro. FUN-007: N25 e N33 têm C=VAR: comprimento médio tirado do resumo da prancha."],
+   uso:[["Levantamento","aba Aço e compra, frente “Fundação” ou “Arrimo + fundação”: compra por bitola, plano de corte em varas de 12 m e arame."]]}]}];
 function prjDT(id){var p=prjOf(id);if(!p||!p.dt)return"";return'<div class="dtx" role="list" aria-label="Dados técnicos do projeto">'+p.dt.map(function(d){return'<div role="listitem" title="'+E(d[3])+'"><span>'+E(d[0])+"</span><b>"+E(d[1])+"</b><small>"+E(d[2])+"</small></div>"}).join("")+"</div>"}
 function prjOf(id){for(var i=0;i<PRJ.length;i++)if(PRJ[i].id===id)return PRJ[i];return null}
+function prjRs(p,v){return(v&&v.rs)||p.rs}
 function prjRev(p,r){r=r==null?p.vig:r;for(var i=0;i<p.revs.length;i++)if(p.revs[i].r===r)return p.revs[i];return null}
 function revBadge(id){var p=prjOf(id),v=p&&prjRev(p);return v?'<span class="rvb" title="Revisão do projeto usada nesta aba">'+E(p.nm.split(" (")[0])+" REV "+v.r+" · "+br(v.d)+"</span>":""}
 function prjs(el){if(!V.pr)V.pr={};var h='<div class="wrap"><div class="dh-hd"><h2>Projetos</h2><span>Revisões em vigor no painel · '+PRJ.length+(PRJ.length===1?" projeto":" projetos")+"</span></div>"+takeMsg();
- PRJ.forEach(function(p){var v=prjRev(p),pv=prjRev(p,v.r-1),T={a:0,b:0,c:0,f:0};p.rs.forEach(function(x){T.a+=x[2]||0;T.b+=x[3]||0;T.c+=x[4]||0;T.f+=x[5]||0});
+ PRJ.forEach(function(p){var v=prjRev(p),pv=prjRev(p,v.r-1),T={a:0,b:0,c:0,f:0};prjRs(p,v).forEach(function(x){T.a+=x[2]||0;T.b+=x[3]||0;T.c+=x[4]||0;T.f+=x[5]||0});
   var kc=function(val,l,s){return"<div><span>"+l+"</span><b>"+val+"</b><small>"+s+"</small></div>"};
   h+='<div class="p"><div class="gp" style="justify-content:space-between;align-items:flex-start;flex-wrap:wrap;margin-bottom:14px"><div><h3 style="margin:0 0 4px">'+E(p.nm)+'</h3><p class="nt" style="margin:0">'+E(p.dsc)+" · "+E(p.aut)+" · pasta "+E(p.pst)+"</p></div>"+revBadge(p.id)+"</div>";
   h+='<div class="k prk">'+kc("REV "+v.r,"Em vigor no painel","emitida em "+br(v.d)+" · recebida em "+br(v.rc))+kc(fm(v.pr.length),"Pranchas",v.pr[0]+" a "+v.pr[v.pr.length-1])+kc(fm(T.a+T.b,1)+" kg","Aço do projeto","CA-50 "+fm(T.a,1)+" kg · CA-60 "+fm(T.b,1)+" kg")+kc(fm(T.c,2)+" m³","Concreto C30","fôrma "+fm(T.f,2)+" m²")+"</div>";
@@ -1279,7 +1555,7 @@ function prjs(el){if(!V.pr)V.pr={};var h='<div class="wrap"><div class="dh-hd"><
   h+='<div class="g2 prg" style="margin-top:20px"><div><h3>O que mudou na REV '+v.r+(pv?" (em relação à REV "+pv.r+")":"")+"</h3><p class=\"nt\"><b>"+E(v.res)+"</b></p><ul class=\"nt\" style=\"padding-left:18px\">"+v.mud.map(function(m){return"<li>"+E(m)+"</li>"}).join("")+"</ul>"
    +(v.uso?'<h3 style="margin-top:18px">Onde o painel usa a REV '+v.r+'</h3><div class="tw"><table><tbody>'+v.uso.map(function(u){return"<tr><td><b>"+E(u[0])+"</b></td><td>"+E(u[1])+"</td></tr>"}).join("")+"</tbody></table></div>":"")+"</div>";
   h+='<div><h3>Pranchas da REV '+v.r+'</h3><div class="tw"><table><thead><tr><th>Prancha</th><th>Conteúdo</th><th class="r">Aço (kg)</th><th class="r">Concreto (m³)</th><th class="r">Fôrma (m²)</th></tr></thead><tbody>'
-   +p.rs.filter(function(x){return v.pr.indexOf(x[0])>=0}).map(function(x){var nv=pv&&pv.pr.indexOf(x[0])<0;return"<tr><td><b>"+E(x[0])+"</b>"+(nv?' <span class="ch par">nova</span>':"")+"</td><td>"+E(x[1])+'</td><td class="r">'+(x[2]==null?"–":fm(x[2]+x[3],1))+'</td><td class="r">'+(x[4]==null?"–":fm(x[4],2))+'</td><td class="r">'+(x[5]==null?"–":fm(x[5],2))+"</td></tr>"}).join("")
+   +prjRs(p,v).filter(function(x){return v.pr.indexOf(x[0])>=0}).map(function(x){var nv=pv&&pv.pr.indexOf(x[0])<0;return"<tr><td><b>"+E(x[0])+"</b>"+(nv?' <span class="ch par">nova</span>':"")+"</td><td>"+E(x[1])+'</td><td class="r">'+(x[2]==null?"–":fm(x[2]+x[3],1))+'</td><td class="r">'+(x[4]==null?"–":fm(x[4],2))+'</td><td class="r">'+(x[5]==null?"–":fm(x[5],2))+"</td></tr>"}).join("")
    +'<tr><td colspan="2"><b>Total</b></td><td class="r"><b>'+fm(T.a+T.b,1)+'</b></td><td class="r"><b>'+fm(T.c,2)+'</b></td><td class="r"><b>'+fm(T.f,2)+"</b></td></tr></tbody></table></div>"
    +'<p class="nt" style="margin-top:8px">Valores do “Resumo do aço” e das notas de volume e fôrma de cada prancha.</p></div></div>';
   h+='<h3 style="margin-top:20px">Histórico de revisões</h3><div class="tw"><table><thead><tr><th>REV</th><th>Emissão</th><th>Recebida</th><th>Resumo</th><th>Pranchas</th><th>DXF</th></tr></thead><tbody>'
@@ -1289,7 +1565,7 @@ function prjs(el){if(!V.pr)V.pr={};var h='<div class="wrap"><div class="dh-hd"><
 /* ===================== Levantamento: fôrma e concreto por etapa, pranchas por REV e memórias =====================
  Medidas oficiais do Arrimo (Estrut). Sapatas: tabela da CONT-01 — [sapata, pilar, prancha, a, b (seção do arranque/pilar, cm), B, H, h0, df (cm)].
  As sapatas são blocos retos (h0 = h1); fundo em −350, arranque do topo da sapata até −200 (altura = df − h0). */
-var LSAP=[["S1","P1","CONT-03",25,50,90,200,50,150],["S11","P11","CONT-03",30,30,110,235,70,150],["S26","P26","CONT-03",30,30,255,100,75,150],["S27","P27","CONT-03",30,30,100,235,70,150],["S28","P28","CONT-03",30,30,100,225,65,150],["S29","P29","CONT-03",30,30,100,170,50,150],["S30","P30","CONT-03",30,30,100,235,70,150],["S31","P31","CONT-03",30,30,100,165,45,150],
+var LSAP=[["S1","P1","CONT-03",25,50,90,200,50,150],["S11","P11","CONT-03",30,30,110,235,70,150],["S26","P26","CONT-03",30,30,255,100,75,150],["S27","P27","CONT-03",30,30,100,235,70,150],["S28","P28","CONT-03",30,30,100,225,65,150],["S29","P29","CONT-03",30,30,100,170,50,150,[0,1]],["SF1","PF1","CONT-03",30,30,110,100,30,150,[2,99]],["S30","P30","CONT-03",30,30,100,235,70,150],["S31","P31","CONT-03",30,30,100,165,45,150],
  ["S10","P10","CONT-04",30,30,150,175,50,150],["S12","P12","CONT-04",25,60,280,300,85,150],["S18","P18","CONT-04",30,30,205,150,60,150],["S19","P19","CONT-04",30,30,110,245,75,150],["S20","P20","CONT-04",20,50,200,220,60,150]];
 /* pilares do arrimo, −200 → 0 (2,00 m): os 13 detalhados na CONT-05 e os 3 que nascem no −200 sobre a PAR3 (CONT-02, sem detalhe) */
 var LPIL=[["P1",25,50],["P10",30,30],["P11",30,30],["P12",25,60],["P18",30,30],["P19",30,30],["P20",20,50],["P26",30,30],["P27",30,30],["P28",30,30],["P29",30,30],["P30",30,30],["P31",30,30]],LNAS=[["P7",35,35],["P15",30,30],["P25",35,35]],LHP=2,LEP=0.17;
@@ -1298,15 +1574,15 @@ function levR(){var p=prjOf("arrimo"),r=V.lv&&V.lv.r!=null?+V.lv.r:p.vig;return 
 function levPr(){return levR().pr}
 function f2(n){return fm(n+1e-9,2)}
 function levFC(){var v=levR(),C6=v.pr.indexOf("CONT-06")>=0,o={sap:[],arr:[],pil:[],nas:[],par:[],c6:null};
- LSAP.forEach(function(s){var a=s[3]/100,b=s[4]/100,B=s[5]/100,H=s[6]/100,h=s[7]/100,ha=s[8]/100-h;
+ LSAP.forEach(function(s){if(s[9]&&(v.r<s[9][0]||v.r>s[9][1]))return;var a=s[3]/100,b=s[4]/100,B=s[5]/100,H=s[6]/100,h=s[7]/100,ha=s[8]/100-h;
   o.sap.push({id:s[0],p:s[1],pr:s[2],B:B,H:H,h:h,f:2*(B+H)*h,c:B*H*h});o.arr.push({id:s[0],p:s[1],pr:s[2],a:a,b:b,h:ha,f:2*(a+b)*ha,c:a*b*ha})});
- var nat=function(x,y){return+x.id.slice(1)-+y.id.slice(1)};o.sap.sort(nat);o.arr.sort(nat);
+ var nat=function(x,y){var k=function(i){return/^SF/.test(i)?29.5:+i.slice(1)};return k(x.id)-k(y.id)};o.sap.sort(nat);o.arr.sort(nat);
  LPIL.forEach(function(p){var a=p[1]/100,b=p[2]/100;o.pil.push({id:p[0],a:a,b:b,f:2*(a+b)*LHP,c:a*b*LHP})});
  LNAS.forEach(function(p){var a=p[1]/100,b=p[2]/100;o.nas.push({id:p[0],a:a,b:b,f:2*(a+b)*LHP,c:a*b*LHP})});
  var LT=0;PJW.forEach(function(w,i){var L=Math.max(w[5]-w[3],w[6]-w[4])/100;LT+=L;o.par.push({id:"W"+(i+1),g:w[0],ab:w[1]+"–"+w[2],L:L,f:2*L*LHP,c:L*LEP*LHP})});
- if(C6){var r6=prjOf("arrimo").rs.filter(function(x){return x[0]==="CONT-06"})[0];o.c6={f:r6[5],c:r6[4]};o.par.forEach(function(x){x.fa=r6[5]*x.L/LT;x.ca=r6[4]*x.L/LT})}
+ if(C6){var r6=prjRs(prjOf("arrimo"),v).filter(function(x){return x[0]==="CONT-06"})[0];o.c6={f:r6[5],c:r6[4]};o.par.forEach(function(x){x.fa=r6[5]*x.L/LT;x.ca=r6[4]*x.L/LT})}
  var S=function(a,k){return a.reduce(function(t,x){return t+(x[k]||0)},0)};o.S=S;o.LT=LT;return o}
-function levKg(dests){var pr=levPr();return ACO.filter(function(r){return pr.indexOf(r[0])>=0&&dests.indexOf(r[6])>=0}).reduce(function(t,r){return t+r[4]*r[5]/100*AKG[r[3]]},0)}
+function levKg(dests){var pr=levPr(),rv=levR().r;return ACO.filter(function(r){return pr.indexOf(r[0])>=0&&dests.indexOf(r[6])>=0&&aIn(r,rv)}).reduce(function(t,r){return t+r[4]*r[5]/100*AKG[r[3]]},0)}
 function levHead(){var p=prjOf("arrimo"),v=levR(),w=V.lv.v||"sap";
  return'<div class="dh-hd"><h2>Levantamento</h2><span>Arrimo (contenção) · '+revBadge("arrimo")+(v.r!==p.vig?' · <b style="color:var(--bad)">vendo a REV '+v.r+" (fora de vigor)</b>":"")+"</span></div>"
   +'<div class="fm"><div><div class="lb">Revisão do projeto</div><div class="seg">'+p.revs.slice().reverse().map(function(x){return'<button type="button" data-lr="'+x.r+'" aria-pressed="'+(x.r===v.r)+'">REV '+x.r+(x.r===p.vig?" · em vigor":"")+"</button>"}).join("")+"</div></div>"
@@ -1332,7 +1608,7 @@ function levEtapa(el){var o=levFC(),S=o.S,v=levR(),p=prjOf("arrimo"),pv=prjRev(p
  h+='<div class="k">'+kc(f2(sF+aF+pF+nF+wF)+" m²","Fôrma total","sapatas, arranques e arrimo")+kc(f2(sC+aC+pC+nC+wC)+" m³","Concreto C30 total","fck 30 MPa")+kc(f2(sC+aC)+" m³","Fundação","sapatas + arranques · "+f2(sF+aF)+" m²")+kc(f2(pC+nC+wC)+" m³","Arrimo","pilares + paredes · "+f2(pF+nF+wF)+" m²")+"</div>";
  var R=[[{t:"Sapatas"},"13 sapatas",levN(sF,2),levN(sC,3),levN(kS,1),{t:"CONT-01 (medidas) · CONT-03 e 04"}],
   [{t:"Arranques"},"13 arranques",levN(aF,2),levN(aC,3),levN(kA,1),{t:"do topo da sapata ao −200"}],
-  [{h:"<b>Subtotal fundação</b>",t:"Subtotal fundação"},"",levN(sF+aF,2),levN(sC+aC,3),levN(kS+kA,1),{h:"Pranchas CONT-03+04: 73,79 m² e 27,02 m³ "+levOk(sF+aF,73.79,2)+" "+levOk(sC+aC,27.02,2),t:"Pranchas CONT-03+04: 73,79 m² e 27,02 m³"}],
+  [{h:"<b>Subtotal fundação</b>",t:"Subtotal fundação"},"",levN(sF+aF,2),levN(sC+aC,3),levN(kS+kA,1),(function(){var rs=prjRs(p,v),g=function(id){return rs.filter(function(x){return x[0]===id})[0]},pf=g("CONT-03")[5]+g("CONT-04")[5],pc=g("CONT-03")[4]+g("CONT-04")[4],tx="Pranchas CONT-03+04: "+f2(pf)+" m² e "+f2(pc)+" m³";return{h:tx+" "+levOk(sF+aF,pf,2)+" "+levOk(sC+aC,pc,2)+(v.r>=2?" <small>(diferença de arredondamento das pranchas)</small>":""),t:tx}})()],
   [{t:"Arrimo · pilares"},"13 pilares (CONT-05)",levN(pF,2),levN(pC,3),levN(kP,1),{h:"CONT-05: 33,2 m² e 2,55 m³ "+levOk(pF,33.2,1)+" · aço inclui as esperas p/ viga 20x40",t:"CONT-05: 33,2 m² e 2,55 m³; aço inclui as esperas p/ viga 20x40"}],
   [{t:"Arrimo · pilares que nascem"},"P7, P15 e P25",levN(nF,2),levN(nC,3),{t:"–",r:1},{h:'<span class="ch par">conferir</span> nascem no −200 sobre a PAR3 (CONT-02); nenhuma prancha detalha nem soma',t:"conferir: nascem no −200 sobre a PAR3 (CONT-02); nenhuma prancha detalha nem soma"}],
   [{t:"Arrimo · paredes"},"PAR1, PAR2, PAR3 · e = 17 cm",levN(wF,2),levN(wC,3),C6?levN(kW,1):{t:"–",r:1},C6?{h:"Valor da CONT-06 (adotado). A geometria entre pilares dá "+f2(gF)+" m² e "+f2(gC)+" m³ — ver memória",t:"Valor da CONT-06 (adotado); geometria entre pilares: "+f2(gF)+" m² e "+f2(gC)+" m³"}:{t:"Geometria entre pilares (a REV "+v.r+" não detalha as paredes)"}],
@@ -1385,8 +1661,8 @@ function levAcoP(pid){var re=new RegExp("(^|\\s)"+pid+"(\\s|$)"),o={k:0,L:[]};
 function levSap(el){var o=levFC(),v=levR(),sel=V.lv.s||"",A={},P={},R=[],T=[0,0,0,0,0,0,0,0,0];o.arr.forEach(function(x){A[x.id]=x});o.pil.forEach(function(x){P[x.id]=x});
  var h='<div class="wrap">'+levHead()+takeMsg();
  h+='<div class="fm"><div><div class="lb">Localizar sapata</div><div class="seg">'+[""].concat(o.sap.map(function(s){return s.id})).map(function(id){return'<button type="button" data-lss="'+id+'" aria-pressed="'+(sel===id)+'">'+(id||"Todas")+"</button>"}).join("")+"</div></div></div>";
- o.sap.forEach(function(s){var a=A[s.id],p=P[s.p],ka=levAcoSA(s.id),kp=levAcoP(s.p),tf=s.f+a.f+p.f,tc=s.c+a.c+p.c,tk=ka.s+ka.a+kp.k;[s.f,s.c,ka.s,a.f,a.c,ka.a,p.f,p.c,kp.k].forEach(function(x,i){T[i]+=x});
-  R.push({s:s,a:a,p:p,ka:ka,kp:kp,row:[{h:'<button type="button" class="lk" data-lss="'+s.id+'">'+s.id+"</button>",t:s.id},s.p,s.pr,f2(s.B)+" × "+f2(s.H)+" × "+f2(s.h),levN(s.f,3),levN(s.c,3),levN(ka.s,1),f2(a.a)+" × "+f2(a.b)+" × "+f2(a.h),levN(a.f,3),levN(a.c,4),levN(ka.a,1),f2(p.a)+" × "+f2(p.b)+" × 2,00",levN(p.f,3),levN(p.c,3),levN(kp.k,1),levN(tf,3),levN(tc,3),levN(tk,1)]})});
+ o.sap.forEach(function(s){var a=A[s.id],p=P[s.p]||{id:s.p,a:0,b:0,f:0,c:0,morre:1},ka=levAcoSA(s.id),kp=levAcoP(s.p),tf=s.f+a.f+p.f,tc=s.c+a.c+p.c,tk=ka.s+ka.a+kp.k;[s.f,s.c,ka.s,a.f,a.c,ka.a,p.f,p.c,kp.k].forEach(function(x,i){T[i]+=x});
+  R.push({s:s,a:a,p:p,ka:ka,kp:kp,row:[{h:'<button type="button" class="lk" data-lss="'+s.id+'">'+s.id+"</button>",t:s.id},s.p,s.pr,f2(s.B)+" × "+f2(s.H)+" × "+f2(s.h),levN(s.f,3),levN(s.c,3),levN(ka.s,1),f2(a.a)+" × "+f2(a.b)+" × "+f2(a.h),levN(a.f,3),levN(a.c,4),levN(ka.a,1),(p.morre?s.p+" morre no −200":f2(p.a)+" × "+f2(p.b)+" × 2,00"),levN(p.f,3),levN(p.c,3),levN(kp.k,1),levN(tf,3),levN(tc,3),levN(tk,1)]})});
  var X=sel?R.filter(function(r){return r.s.id===sel})[0]:null;
  if(X){var s=X.s,a=X.a,p=X.p,li=function(L){return L.length?'<table style="margin-top:6px"><tbody>'+L.map(function(x){return"<tr><td>"+(x.n!==""?"N"+x.n:"")+"</td><td>Ø "+x.b.replace(".",",")+'</td><td class="r">'+fm(x.q,0)+" × "+x.c+' cm</td><td class="r">'+fm(x.kg,2)+" kg</td><td><small>"+E(x.d)+" · "+E(x.pr)+"</small></td></tr>"}).join("")+"</tbody></table>":""};
   var cx=function(t,fo,co,kg,L){return'<div class="p" style="padding:16px;background:var(--bg)"><h3 style="margin-bottom:8px">'+t+'</h3><p style="margin:0 0 4px">Fôrma = '+fo+'</p><p style="margin:0 0 4px">Concreto = '+co+'</p><p style="margin:0"><b>Aço = '+fm(kg,1)+" kg</b></p>"+li(L)+"</div>"};
@@ -2268,7 +2544,7 @@ function cmpPr(x){if(!x)return{p:null,t:"insumo removido",H:[]};var o=U.cp.ip[x.
  if(o.m==="m"){var q=0,v=0;H.forEach(function(h){q+=h.q;v+=h.q*h.p});return{p:v/q/f,t:"média ponderada de "+H.length+(H.length===1?" OC":" OCs"),H:H,m:"m"}}
  var h=H[H.length-1];return{p:h.p/f,t:"OC "+h.oc+" · "+br(h.d)+" · "+h.f,H:H,m:"u"}}
 /* proporção das bitolas no levantamento da REV vigente */
-function cmpMix(){var PRV=levPr(),K={},T=0;ACO.forEach(function(r){if(PRV.indexOf(r[0])<0)return;var kg=r[4]*r[5]/100*AKG[r[3]];K[r[3]]=(K[r[3]]||0)+kg;T+=kg});return{K:K,T:T}}
+function cmpMix(){var PRV=levPr(),K={},T=0;var rv=levR().r;ACO.forEach(function(r){if(PRV.indexOf(r[0])<0||!aIn(r,rv))return;var kg=r[4]*r[5]/100*AKG[r[3]];K[r[3]]=(K[r[3]]||0)+kg;T+=kg});return{K:K,T:T}}
 function cmpArmIt(){var M=cmpMix(),it=[];Object.keys(AKG).forEach(function(b){if(M.K[b])it.push({i:"kg:"+b,cf:+(M.K[b]/M.T).toFixed(6),rp:0,pd:0,ob:"Ø"+b.replace(".",",")+": "+fm(M.K[b],1)+" de "+fm(M.T,1)+" kg do levantamento"})});return it}
 function cmpSeed(){var arm=cmpArmIt();arm.push({i:"e:arame",cf:0,rp:0,pd:0,ob:"Informe o consumo de arame (kg por kg de aço)."});
  return[{id:cmpId("c"),nm:"Fôrma de madeirite plastificado",un:"m²",lk:{t:"*",s:"frm"},nu:1,it:[{i:"e:mad12p",cf:+(1/2.42).toFixed(6),rp:1,pd:0,ob:"1 chapa 2,20 × 1,10 m = 2,42 m². O consumo é dividido pelo nº de usos."}]},
@@ -2365,11 +2641,10 @@ function ctcCalc(){ctcFix();var P=plP(U.pl),B=plBuild(P),M=B.M,C=ctcCal(P),c=U.c
  var AD=[
   {id:"CE",nm:"Escavação das sapatas",mc:"m1",src:"CE",k:1,q:ctcQ(["S"],"esc"),u:"m³",ex:ctcEx(["S"],"esc")},
   {id:"CL",nm:"Lastro de concreto magro (5 cm)",mc:"m1",src:"CL",k:1,q:M.CL.p[0]?M.CL.p[0].q:0,u:M.CL.p[0]?M.CL.p[0].u:"",ex:null},
-  {id:"CSA",nm:"Armação das sapatas e arranques",mc:"m1",src:"CSA",k:1,q:ctcQ(["S"],"arm"),u:"kg",ex:ctcEx(["S"],"arm")},
-  {id:"CSF1",nm:"Fôrma das sapatas",mc:"m1",src:"CSF",k:shF,q:sq.sp.frm,u:"m²",ex:ctcEx(["S"],"frm","sp")},
-  {id:"CSC1",nm:"Concretagem das sapatas",mc:"m1",src:"CSC",k:shC,q:sq.sp.cnc,u:"m³",ex:ctcEx(["S"],"cnc","sp"),cc:1},
-  {id:"CSF2",nm:"Fôrma dos arranques",mc:"m2",src:"CSF",k:1-shF,q:sq.ar.frm,u:"m²",ex:ctcEx(["S"],"frm","ar")},
-  {id:"CSC2",nm:"Concretagem dos arranques",mc:"m2",src:"CSC",k:1-shC,q:sq.ar.cnc,u:"m³",ex:ctcEx(["S"],"cnc","ar"),cc:1},
+  {id:"CSA",nm:"Armação das sapatas e arranques",mc:"m1",src:"CSA",k:1,q:ctcQ(["S","A"],"arm"),u:"kg",ex:ctcEx(["S","A"],"arm")},
+  {id:"CSC1",nm:"Concretagem das sapatas",mc:"m1",src:"CSC",k:shC,q:sq.sp.cnc,u:"m³",ex:ctcEx(["S"],"cnc"),cc:1},
+  {id:"CSF2",nm:"Fôrma dos arranques",mc:"m2",src:"CSF",k:1-shF,q:sq.ar.frm,u:"m²",ex:ctcEx(["A"],"frm")},
+  {id:"CSC2",nm:"Concretagem dos arranques",mc:"m2",src:"CSC",k:1-shC,q:sq.ar.cnc,u:"m³",ex:ctcEx(["A"],"cnc"),cc:1},
   {id:"CWA",nm:"Armação de pilares e paredes",mc:"m3",src:"CWA",k:1,q:ctcQ(["P","W"],"arm"),u:"kg",ex:ctcEx(["P","W"],"arm")},
   {id:"CWF",nm:"Fôrma de pilares e paredes",mc:"m3",src:"CWF",k:1,q:ctcQ(["P","W"],"frm"),u:"m²",ex:ctcEx(["P","W"],"frm")},
   {id:"C3",nm:"Concretagem de pilares e paredes",mc:"m3",src:"C3",k:1,q:ctcQ(["P","W"],"cnc"),u:"m³",ex:ctcEx(["P","W"],"cnc"),cc:1}];
@@ -2381,8 +2656,8 @@ function ctcCalc(){ctcFix();var P=plP(U.pl),B=plBuild(P),M=B.M,C=ctcCal(P),c=U.c
   if(!a.auto){a.s=ov.s;a.e=ov.e}a.erl=erl;a.lf=fin;a.av=C.cnt(C.nextW(erl),fin);
   a.ok=a.dur===0||(a.s>=erl&&a.e<=fin&&C.cnt(a.s,a.e)>=(a.cc?1:a.dur));
   var hl=a.r[a.lim]||0;a.need=a.av>0&&hl>0?Math.ceil(hl/(P.j*(a.cc?1:a.av))-1e-9):null};
- place(AM.CSC1,m1,today);place(AM.CSF1,pv(m1),today);place(AM.CSA,pv(m1),today);
- place(AM.CL,AM.CSF1.s?pv(AM.CSF1.s):pv(m1),today);place(AM.CE,AM.CL.s?pv(AM.CL.s):pv(m1),today);
+ place(AM.CSC1,m1,today);place(AM.CSA,pv(m1),today);
+ place(AM.CL,AM.CSA.s?pv(AM.CSA.s):pv(m1),today);place(AM.CE,AM.CL.s?pv(AM.CL.s):pv(m1),today);
  place(AM.CSC2,m2,nx(m1));place(AM.CSF2,pv(m2),nx(m1));
  place(AM.C3,m3,nx(m2));place(AM.CWF,pv(m3),nx(m2));place(AM.CWA,pv(m3),nx(m1));
  /* conflito de equipe: mesma equipe em atividades sobrepostas */
@@ -2417,7 +2692,7 @@ function ctcV(el){var D=ctcCalc(),P=D.P,C=D.C,c=D.c,AD=D.AD,AM=D.AM,cf=D.cf,nok=
    +"<td><small>"+(a.cc?br(a.lf):br(C.nextW(a.erl))+" a "+br(a.lf)+" · "+a.av+(a.av===1?" dia útil":" dias úteis"))+"</small></td><td>"+st+"</td></tr>"});
  h+="</tbody></table></div>";
  if(cf.length)h+='<div class="msg bad" role="alert" style="margin-top:12px"><b>Mesma equipe em duas frentes ao mesmo tempo:</b> '+E(cf.join("; "))+". Some as equipes ou separe as datas.</div>";
- h+='<p class="nt" style="margin-top:10px">Como é calculado: horas restantes = horas da composição × (1 − executado). Duração = maior (horas da função ÷ (pessoas × '+fm(P.j,1)+' h/dia)), arredondada para cima. Cada atividade termina o mais tarde possível antes da seguinte: escavação → lastro → fôrma e armação das sapatas → concretagem (marco 1) → fôrma dos arranques → concretagem (marco 2) → armação e fôrma de pilares e paredes → concretagem (marco 3). A janela começa hoje, ou no dia útil seguinte ao marco anterior. O lastro não tem marcação no projeto: ele conta como feito quando o marco 1 é marcado como concretado.</p></div>';
+ h+='<p class="nt" style="margin-top:10px">Como é calculado: horas restantes = horas da composição × (1 − executado). Duração = maior (horas da função ÷ (pessoas × '+fm(P.j,1)+' h/dia)), arredondada para cima. Cada atividade termina o mais tarde possível antes da seguinte: escavação → lastro → armação das sapatas e arranques (sapata sem fôrma) → concretagem (marco 1) → fôrma dos arranques → concretagem (marco 2) → armação e fôrma de pilares e paredes → concretagem (marco 3). A janela começa hoje, ou no dia útil seguinte ao marco anterior. O lastro não tem marcação no projeto: ele conta como feito quando o marco 1 é marcado como concretado.</p></div>';
  /* parâmetros */
  var TY={};AD.forEach(function(a){TY[a.typ]=a.cr});var TN={};PL_TYP.forEach(function(t){TN[t[0]]=t[1]});
  h+='<div class="g2"><div class="p"><h3>Marcos</h3>'+CTCM.map(function(m){return'<div class="fm" style="align-items:flex-end;margin-bottom:8px"><label style="flex:2 1 220px">'+E(m[1])+'<input type="date" data-ctm="'+m[0]+'" value="'+E(mk[m[0]])+'"'+dis+'></label><label style="flex-direction:row;align-items:center;gap:8px;font-size:14px;color:var(--ink);flex:1 1 140px"><input type="checkbox" data-cto="'+m[0]+'"'+(c.ok[m[0]]?" checked":"")+dis+"> Concretado</label></div>"}).join("")
@@ -2466,7 +2741,7 @@ function ctcDoc(D,rev){var C=D.C,c=D.c,AD=D.AD,mk=D.mk,today=D.today,P=D.P;rev=r
   AD.filter(function(a){return a.mc===m[0]}).forEach(function(a){var cls=a.dur===0?"bk":a.cc?"bc":"bx",cu=a.cc&&a.s?C.add(a.s,+c.cura||0):null;
    h+='<tr><td class="n">'+e(a.nm)+"</td>"+days.map(function(k){var on=a.s&&k>=a.s&&k<=a.e&&C.w(k),cur=cu&&k>a.s&&k<=cu;return cl(k,on?'<div class="bar '+cls+'"></div>':cur?'<div class="cu"></div>':"")}).join("")+"</tr>"})});
  h+='</tbody></table><div class="lg"><span><i style="background:#6f6f6f"></i>atividade</span><span><i style="background:#0f62fe"></i>concretagem</span><span><i style="background:#24a148"></i>executada</span><span><i style="background:repeating-linear-gradient(90deg,#0f62fe 0 1.2mm,transparent 1.2mm 2.1mm);opacity:.6"></i>cura ('+n(c.cura)+' dias corridos)</span><span><i style="background:#f2f2f2;border:1px solid #e0e0e0"></i>fim de semana / feriado (*)</span><span><i style="background:#da1e28;width:.5mm"></i>hoje ('+b5(today)+')</span></div>';
- h+='<div class="at"><div><h3>Notas</h3><ul><li>Datas programadas de trás para frente a partir de cada marco de concretagem, em dias úteis.</li>'+(exAll?"<li>Nenhum serviço estava marcado como executado em "+b5(today)+": a programação parte do zero.</li>":"<li>Executado conforme as marcações da aba Projeto em "+b5(today)+".</li>")+'<li>Equipes e dimensionamento em definição (prévia).</li></ul></div><div><h3>Sequência</h3><ul><li>Escavação → lastro → fôrma e armação das sapatas → <b>concretagem das sapatas ('+b5(mk.m1)+')</b></li><li>Fôrma dos arranques → <b>concretagem dos arranques ('+b5(mk.m2)+')</b></li><li>Armação e fôrma de pilares e paredes → <b>concretagem do muro ('+b5(mk.m3)+')</b></li></ul></div></div>';
+ h+='<div class="at"><div><h3>Notas</h3><ul><li>Datas programadas de trás para frente a partir de cada marco de concretagem, em dias úteis.</li>'+(exAll?"<li>Nenhum serviço estava marcado como executado em "+b5(today)+": a programação parte do zero.</li>":"<li>Executado conforme as marcações da aba Projeto em "+b5(today)+".</li>")+'<li>Equipes e dimensionamento em definição (prévia).</li></ul></div><div><h3>Sequência</h3><ul><li>Escavação → lastro → armação das sapatas e arranques (sapata sem fôrma) → <b>concretagem das sapatas ('+b5(mk.m1)+')</b></li><li>Fôrma dos arranques → <b>concretagem dos arranques ('+b5(mk.m2)+')</b></li><li>Armação e fôrma de pilares e paredes → <b>concretagem do muro ('+b5(mk.m3)+')</b></li></ul></div></div>';
  h+='<div class="ft"><span>'+e(ttl)+' · Cronograma do Arrimo '+e(rev)+'</span><span>Painel Pró-Visão · Planejamento › Cronograma contenção</span></div></div>';
  /* folha 2 */
  h+='<div class="pg">'+hdr(2)+'<table class="t"><thead><tr><th>Atividade</th><th class="r">Quantidade</th><th class="r">Executado</th><th>Equipe</th><th class="r">Horas restantes<br>(função limitante)</th><th class="r">Duração</th><th>Início</th><th>Fim</th></tr></thead><tbody>';
@@ -2474,7 +2749,7 @@ function ctcDoc(D,rev){var C=D.C,c=D.c,AD=D.AD,mk=D.mk,today=D.today,P=D.P;rev=r
   AD.filter(function(a){return a.mc===m[0]}).forEach(function(a){var crS=Object.keys(a.cr).map(function(k){return a.cr[k]+" "+k.toLowerCase()}).join(", ");
    h+="<tr><td>"+e(a.nm)+'</td><td class="r">'+n(a.q,2)+" "+e(a.u)+'</td><td class="r">'+(a.ex?n(a.ex.f*100)+"%":"–")+"</td><td><small>"+e(crS)+'</small></td><td class="r">'+n(a.r[a.lim]||0,1)+" h<br><small>"+e((a.lim||"–").toLowerCase())+'</small></td><td class="r">'+(a.dur===0?"–":a.cc?"no marco":a.dur+(a.dur===1?" dia":" dias"))+"<br><small>"+n(a.dh,2)+" de trabalho</small></td><td>"+(a.s?b5(a.s)+" "+dw(a.s):"–")+"</td><td>"+(a.e?b5(a.e)+" "+dw(a.e):"–")+"</td></tr>"})});
  h+="</tbody></table>";
- h+='<div class="pr"><div><h3>Premissas do cálculo</h3><ul><li>Quantidades do projeto '+e(pr?pr.nm.split(" (")[0]:"Arrimo")+(pv?" REV "+pv.r+" ("+b(pv.d)+")":"")+'. Fôrma e concreto de sapatas e arranques separados pelas medidas de cada parte no projeto.</li><li>Horas por unidade: composições do orçamento prévio REV 01 (escavação 2.1, lastro 3.1.4, concreto armado 3.2.1 aberto em fôrma, armação e concreto). Concreto usinado lançado com bomba: SINAPI 103673.</li><li>Duração = maior valor de horas da função ÷ (pessoas × '+n(P.j,1)+' h/dia), arredondado para cima. Cada atividade termina o mais tarde possível antes da seguinte, em dias úteis.</li><li>Executado = marcações da aba Projeto na data de emissão; o lastro não é marcado no projeto.</li></ul></div><div><h3>Observações</h3><ul><li>A sequência é estrita (escavação → lastro → fôrma). Trabalhando sapata por sapata, as frentes se sobrepõem e o prazo da escavação fica menos crítico.</li><li>Cura indicada: '+n(c.cura)+' dias corridos após cada concretagem (conferir a especificação do projeto).</li><li>Feriados no período: '+(days.filter(function(k){return C.H[k]}).map(function(k){return b5(k)+" "+e(C.H[k])}).join(", ")||"nenhum")+'.</li></ul></div></div>';
+ h+='<div class="pr"><div><h3>Premissas do cálculo</h3><ul><li>Quantidades do projeto '+e(pr?pr.nm.split(" (")[0]:"Arrimo")+(pv?" REV "+pv.r+" ("+b(pv.d)+")":"")+'. Sapatas concretadas contra o solo, sem fôrma: a fôrma é só dos arranques. Concreto de sapatas e arranques separado pelas medidas de cada parte no projeto.</li><li>Horas por unidade: composições do orçamento prévio REV 01 (escavação 2.1, lastro 3.1.4, concreto armado 3.2.1 aberto em fôrma, armação e concreto). Concreto usinado lançado com bomba: SINAPI 103673.</li><li>Duração = maior valor de horas da função ÷ (pessoas × '+n(P.j,1)+' h/dia), arredondado para cima. Cada atividade termina o mais tarde possível antes da seguinte, em dias úteis.</li><li>Executado = marcações da aba Projeto na data de emissão; o lastro não é marcado no projeto.</li></ul></div><div><h3>Observações</h3><ul><li>A sequência é estrita (escavação → lastro → fôrma). Trabalhando sapata por sapata, as frentes se sobrepõem e o prazo da escavação fica menos crítico.</li><li>Cura indicada: '+n(c.cura)+' dias corridos após cada concretagem (conferir a especificação do projeto).</li><li>Feriados no período: '+(days.filter(function(k){return C.H[k]}).map(function(k){return b5(k)+" "+e(C.H[k])}).join(", ")||"nenhum")+'.</li></ul></div></div>';
  h+='<div class="ft"><span>'+e(ttl)+' · Cronograma do Arrimo '+e(rev)+'</span><span>Emissão '+b(today)+'</span></div></div>';
  return'<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Cronograma Arrimo - '+e(rev.replace(" ",""))+"</title><style>"+css+"</style></head><body>"+h+"</body></html>"}
 
