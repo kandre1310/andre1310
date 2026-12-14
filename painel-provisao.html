@@ -2818,7 +2818,7 @@ var FNC_CD={"5.0":["92800",0.0581,0.0095],"6.3":["92801",0.031,0.0051],"8.0":["9
 var FNC_ME={"10.0":["95577",0.054766,0.015647,"92803",0.0088,0.0014],"6.3":["95584",0.163484,0.04671,"107254",0.026798,0.007657]};
 var FNC_R=["Servente","Pedreiro","Carpinteiro","Armador","Ajud. armador"],FNC_DISP={Servente:4,Pedreiro:1,Carpinteiro:4,Armador:0,"Ajud. armador":0};
 var FNCX={};
-function fncFix(){if(!U.fnc)U.fnc={};var o=U.fnc;if(!o.ini)o.ini="2027-01-04";if(!o.sc)o.sc=1;if(o.d5==null)o.d5=200;if(o.hs==null)o.hs=2;if(o.rig==null)o.rig=0;if(o.tv==null)o.tv=8;if(o.cb==null)o.cb=0;if(o.ld==null)o.ld=3;if(o.le==null)o.le=1;if(o.pm==null)o.pm=1;if(o.stg==null)o.stg=-1;if(!o.cr)o.cr={};if(!V.fn)V.fn={m:"s"};return o}
+function fncFix(){if(!U.fnc)U.fnc={};var o=U.fnc;if(!o.ini)o.ini="2027-01-04";if(!o.sc)o.sc=1;if(o.d5==null)o.d5=200;if(o.hs==null)o.hs=2;if(o.rig==null)o.rig=0;if(o.tv==null)o.tv=8;if(o.cb==null)o.cb=0;if(o.ld==null)o.ld=3;if(o.le==null)o.le=1;if(o.pm==null)o.pm=1;if(o.stg==null)o.stg=-1;if(o.ul==null)o.ul="B24";if(!o.cr)o.cr={};if(!V.fn)V.fn={m:"s"};return o}
 function fncD(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
 /* quantidades da fundação a partir do modelo (aba Projeto) */
 function fncQ(){var B=pjBuild(),q={E:[],K:[],V:[]};B.L.forEach(function(pc){if(pc.fr==="fun")q[pc.t].push(pc)});
@@ -2837,15 +2837,19 @@ function fncPlan(o,Q,j){var dm=o.d5/100,rig=o.rig>0?+o.rig:j/(FNC_H.chp+FNC_H.ch
  var run=function(key){var rem=E.slice(),days=[],pos=null,left=Object.assign({},N);
   for(var g=0;rem.length&&g<400;g++){var day=[],m=0,cur=pos;
    for(;;){var best=null,bs=null;rem.forEach(function(e){if(day.length&&m+e.L>cap+1e-9)return;for(var i=0;i<day.length;i++)if(fncD(day[i],e)<dm-1e-6)return;
-     var s=key(e,left,cur);if(!bs||s[0]<bs[0]||(s[0]===bs[0]&&s[1]<bs[1])){bs=s;best=e}});
+     var s=key(e,left,cur,g);if(!bs||s[0]<bs[0]||(s[0]===bs[0]&&s[1]<bs[1])){bs=s;best=e}});
     if(!best)break;day.push(best);m+=best.L;cur=best;left[best.bl]--;rem.splice(rem.indexOf(best),1)}
    if(!day.length)break;days.push({es:day,m:m});pos=cur}
   var rel={};days.forEach(function(d,i){d.es.forEach(function(e){rel[e.bl]=i+1})});var sr=0;Object.keys(rel).forEach(function(b){sr+=rel[b]});return{days:days,rel:rel,sr:sr}};
+ /* bloco obrigatoriamente por último (rampa): só entra a partir do dia sd; testa sd e fica com o menor prazo em que ele termina por último */
+ var runU=function(key){if(!o.ul||!N[o.ul])return run(key);var bst=null;for(var sd=0;sd<40;sd++){var r=run(function(e,left,cur,g){return e.bl===o.ul?(g>=sd?[-1000,cur?fncD(cur,e):0]:[1e6,0]):key(e,left,cur,g)});
+   var mx=0;Object.keys(r.rel).forEach(function(b){if(b!==o.ul)mx=Math.max(mx,r.rel[b])});r.ok=r.rel[o.ul]>=mx;r.sd=sd;
+   if(r.ok&&(!bst||r.days.length<bst.days.length||(r.days.length===bst.days.length&&sd>bst.sd)))bst=r;if(sd>r.days.length)break}return bst||run(key)};
  /* estratégias: "frente" = varre a obra num sentido e fecha bloco a bloco (libera escavação atrás da máquina); "carga" = bloco com mais estacas primeiro */
  var V=[],dirs=[["x",1,"oeste → leste"],["x",-1,"leste → oeste"],["y",1,"sul → norte"],["y",-1,"norte → sul"]];
  dirs.forEach(function(dd){var rk={};Object.keys(BC).sort(function(a,b){return dd[1]*(BC[a][dd[0]]-BC[b][dd[0]])}).forEach(function(b,i){rk[b]=i});
-  var r=run(function(e,left,cur){return[rk[e.bl],cur?fncD(cur,e):0]});r.nm="frente "+dd[2];r.rk=rk;V.push(r)});
- var r0=run(function(e,left,cur){return[-left[e.bl],cur?fncD(cur,e):e.x+e.y]});r0.nm="bloco com mais estacas primeiro";V.push(r0);
+  var r=runU(function(e,left,cur){return[rk[e.bl],cur?fncD(cur,e):0]});r.nm="frente "+dd[2];r.rk=rk;V.push(r)});
+ var r0=runU(function(e,left,cur){return[-left[e.bl],cur?fncD(cur,e):e.x+e.y]});r0.nm="bloco com mais estacas primeiro";V.push(r0);
  V.forEach(function(v){v.n=v.days.length});var best=V.slice().sort(function(a,b){return a.n-b.n||a.sr-b.sr})[0];
  /* mínimo teórico por bloco (coloração gulosa do próprio bloco) */
  var lb=0,lbB="";Object.keys(N).forEach(function(b){var es=E.filter(function(e){return e.bl===b}),col=[];es.forEach(function(e){for(var c=0;;c++){if(!col[c])col[c]=[];if(col[c].every(function(f){return fncD(f,e)>=dm-1e-6})){col[c].push(e);return}}});if(col.length>lb){lb=col.length;lbB=b}});
@@ -2890,7 +2894,7 @@ function fncCalc1(o,P,j,Q,PL0,vi){var C=ctcCal(P),v0=PL0.V[vi],PL=Object.assign(
  var KB={};Q.K.forEach(function(k){var id=k.b[0],a=(k.r[2]-k.r[0])*(k.r[3]-k.r[1])/1e4,kb={};
   ACO.forEach(function(r){if(r[0].indexOf("FUN-")===0&&r[1]===k.nm.replace(/ \(pilar.*$/,""))kb[r[3]]=(kb[r[3]]||0)+r[4]*r[5]/100*AKG[r[3]]});
   KB[id]={id:id,cav:a*(-200-k.z0+5)/100,ab:a,nE:PL.N[id]||0,fB:k.q.frm,arm:fncArm(kb,FNC_MB,sc===2).r,kg:Object.keys(kb).reduce(function(t,x){return t+kb[x]},0),rel:(PL.rel[id]||0)+(+o.le||0),T:{}}});
- var ord=Object.keys(KB).sort(function(a,b){return KB[a].rel-KB[b].rel||KB[a].cav-KB[b].cav}),FL=[["exb",function(b){return{Servente:0.166*b.cav,Pedreiro:0.105*b.cav}},function(b){return(0.192+0.096)*b.cav}],
+ var ord=Object.keys(KB).sort(function(a,b){return(a===o.ul)-(b===o.ul)||KB[a].rel-KB[b].rel||KB[a].cav-KB[b].cav}),FL=[["exb",function(b){return{Servente:0.166*b.cav,Pedreiro:0.105*b.cav}},function(b){return(0.192+0.096)*b.cav}],
   ["arr",function(b){return{Servente:0.249374*b.nE}},function(b){return(0.255768+0.159855)*b.nE}],["las",function(b){return{Servente:0.12265*b.ab,Pedreiro:0.33905*b.ab}}],
   ["fbl",function(b){return{Carpinteiro:1.424*b.fB,Servente:0.611*b.fB}},null,"las"],["abl",function(b){return b.arm},null,o.pm?"-":"las"]];
  var pf=0,dur=function(f,a,b){var r=f[1](b),h=0;for(var k in r){var n=+a.cr[k]||0;if(r[k]>1e-9)h=Math.max(h,n?r[k]/(n*j):1e9)}if(f[2])h=Math.max(h,f[2](b)/j);return h};
@@ -2922,7 +2926,7 @@ function fncV(el){var D=fncCalc(),o=D.o,A=D.A,AM=D.AM,PL=D.PL,Q=D.Q,C=D.C,j=D.j,
  h+='<div class="fm"><div><div class="lb">Cenário do aço</div><div class="seg"><button type="button" data-fsc="1" aria-pressed="'+(D.sc===1)+'"'+dis+'>1 · Aço pronto (gaiola + cortado e dobrado)</button><button type="button" data-fsc="2" aria-pressed="'+(D.sc===2)+'"'+dis+">2 · Barras e montagem em obra</button></div></div>"
   +'<div><div class="lb">Visão</div><div class="seg"><button type="button" data-fmd="s" aria-pressed="'+(v.m==="s")+'">Simples</button><button type="button" data-fmd="d" aria-pressed="'+(v.m==="d")+'">Detalhado</button></div></div></div>';
  var pr=function(id,l,val,u,st){return'<label>'+l+'<input type="'+(id==="ini"?"date":"number")+'" data-fp="'+id+'" value="'+E(String(val))+'"'+(st?' step="'+st+'"':"")+dis+' style="max-width:150px">'+(u?' <small>'+u+"</small>":"")+"</label>"};
- h+='<div class="fm">'+pr("ini","Início das estacas",o.ini)+pr("hs","Serventes na hélice",o.hs,"","1")+pr("rig","Perfuratriz (m/dia, 0 = SINAPI)",o.rig,"","1")+pr("d5","Espaçamento mín. no mesmo dia",o.d5,"cm","10")+pr("tv","Caminhão de concreto",o.tv,"m³","0.5")+pr("cb","Caçamba",o.cb,"m³ (0 = não informado)","0.5")+pr("le","Espera para escavar ao lado da estaca",o.le,"dias úteis","1")+pr("ld","Desforma antes do reaterro",o.ld,"dias úteis","1")+"</div>";
+ h+='<div class="fm">'+pr("ini","Início das estacas",o.ini)+pr("hs","Serventes na hélice",o.hs,"","1")+pr("rig","Perfuratriz (m/dia, 0 = SINAPI)",o.rig,"","1")+pr("d5","Espaçamento mín. no mesmo dia",o.d5,"cm","10")+pr("tv","Caminhão de concreto",o.tv,"m³","0.5")+pr("cb","Caçamba",o.cb,"m³ (0 = não informado)","0.5")+pr("le","Espera para escavar ao lado da estaca",o.le,"dias úteis","1")+pr("ld","Desforma antes do reaterro",o.ld,"dias úteis","1")+'<label>Último bloco (rampa de entrada)<select data-ful="1"'+dis+' style="max-width:150px"><option value="">nenhum</option>'+FUN3D.B.map(function(b){return'<option'+(o.ul===b[0]?" selected":"")+">"+b[0]+"</option>"}).join("")+"</select></label>"+"</div>";
  /* indicadores */
  var nd=PL.days.length,cf=D.day(AM.cnc.s),fim=D.day(AM.rea.e),tot=0;A.forEach(function(a){tot+=a.hh});
  h+='<div class="k"><div><span>Estacas</span><b>'+br(AM.est.ds).slice(0,5)+" → "+br(AM.est.de).slice(0,5)+"</b><small>"+nd+" dias úteis · "+n1(PL.cap,1)+" m/dia ("+PL.lim+")</small></div>"
@@ -2940,6 +2944,7 @@ function fncV(el){var D=fncCalc(),o=D.o,A=D.A,AM=D.AM,PL=D.PL,Q=D.Q,C=D.C,j=D.j,
  if(o.pm)al.push("<b>Armação dos blocos pré-montada fora da cava</b> a partir de "+br(AM.abl.ds).slice(0,5)+" — é o que tira a armação do caminho crítico. A gaiola mais pesada é a do "+kxb+": "+n1(kx,0)+" kg. Descer na cava com a retro exige cinta/olhal e plano de içamento (NR-11/NR-12); se não houver, monte dentro da cava e desmarque a pré-montagem nos parâmetros — o prazo muda. "+(D.sc===1?"No cenário 1 o aço cortado e dobrado de blocos e vigas também tem que estar na obra até "+br(C.mv(D.ini,-1)).slice(0,5)+".":""));
  var idc=0;for(var d=1;d<AM.fbl.s;d++)if(!(D.H[d]&&D.H[d].Carpinteiro))idc++;
  if(idc)al.push("<b>Carpinteiros parados:</b> os 4 carpinteiros não têm frente de fôrma nos primeiros "+idc+" dias úteis das estacas. Use esse tempo para fabricar os painéis das fôrmas de blocos e vigas e os gabaritos de locação — o SINAPI 96531/96533 inclui fabricação, então isso adianta a fôrma, mas a composição não separa quanto; não descontei nada do prazo.");
+ if(o.ul&&PL.N[o.ul]){var u0=0;PL.days.forEach(function(x,i){if(!u0&&x.es.some(function(e){return e.bl===o.ul}))u0=i+1});al.push("<b>"+o.ul+" por último (rampa de entrada):</b> com "+PL.N[o.ul]+" estacas a 0,80 m, ele precisa de no mínimo "+(function(){var es=PL.E.filter(function(e){return e.bl===o.ul}),col=[];es.forEach(function(e){for(var c=0;;c++){if(!col[c])col[c]=[];if(col[c].every(function(f){return fncD(f,e)>=PL.dm-1e-6})){col[c].push(e);return}}});return col.length})()+" dias de perfuratriz. Deixá-lo só para o fim colocaria a máquina fazendo 1 estaca por dia durante 3 dias. Por isso ele começa em "+br(D.day(u0)).slice(0,5)+" (dia "+u0+"), intercalado com os outros, e é o último a terminar ("+br(D.day(PL.rel[o.ul])).slice(0,5)+"). A cava, a fôrma e a armação dele são as últimas da fila. Enquanto a cava do "+o.ul+" estiver aberta a rampa fica estrangulada: caminhão de concreto e bomba da concretagem precisam de acesso alternativo ou da cava já reaterrada — defina antes onde a bomba vai estacionar.")}
  al.push("<b>Retro e perfuratriz juntas</b> a partir de "+br(AM.exb.ds).slice(0,5)+": a escavação acontece numa frente já liberada enquanto a máquina trabalha na outra. Defina com a executora a distância de segurança e o caminho da perfuratriz para ela não passar sobre cava aberta.");
  if(D.ALT)al.push("<b>Com "+D.ALT.hs+" serventes na hélice</b> (o que o SINAPI pede para acompanhar a máquina): "+D.ALT.n+" dias de estaca em vez de "+nd+", concretagem em "+br(D.day(D.ALT.cnc)).slice(0,5)+" em vez de "+br(cf).slice(0,5)+", e pico de "+D.ALT.pk+" serventes em vez de "+D.PK.Servente+". O limite deixa de ser a mão de obra e passa a ser a regra de espaçamento.");
  al.push("<b>Sequência:</b> as estacas são feitas da plataforma (−200) e os blocos escavados depois. Abrir as cavas antes deixa a plataforma cheia de buracos de 1,15 a 2,55 m para uma máquina pesada transitar e posicionar o trado dentro da cava — não recomendo.");
@@ -2947,10 +2952,8 @@ function fncV(el){var D=fncCalc(),o=D.o,A=D.A,AM=D.AM,PL=D.PL,Q=D.Q,C=D.C,j=D.j,
  if(D.sc===2&&AM.gai)al.push("<b>Cenário 2:</b> as gaiolas precisam começar em "+br(AM.gai.ds)+" ("+(1-AM.gai.s)+" dias úteis antes da 1ª estaca) com "+(AM.gai.cr.Armador||0)+" armadores e "+(AM.gai.cr["Ajud. armador"]||0)+" ajudantes, senão a máquina para. Entre 23/12 e 04/01 há 25/12 e 01/01.");
  if(D.sc===1)al.push("<b>Cenário 1:</b> sem ferreiro no efetivo, mas as gaiolas (1º lote) têm que estar na obra até "+br(C.mv(D.ini,-1))+". O prazo do fornecedor de corte e dobra não foi informado — é ele que define a data do pedido. Os blocos e vigas continuam precisando de montagem: "+n1(AM.abl.hh+AM.avg.hh,0)+" HH de empreitada de armação.");
  h+='<div class="p"><h3>Pontos críticos</h3><ul style="margin:0;padding-left:18px;line-height:1.55">'+al.map(function(x){return"<li style=\"margin-bottom:6px\">"+x+"</li>"}).join("")+"</ul></div>";
- /* gantt */
- var g0=Math.min(D.d0,1),days=[];for(var d=g0;d<=AM.rea.e;d++)days.push(d);
- var row=function(a){return'<tr><td style="position:sticky;left:0;background:var(--panel);z-index:1;font-size:13px">'+E(a.nm)+'<br><small class="nt">'+br(a.ds).slice(0,5)+" → "+br(a.de).slice(0,5)+" · "+a.cd+(a.cd===1?" dia":" dias")+"</small></td>"+days.map(function(d){var on=d>=a.s&&d<=a.e,k=D.day(d);if(on&&a.flow&&!a.iv.some(function(x){return x[0]<d-1e-9&&x[1]>d-1+1e-9}))on=0;var gap=!on&&d>=a.s&&d<=a.e;return'<td style="padding:0;border-left:1px solid var(--line)'+(on?";background:"+(a.id==="est"?"#f47230":a.id==="cnc"?"#da1e28":a.id==="gai"?"#8a3ffc":"var(--blue)"):gap?";background:var(--line)":"")+'" title="'+E(a.nm)+" · "+br(k)+'"></td>'}).join("")+"</tr>"};
- h+='<div class="p"><h3>Gantt · dias úteis</h3><div class="tw"><table style="table-layout:fixed;width:'+(330+26*days.length)+'px;border-collapse:collapse"><colgroup><col style="width:330px">'+days.map(function(){return'<col style="width:26px">'}).join("")+'</colgroup><thead><tr><th style="position:sticky;left:0;background:var(--panel);z-index:1">Atividade</th>'+days.map(function(d){var k=D.day(d);return'<th style="padding:3px 0;text-align:center;font-size:10px;line-height:1.2'+(d===1?";color:var(--blue)":"")+'">'+k.slice(8)+"/"+k.slice(5,7)+"<br>"+wd(k).slice(0,1).toUpperCase()+"</th>"}).join("")+"</tr></thead><tbody>"+A.slice().sort(function(a,b){return a.s-b.s}).map(row).join("")+'</tbody></table></div><p class="nt" style="margin-top:8px">Laranja: estacas · roxo: gaiolas em obra · vermelho: concretagem · azul: demais · cinza: atividade aberta, mas sem bloco liberado naquele dia (a equipe espera a perfuratriz). Pulam fins de semana e feriados (25/12, 01/01, 04/02 Aniversário de Macapá, Carnaval).</p></div>';
+ /* gantt — mesmo componente do cronograma geral (dias corridos, feriados, marcos) */
+ h+=fncGantt(D);
  /* programação das estacas */
  var pl=PL.days.map(function(dd,i){var k=D.day(i+1),bl={},ca=0,cp=0,bf=0;dd.es.forEach(function(e){bl[e.bl]=(bl[e.bl]||0)+1;ca+=e.la*FNC_H.cm;cp+=e.L*FNC_H.cm;bf+=e.L*FNC_H.bf});return{k:k,dd:dd,bl:bl,ca:ca,cp:cp,bf:bf}});
  h+='<div class="p"><h3>Programação diária das estacas</h3><p class="nt" style="margin-top:0">Ordem: primeiro os blocos com mais estacas a fazer (são eles que seguram o prazo), depois a mais próxima da última executada; no mesmo dia nenhuma estaca fica a menos de '+n1(o.d5/100,2)+" m de outra. Concretagem no fim do dia e retomada às 7h: mais de 12 h entre dias.</p>"
@@ -2983,6 +2986,8 @@ function fncV(el){var D=fncCalc(),o=D.o,A=D.A,AM=D.AM,PL=D.PL,Q=D.Q,C=D.C,j=D.j,
   +'</tbody></table></div><p class="nt">Disponível hoje: 4 serventes, 4 carpinteiros, 1 pedreiro (+ encarregado, almoxarife e engenheiro, indiretos). Operadores da retro e da caçamba considerados junto com os equipamentos; perfuratriz, operador e bomba são da empreiteira da hélice. O pico vem das atividades que se sobrepõem com as equipes da tabela'+(v.m==="d"?"":" (veja o modo Detalhado para o dia a dia e para editar as equipes)")+".</p></div>";
  h+="</div>";el.innerHTML=h;
  el.querySelectorAll("[data-fsc]").forEach(function(b){b.onclick=function(){if(!CANW)return;o.sc=+b.dataset.fsc;save();render()}});
+ el.querySelectorAll("[data-fgc]").forEach(function(b){b.onclick=function(){var k=b.dataset.fgc;V.fn.c=V.fn.c||{};V.fn.c[k]=!V.fn.c[k];saveV();render()}});
+ el.querySelectorAll("[data-ful]").forEach(function(i){i.onchange=function(){if(!CANW)return;o.ul=i.value;save();render()}});
  el.querySelectorAll("[data-fmd]").forEach(function(b){b.onclick=function(){V.fn.m=b.dataset.fmd;saveV();render()}});
  el.querySelectorAll("[data-fp]").forEach(function(i){i.onchange=function(){if(!CANW)return;var k=i.dataset.fp;o[k]=k==="ini"?(i.value||"2027-01-04"):Math.max(0,+String(i.value).replace(",",".")||0);save();render()}});
  el.querySelectorAll("[data-fcr]").forEach(function(i){i.onchange=function(){if(!CANW)return;var p=i.dataset.fcr.split("|");if(!o.cr[p[0]])o.cr[p[0]]={};o.cr[p[0]][p[1]]=Math.max(0,Math.round(+i.value||0));save();render()}})}
@@ -2993,6 +2998,41 @@ function fncMap(PL){var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,dn={};PL.days.forEach(func
  var pal=["#0f62fe","#24a148","#f47230","#8a3ffc","#da1e28","#1192e8","#b28600","#ee5396","#007d79","#6f6f6f"];
  PL.E.forEach(function(e){var d=dn[e.id];s+='<circle cx="'+e.x+'" cy="'+(-e.y)+'" r="0.2" fill="'+pal[(d-1)%pal.length]+'"/><text x="'+e.x+'" y="'+(-e.y+0.09)+'" font-size="0.24" fill="#fff" text-anchor="middle" font-weight="600">'+d+"</text>"});
  return s+'</svg><p class="nt" style="margin-top:4px">Número = dia de execução (1 = '+"primeiro dia de estacas). Estacas com o mesmo número estão todas a "+fm(PL.dm,2)+" m ou mais umas das outras.</p>"}
+
+function fncGantt(D){var A=D.A,AM=D.AM,PL=D.PL,P=D.P,v=V.fn,px=24;if(!v.c)v.c={"Por bloco":1};
+ var g0=Math.min(D.d0,1),gE=AM.rea.e,k0=D.day(g0),kE=D.day(gE),t0=ctcT(k0)-2*864e5,nd=Math.round((ctcT(kE)-t0)/864e5)+4,W=nd*px,K=[];for(var i=0;i<nd;i++)K.push(new Date(t0+i*864e5).toISOString().slice(0,10));
+ var ci=function(d){return Math.round((ctcT(D.day(d))-t0)/864e5)},dk=function(d){return br(D.day(d)).slice(0,5)};
+ /* dias úteis com trabalho de uma atividade → segmentos contínuos */
+ var wdays=function(a){var o=[];if(a.flow){for(var d=a.s;d<=a.e;d++)if(a.iv.some(function(x){return x[0]<d-1e-9&&x[1]>d-1+1e-9}))o.push(d)}else for(var d=a.s;d<=a.e;d++)o.push(d);return o};
+ var segs=function(ds,cl,tt){var o="",a=null,b=null;var fl=function(){if(a!=null)o+='<i class="gtb'+(cl?" "+cl:"")+'" style="left:'+ci(a)*px+"px;width:"+(ci(b)+1-ci(a))*px+'px'+(cl==="est"?";background:#f47230":cl==="gai"?";background:#8a3ffc":"")+'" title="'+E(tt+" · "+dk(a)+" → "+dk(b))+'"></i>'};
+  ds.forEach(function(d){if(a!=null&&d===b+1){b=d}else{fl();a=b=d}});fl();return o};
+ var span=function(s,e){return'<i class="gts" style="left:'+ci(s)*px+"px;width:"+(ci(e)+1-ci(s))*px+'px"></i>'};
+ var row=function(nm,du,s,e,hh,bar,tt){return'<div class="gtr"><span class="gtn" title="'+E(tt||nm)+'">'+E(nm)+'</span><span class="gtc">'+du+'</span><span class="gtc">'+(s!=null?dk(s):"")+'</span><span class="gtc">'+(e!=null?dk(e):"")+'</span><span class="gtc">'+(hh?fm(hh,0)+" HH":"")+'</span><div class="gtt" style="width:'+W+'px">'+bar+"</div></div>"};
+ var NM={est:"Estacas hélice Ø40",gai:"Gaiolas das estacas (obra)",exb:"Escavação dos blocos (retro)",arr:"Arrasamento das estacas",las:"Lastro concreto magro",fbl:"Fôrma dos blocos",abl:"Armação dos blocos",exv:"Escavação manual das vigas",fvg:"Fôrma das vigas",avg:"Armação das vigas",cnc:"Concretagem blocos + vigas",rea:"Reaterro até −200"};
+ var G=[["Estacas",["gai","est"]],["Blocos · bloco a bloco",["exb","arr","las","fbl","abl"]],["Vigas de cintamento",["exv","fvg","avg"]],["Concretagem e reaterro",["cnc","rea"]]];
+ var body="";
+ var grp=function(nm,s,e,hh,inner){var col=!!v.c[nm];body+='<div class="gtr gtg"><button type="button" class="gtn" data-fgc="'+E(nm)+'" aria-expanded="'+!col+'">'+(col?"▸ ":"▾ ")+E(nm)+'</button><span class="gtc">'+(s!=null?(ci(e)-ci(s)+1)+" d":"")+'</span><span class="gtc">'+(s!=null?dk(s):"")+'</span><span class="gtc">'+(e!=null?dk(e):"")+'</span><span class="gtc">'+(hh?fm(hh,0)+" HH":"")+'</span><div class="gtt" style="width:'+W+'px">'+(s!=null?span(s,e):"")+"</div></div>";if(!col)body+=inner()};
+ G.forEach(function(g){var L=g[1].filter(function(id){return AM[id]}).map(function(id){return AM[id]});if(!L.length)return;var s=Math.min.apply(null,L.map(function(a){return a.s})),e=Math.max.apply(null,L.map(function(a){return a.e})),hh=L.reduce(function(t,a){return t+a.hh},0);
+  grp(g[0],s,e,hh,function(){return L.map(function(a){var wd=wdays(a);return row(NM[a.id],wd.length+" du",a.s,a.e,a.hh,(a.flow?span(a.s,a.e):"")+segs(wd,a.id==="est"?"est":a.id==="gai"?"gai":"",NM[a.id]),a.nm)}).join("")})});
+ /* por bloco: dias de estaca (laranja) e serviços do bloco (azul) */
+ grp("Por bloco",null,null,0,function(){return D.ord.map(function(id){var b=D.KB[id],ed=[];PL.days.forEach(function(x,i){if(x.es.some(function(e){return e.bl===id}))ed.push(i+1)});
+  var wd={};["exb","arr","las","fbl"].concat(D.o.pm?[]:["abl"]).forEach(function(k){var x=b.T[k];if(!x)return;for(var d=Math.floor(x[0]+1e-9)+1;d<=Math.max(Math.floor(x[0]+1e-9)+1,Math.ceil(x[1]-1e-9));d++)wd[d]=1});
+  var wl=Object.keys(wd).map(Number).sort(function(a,c){return a-c}),s=ed.length?ed[0]:wl[0],e=wl.length?wl[wl.length-1]:ed[ed.length-1];
+  return row(id+" · "+b.nE+" estacas"+(id===D.o.ul?" (rampa)":""),(ci(e)-ci(s)+1)+" d",s,e,0,segs(ed,"est",id+" · estacas")+segs(wl,"",id+" · escavação, arrasamento, lastro, fôrma e armação"))}).join("")});
+ /* marcos */
+ var MK=[["Início das estacas",AM.est.s],["Perfuratriz desmobiliza",AM.est.e],["Concretagem blocos + vigas",AM.cnc.s],["Fundação pronta (reaterro)",AM.rea.e]];
+ grp("Marcos",null,null,0,function(){return MK.map(function(m){var x=ci(m[1])*px;return row(m[0],"◆",null,m[1],0,'<i class="gtd big" style="left:'+(x+px/2-7)+'px" title="'+E(m[0]+" · "+dk(m[1]))+'"></i><span class="gtl" style="left:'+(x+px/2+10)+'px">'+dk(m[1])+"</span>")}).join("")});
+ /* escala */
+ var mo="",m0="";for(var d=0;d<nd;d++){var mm=K[d].slice(0,7);if(mm!==m0){var dl=0;while(d+dl<nd&&K[d+dl].slice(0,7)===mm)dl++;mo+='<div class="gtm" style="left:'+d*px+"px;width:"+dl*px+'px">'+(dl*px>34?plMonN(mm):"")+"</div>";m0=mm}}
+ var wk="";for(var d=0;d<nd;d++){var dw=new Date(t0+d*864e5).getUTCDay();if(dw===1)wk+='<div class="gtw" style="left:'+d*px+'px">'+K[d].slice(8)+"/"+K[d].slice(5,7)+"</div>"}
+ var off=(new Date(t0).getUTCDay()+6)%7,bgw="repeating-linear-gradient(to right,var(--line) 0 1px,transparent 1px "+(7*px)+"px)";
+ var Hh=plHol(P,2026,2028),hol="";K.forEach(function(k,i){var dw=new Date(t0+i*864e5).getUTCDay();if(Hh[k])hol+='<i class="gth" style="left:'+i*px+"px;width:"+px+'px" title="'+E(br(k)+" · "+Hh[k])+'"></i>';else if(dw===0||dw===6)hol+='<i class="gth" style="left:'+i*px+"px;width:"+px+'px;opacity:.35" title="Fim de semana"></i>'});
+ var td=Math.round((ctcT(today())-t0)/864e5);
+ var h='<div class="p"><h3>Gantt</h3><div class="lg" style="margin:0"><span><i style="background:#f47230"></i>Estacas (perfuratriz)</span>'+(AM.gai?'<span><i style="background:#8a3ffc"></i>Gaiolas em obra</span>':"")+'<span><i style="background:var(--blue)"></i>Serviço</span><span><i style="background:var(--mute);height:6px"></i>Período da atividade (traço fino = frente aberta esperando bloco liberado)</span><span><i style="background:#f1c21b;transform:rotate(45deg);width:10px;height:10px"></i>Marco</span><span><i style="background:var(--warnbg);border:1px solid #f1c21b"></i>Feriado / fim de semana</span><span>du = dias úteis com produção</span></div>'
+  +'<div class="gtw0" style="--gpx:'+px+'px"><div class="gtr gthd"><span class="gtn">Atividade</span><span class="gtc">Dur.</span><span class="gtc">Início</span><span class="gtc">Término</span><span class="gtc">HH</span><div class="gtt" style="width:'+W+'px;background-image:'+bgw+";background-position:"+(((7-off)%7)*px)+'px 0">'+mo+wk+"</div></div>"
+  +'<div class="gtbody" style="--gw:'+W+"px;--gbg:"+bgw+";--gbo:"+(((7-off)%7)*px)+'px">'+body+'<div class="gtov" style="width:'+W+'px">'+hol+(td>=0&&td<nd?'<i class="gtn0" style="left:'+td*px+'px" title="Hoje"></i>':"")+"</div></div></div>"
+  +'<p class="nt" style="margin-top:8px">Barras em dias corridos; durações em dias úteis. "Por bloco": laranja = dias em que a perfuratriz faz estacas daquele bloco; azul = escavação, arrasamento, lastro e fôrma do bloco"+(D.o.pm?" (a armação é pré-montada fora da cava e não aparece aqui)":" e armação")+". O '+E(D.o.ul||"")+" é o último bloco em tudo (rampa de entrada).</p></div>";
+ return h}
 
 function plNovo(el){fncV(el)}
 function plArq(el){if(!V.pa)V.pa="cro";var o=V.pa;
