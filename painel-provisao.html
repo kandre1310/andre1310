@@ -2818,7 +2818,7 @@ var FNC_CD={"5.0":["92800",0.0581,0.0095],"6.3":["92801",0.031,0.0051],"8.0":["9
 var FNC_ME={"10.0":["95577",0.054766,0.015647,"92803",0.0088,0.0014],"6.3":["95584",0.163484,0.04671,"107254",0.026798,0.007657]};
 var FNC_R=["Servente","Pedreiro","Carpinteiro","Armador","Ajud. armador"],FNC_DISP={Servente:4,Pedreiro:1,Carpinteiro:4,Armador:0,"Ajud. armador":0};
 var FNCX={};
-function fncFix(){if(!U.fnc)U.fnc={};var o=U.fnc;if(!o.ini)o.ini="2027-01-04";if(!o.sc)o.sc=1;if(o.d5==null)o.d5=200;if(o.hs==null)o.hs=2;if(o.rig==null)o.rig=0;if(o.tv==null)o.tv=8;if(o.cb==null)o.cb=0;if(o.ld==null)o.ld=3;if(o.le==null)o.le=1;if(o.pm==null)o.pm=1;if(o.stg==null)o.stg=-1;if(o.ul==null)o.ul="B24";if(o.cv==null)o.cv=0;if(o.es==null)o.es=0;if(!o.v2){o.cb=15;o.cvl=1;o.es=30;o.v2=1}if(!o.cr)o.cr={};if(!V.fn)V.fn={m:"s"};return o}
+function fncFix(){if(!U.fnc)U.fnc={};var o=U.fnc;if(!o.ini)o.ini="2027-01-04";if(!o.sc)o.sc=1;if(o.d5==null)o.d5=200;if(o.hs==null)o.hs=2;if(o.rig==null)o.rig=0;if(o.tv==null)o.tv=8;if(o.cb==null)o.cb=0;if(o.ld==null)o.ld=3;if(o.le==null)o.le=1;if(o.pm==null)o.pm=1;if(o.stg==null)o.stg=-1;if(o.ul==null)o.ul="B24";if(o.cv==null)o.cv=0;if(o.rv==null)o.rv=3;if(o.es==null)o.es=0;if(!o.v2){o.cb=15;o.cvl=1;o.es=30;o.v2=1}if(!o.cr)o.cr={};if(!V.fn)V.fn={m:"s"};return o}
 function fncD(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
 /* quantidades da fundação a partir do modelo (aba Projeto) */
 function fncQ(){var B=pjBuild(),q={E:[],K:[],V:[]};B.L.forEach(function(pc){if(pc.fr==="fun")q[pc.t].push(pc)});
@@ -2893,7 +2893,7 @@ function fncCalc1(o,P,j,Q,PL0,vi){var C=ctcCal(P),v0=PL0.V[vi],PL=Object.assign(
    Bloco liberado = última estaca dele + "le" dias úteis (idade mínima do concreto da estaca antes de escavar ao lado). Tempo contínuo em dias. */
  var KB={};Q.K.forEach(function(k){var id=k.b[0],a=(k.r[2]-k.r[0])*(k.r[3]-k.r[1])/1e4,kb={};
   ACO.forEach(function(r){if(r[0].indexOf("FUN-")===0&&r[1]===k.nm.replace(/ \(pilar.*$/,""))kb[r[3]]=(kb[r[3]]||0)+r[4]*r[5]/100*AKG[r[3]]});
-  KB[id]={id:id,cav:a*(-200-k.z0+5)/100,ab:a,nE:PL.N[id]||0,fB:k.q.frm,arm:fncArm(kb,FNC_MB,sc===2).r,kg:Object.keys(kb).reduce(function(t,x){return t+kb[x]},0),rel:(PL.rel[id]||0)+(+o.le||0),T:{}}});
+  KB[id]={id:id,cav:a*(-200-k.z0+5)/100,ab:a,nE:PL.N[id]||0,fB:k.q.frm,arm:fncArm(kb,FNC_MB,sc===2).r,kg:Object.keys(kb).reduce(function(t,x){return t+kb[x]},0),rel:fncRel(PL,id,o),T:{}}});
  var ord=Object.keys(KB).sort(function(a,b){return(a===o.ul)-(b===o.ul)||KB[a].rel-KB[b].rel||KB[a].cav-KB[b].cav}),FL=[["exb",function(b){return{Servente:0.166*b.cav,Pedreiro:0.105*b.cav}},function(b){return(0.192+0.096)*b.cav}],
   ["arr",function(b){return{Servente:0.249374*b.nE}},function(b){return(0.255768+0.159855)*b.nE}],["las",function(b){return{Servente:0.12265*b.ab,Pedreiro:0.33905*b.ab}}],
   ["fbl",function(b){return{Carpinteiro:1.424*b.fB,Servente:0.611*b.fB}},null,"las"],["abl",function(b){return b.arm},null,o.pm?"-":"las"]];
@@ -2932,7 +2932,7 @@ function fncV(el){var D=fncCalc(),o=D.o,A=D.A,AM=D.AM,PL=D.PL,Q=D.Q,C=D.C,j=D.j,
  h+='<div class="fm"><div><div class="lb">Cenário do aço</div><div class="seg"><button type="button" data-fsc="1" aria-pressed="'+(D.sc===1)+'"'+dis+'>1 · Aço pronto (gaiola + cortado e dobrado)</button><button type="button" data-fsc="2" aria-pressed="'+(D.sc===2)+'"'+dis+">2 · Barras e montagem em obra</button></div></div>"
   +'<div><div class="lb">Visão</div><div class="seg"><button type="button" data-fmd="s" aria-pressed="'+(v.m==="s")+'">Simples</button><button type="button" data-fmd="d" aria-pressed="'+(v.m==="d")+'">Detalhado</button></div></div></div>';
  var pr=function(id,l,val,u,st){return'<label>'+l+'<input type="'+(id==="ini"?"date":"number")+'" data-fp="'+id+'" value="'+E(String(val))+'"'+(st?' step="'+st+'"':"")+dis+' style="max-width:150px">'+(u?' <small>'+u+"</small>":"")+"</label>"};
- h+='<div class="fm">'+pr("ini","Início das estacas",o.ini)+pr("hs","Serventes na hélice",o.hs,"","1")+pr("rig","Perfuratriz (m/dia, 0 = SINAPI)",o.rig,"","1")+pr("d5","Espaçamento mín. no mesmo dia",o.d5,"cm","10")+pr("tv","Caminhão de concreto",o.tv,"m³","0.5")+pr("cb","Caçamba (volume por viagem)",o.cb,"m³ · 0 = não informado","0.5")+(o.cvl?"":pr("cv","Viagens da caçamba por dia",o.cv,"0 = não informado","1"))+'<label style="align-self:end"><input type="checkbox" data-fcvl="1"'+(o.cvl?" checked":"")+dis+'> Viagens sem limite</label>'+pr("es","Pilha máxima no canteiro",o.es,"m³ · 0 = sai tudo no dia","1")+pr("le","Espera para escavar ao lado da estaca",o.le,"dias úteis","1")+pr("ld","Desforma antes do reaterro",o.ld,"dias úteis","1")+'<label>Último bloco (rampa de entrada)<select data-ful="1"'+dis+' style="max-width:150px"><option value="">nenhum</option>'+FUN3D.B.map(function(b){return'<option'+(o.ul===b[0]?" selected":"")+">"+b[0]+"</option>"}).join("")+"</select></label>"+"</div>";
+ h+='<div class="fm">'+pr("ini","Início das estacas",o.ini)+pr("hs","Serventes na hélice",o.hs,"","1")+pr("rig","Perfuratriz (m/dia, 0 = SINAPI)",o.rig,"","1")+pr("d5","Espaçamento mín. no mesmo dia",o.d5,"cm","10")+pr("tv","Caminhão de concreto",o.tv,"m³","0.5")+pr("cb","Caçamba (volume por viagem)",o.cb,"m³ · 0 = não informado","0.5")+(o.cvl?"":pr("cv","Viagens da caçamba por dia",o.cv,"0 = não informado","1"))+'<label style="align-self:end"><input type="checkbox" data-fcvl="1"'+(o.cvl?" checked":"")+dis+'> Viagens sem limite</label>'+pr("es","Pilha máxima no canteiro",o.es,"m³ · 0 = sai tudo no dia","1")+pr("le","Espera para escavar ao lado da estaca",o.le,"dias úteis","1")+pr("rv","Sem perfuração a menos de",o.rv,"m da borda de cava aberta","0.5")+pr("ld","Desforma antes do reaterro",o.ld,"dias úteis","1")+'<label>Último bloco (rampa de entrada)<select data-ful="1"'+dis+' style="max-width:150px"><option value="">nenhum</option>'+FUN3D.B.map(function(b){return'<option'+(o.ul===b[0]?" selected":"")+">"+b[0]+"</option>"}).join("")+"</select></label>"+"</div>";
  /* indicadores */
  var nd=PL.days.length,cf=D.day(AM.cnc.s),fim=D.day(AM.rea.e),tot=0;A.forEach(function(a){tot+=a.hh});
  h+='<div class="k"><div><span>Estacas</span><b>'+br(AM.est.ds).slice(0,5)+" → "+br(AM.est.de).slice(0,5)+"</b><small>"+nd+" dias úteis · "+n1(PL.cap,1)+" m/dia ("+PL.lim+")</small></div>"
@@ -3109,6 +3109,11 @@ function fncBF(D){var o=D.o,L=D.BFL,PL=D.PL,n1=function(x,d){return fm(x,d==null
   +"</tbody></table></div>";
  if(!PL.RB)h+='<div class="msg bad" role="alert" style="margin-top:10px"><b>Retirada não informada.</b> Sem o volume da caçamba e quantas viagens ela faz por dia, o plano das estacas não enxerga o limite do canteiro. No pico ('+(pk?br(D.day(pk.d)).slice(0,5)+", "+n1(pk.t,1)+" m³":"")+") seriam "+(pk?Math.ceil(pk.t/6-1e-9):0)+" viagens de um basculante de 6 m³ (o caminhão de referência do SINAPI).</div>";
  return h+"</div>"}
+
+/* bloco liberado para escavar: todas as estacas a menos de rv da borda da cava (inclusive as dele) prontas + le dias úteis */
+function fncRel(PL,id,o){var B=FUN3D.B.filter(function(x){return x[0]===id})[0],dd={},r=+o.rv||0,mx=PL.rel[id]||0,by="";PL.days.forEach(function(x,i){x.es.forEach(function(e){dd[e.id]=i+1})});
+ var x0=B[2]/100,y0=B[3]/100,x1=B[4]/100,y1=B[5]/100;PL.E.forEach(function(e){if(e.bl===id)return;var g=Math.hypot(Math.max(x0-e.x,0,e.x-x1),Math.max(y0-e.y,0,e.y-y1))-0.2;if(g<r&&dd[e.id]>mx){mx=dd[e.id];by=e.bl}});
+ PL.rb=PL.rb||{};PL.rb[id]=by;return mx+(+o.le||0)}
 
 function plNovo(el){fncV(el)}
 function plArq(el){if(!V.pa)V.pa="cro";var o=V.pa;
