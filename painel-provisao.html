@@ -2806,8 +2806,195 @@ function ctcDoc(D,rev){var C=D.C,c=D.c,AD=D.AD,mk=D.mk,today=D.today,P=D.P;rev=r
  return'<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Cronograma Arrimo - '+e(rev.replace(" ",""))+"</title><style>"+css+"</style></head><body>"+h+"</body></html>"}
 
 /* ---------- arquivo: cronograma geral + cenários numa aba só ---------- */
-function plNovo(el){el.innerHTML='<div class="wrap"><div class="dh-hd"><h2>Cronograma</h2><span>novo cronograma da obra</span></div><div class="p"><h3>Aguardando os arquivos</h3><p class="nt">Este é o lugar do novo cronograma, que será montado a partir dos arquivos enviados. O cronograma geral e os cenários anteriores estão em <button type="button" class="lk" data-go2="cronograma">Arquivo › Cronograma e cenários</button>; o que está em execução agora é o <button type="button" class="lk" data-go2="contencao">Cronograma contenção</button>.</p></div></div>';
- el.querySelectorAll("[data-go2]").forEach(function(b){b.onclick=function(){V.tab=b.dataset.go2;location.hash=V.tab;saveV();render()}})}
+/* ===================== Cronograma da fundação (hélice contínua) =====================
+ Índices SINAPI 10/2026 (orcamentor.com), em h por unidade. Hélice Ø40 não existe no SINAPI: coeficientes interpolados linearmente
+ entre 106794 (Ø30) e 106795 (Ø50), FCK 30, exclusive armadura. Estado em U.fnc. */
+var FNC_H={chp:(0.019863+0.024431)/2,chi:(0.061493+0.073603)/2,serv:(0.254067+0.3041)/2,enc:(0.084689+0.101367)/2,eng:(0.015879+0.019006)/2,cm:(0.109585+0.271891)/2,bf:(0.118816+0.318121)/2};
+/* montagem (bloco | viga) e corte e dobra por bitola: [armador, ajudante] h/kg */
+var FNC_MB={"5.0":["96543",0.252,0.097],"6.3":["96544",0.196,0.075],"8.0":["96545",0.150,0.057],"10.0":["96546",0.116,0.044],"12.5":["104920",0.064,0.025],"16.0":["104921",0.049,0.019]};
+var FNC_MV={"5.0":["104916",0.166,0.064],"6.3":["104917",0.131,0.050],"8.0":["104918",0.102,0.039],"10.0":["104919",0.081,0.031],"12.5":["104920",0.064,0.025],"16.0":["104921",0.049,0.019]};
+var FNC_CD={"5.0":["92800",0.0581,0.0095],"6.3":["92801",0.031,0.0051],"8.0":["92802",0.0162,0.0026],"10.0":["92803",0.0088,0.0014],"12.5":["92804",0.0048,0.0008],"16.0":["92805",0.0025,0]};
+/* armadura de estaca: montagem longitudinal 95577 (Ø10) e transversal circular 95584 (Ø6,3, CD 107254 helicoidal) */
+var FNC_ME={"10.0":["95577",0.054766,0.015647,"92803",0.0088,0.0014],"6.3":["95584",0.163484,0.04671,"107254",0.026798,0.007657]};
+var FNC_R=["Servente","Pedreiro","Carpinteiro","Armador","Ajud. armador"],FNC_DISP={Servente:4,Pedreiro:1,Carpinteiro:4,Armador:0,"Ajud. armador":0};
+var FNCX={};
+function fncFix(){if(!U.fnc)U.fnc={};var o=U.fnc;if(!o.ini)o.ini="2027-01-04";if(!o.sc)o.sc=1;if(o.d5==null)o.d5=200;if(o.hs==null)o.hs=2;if(o.rig==null)o.rig=0;if(o.tv==null)o.tv=8;if(o.cb==null)o.cb=0;if(o.ld==null)o.ld=3;if(o.le==null)o.le=1;if(o.pm==null)o.pm=1;if(o.stg==null)o.stg=-1;if(!o.cr)o.cr={};if(!V.fn)V.fn={m:"s"};return o}
+function fncD(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+/* quantidades da fundação a partir do modelo (aba Projeto) */
+function fncQ(){var B=pjBuild(),q={E:[],K:[],V:[]};B.L.forEach(function(pc){if(pc.fr==="fun")q[pc.t].push(pc)});
+ var kg=function(dst){var o={};ACO.forEach(function(r){if(r[0].indexOf("FUN-")===0&&r[6]===dst)o[r[3]]=(o[r[3]]||0)+r[4]*r[5]/100*AKG[r[3]]});return o};
+ var r={E:q.E,K:q.K,V:q.V,kE:kg("Estaca"),kB:kg("Bloco"),kV:kg("Viga de cintamento"),cav:0,ab:0,arr:0,rea:0,vexc:0,cB:0,cV:0,fB:0,fV:0};
+ q.K.forEach(function(k){var b=k.b,a=(k.r[2]-k.r[0])*(k.r[3]-k.r[1])/1e4,dep=(-200-k.z0+5)/100;r.cav+=a*dep;r.ab+=a;r.cB+=k.q.cnc;r.fB+=k.q.frm;
+  var pil=b[11]?(b[11][2]-b[11][0])*(b[11][3]-b[11][1])/1e4:0;r.rea+=(a-pil)*(b[7]/100)});
+ q.V.forEach(function(v){r.vexc+=v.q.cnc;r.cV+=v.q.cnc;r.fV+=v.q.frm});
+ r.nE=q.E.length;r.rows=[];ACO.forEach(function(x){if(x[0].indexOf("FUN-")===0)r.rows.push({b:x[3],q:x[4],c:x[5],d:x[6]})});
+ return r}
+/* programação diária das estacas: regra de espaçamento (≥ d5 entre estacas do mesmo dia) + capacidade em m/dia */
+function fncPlan(o,Q,j){var dm=o.d5/100,rig=o.rig>0?+o.rig:j/(FNC_H.chp+FNC_H.chi),sv=o.hs>0?o.hs*j/FNC_H.serv:0,cap=Math.min(rig,sv||1e9);
+ var E=Q.E.map(function(pc){return{id:pc.id,bl:pc.bl,x:pc.c[0]/100,y:pc.c[1]/100,L:(-200-pc.z0)/100,la:(pc.z1-pc.z0)/100}}),N={},BC={};
+ E.forEach(function(e){N[e.bl]=(N[e.bl]||0)+1;var c=BC[e.bl]=BC[e.bl]||{x:0,y:0,n:0};c.x+=e.x;c.y+=e.y;c.n++});Object.keys(BC).forEach(function(b){BC[b].x/=BC[b].n;BC[b].y/=BC[b].n});
+ /* um dia de perfuração: pega estacas pela prioridade, respeitando espaçamento no dia e capacidade em m */
+ var run=function(key){var rem=E.slice(),days=[],pos=null,left=Object.assign({},N);
+  for(var g=0;rem.length&&g<400;g++){var day=[],m=0,cur=pos;
+   for(;;){var best=null,bs=null;rem.forEach(function(e){if(day.length&&m+e.L>cap+1e-9)return;for(var i=0;i<day.length;i++)if(fncD(day[i],e)<dm-1e-6)return;
+     var s=key(e,left,cur);if(!bs||s[0]<bs[0]||(s[0]===bs[0]&&s[1]<bs[1])){bs=s;best=e}});
+    if(!best)break;day.push(best);m+=best.L;cur=best;left[best.bl]--;rem.splice(rem.indexOf(best),1)}
+   if(!day.length)break;days.push({es:day,m:m});pos=cur}
+  var rel={};days.forEach(function(d,i){d.es.forEach(function(e){rel[e.bl]=i+1})});var sr=0;Object.keys(rel).forEach(function(b){sr+=rel[b]});return{days:days,rel:rel,sr:sr}};
+ /* estratégias: "frente" = varre a obra num sentido e fecha bloco a bloco (libera escavação atrás da máquina); "carga" = bloco com mais estacas primeiro */
+ var V=[],dirs=[["x",1,"oeste → leste"],["x",-1,"leste → oeste"],["y",1,"sul → norte"],["y",-1,"norte → sul"]];
+ dirs.forEach(function(dd){var rk={};Object.keys(BC).sort(function(a,b){return dd[1]*(BC[a][dd[0]]-BC[b][dd[0]])}).forEach(function(b,i){rk[b]=i});
+  var r=run(function(e,left,cur){return[rk[e.bl],cur?fncD(cur,e):0]});r.nm="frente "+dd[2];r.rk=rk;V.push(r)});
+ var r0=run(function(e,left,cur){return[-left[e.bl],cur?fncD(cur,e):e.x+e.y]});r0.nm="bloco com mais estacas primeiro";V.push(r0);
+ V.forEach(function(v){v.n=v.days.length});var best=V.slice().sort(function(a,b){return a.n-b.n||a.sr-b.sr})[0];
+ /* mínimo teórico por bloco (coloração gulosa do próprio bloco) */
+ var lb=0,lbB="";Object.keys(N).forEach(function(b){var es=E.filter(function(e){return e.bl===b}),col=[];es.forEach(function(e){for(var c=0;;c++){if(!col[c])col[c]=[];if(col[c].every(function(f){return fncD(f,e)>=dm-1e-6})){col[c].push(e);return}}});if(col.length>lb){lb=col.length;lbB=b}});
+ var md=1e9;E.forEach(function(a,i){E.slice(i+1).forEach(function(b){if(a.bl===b.bl)md=Math.min(md,fncD(a,b))})});
+ return{dm:dm,days:best.days,rel:best.rel,st:best.nm,V:V,cap:cap,rig:rig,sv:sv,lim:sv&&sv<rig?"serventes na hélice":"perfuratriz",lb:lb,lbB:lbB,md:md,E:E,N:N,tm:E.reduce(function(a,e){return a+e.L},0),ta:E.reduce(function(a,e){return a+e.la},0),mc:Math.ceil(E.reduce(function(a,e){return a+e.L},0)/cap-1e-9)}}
+/* HH por função de uma lista de linhas de aço */
+function fncArm(kgs,T,cd){var r={Armador:0,"Ajud. armador":0},src=[];Object.keys(kgs).forEach(function(b){var t=T[b],k=kgs[b];if(!t||!k)return;r.Armador+=k*t[1];r["Ajud. armador"]+=k*t[2];src.push(t[0]+" Ø"+b.replace(".",",")+" "+fm(k,1)+" kg");
+  if(cd){var c=FNC_CD[b];r.Armador+=k*c[1];r["Ajud. armador"]+=k*c[2]}});return{r:r,src:src.join(" · ")+(cd?" + corte e dobra em obra ("+Object.keys(kgs).map(function(b){return FNC_CD[b][0]}).join(", ")+")":"")}}
+function fncCalc(){var o=fncFix(),P=plP(U.pl),j=+P.j||8.8,Q=fncQ(),PL0=fncPlan(o,Q,j),R=null;
+ PL0.V.forEach(function(v,i){if(o.stg>=0&&o.stg!==i)return;var D=fncCalc1(o,P,j,Q,PL0,i);if(!R||D.AM.cnc.e<R.AM.cnc.e||(D.AM.cnc.e===R.AM.cnc.e&&D.PL.days.length<R.PL.days.length))R=D});
+ var hn=Math.ceil(FNC_H.serv*PL0.rig/j-1e-9);if(+o.hs<hn){var o4=Object.assign({},o,{hs:hn}),P4=fncPlan(o4,Q,j),D4=null;P4.V.forEach(function(v,i){var D=fncCalc1(o4,P,j,Q,P4,i);if(!D4||D.AM.cnc.e<D4.AM.cnc.e||(D.AM.cnc.e===D4.AM.cnc.e&&D.PL.days.length<D4.PL.days.length))D4=D});R.ALT={hs:hn,n:D4.PL.days.length,cnc:D4.AM.cnc.e,pk:D4.PK.Servente,st:D4.PL.st}}
+ R.VS=PL0.V.map(function(v,i){var D=fncCalc1(o,P,j,Q,PL0,i);return{nm:v.nm,n:v.n,cnc:D.AM.cnc.e,i:i}});return R}
+function fncCalc1(o,P,j,Q,PL0,vi){var C=ctcCal(P),v0=PL0.V[vi],PL=Object.assign({},PL0,{days:v0.days,rel:v0.rel,st:v0.nm,vi:vi}),sc=+o.sc;
+ var ini=C.nextW(o.ini),idx=function(k){return C.cnt(ini,k)},day=function(n){return n>=1?C.mv(ini,n-1):C.mv(ini,n-1)};
+ /* aço das estacas por estaca */
+ var kE=Q.kE,eArm={Armador:0,"Ajud. armador":0};Object.keys(FNC_ME).forEach(function(b){var t=FNC_ME[b],k=kE[b]||0;eArm.Armador+=k*(t[1]+t[4]);eArm["Ajud. armador"]+=k*(t[2]+t[5])});
+ var A=[],AM={},add=function(a){a.cr=Object.assign({},a.cr0,o.cr[a.id]||{});A.push(a);AM[a.id]=a;return a};
+ var nd=PL.days.length;
+ add({id:"est",nm:"Estacas hélice contínua Ø40 ("+Q.nE+" un · "+fm(PL.tm,1)+" m perfurados)",q:PL.tm,u:"m",r:{Servente:FNC_H.serv*PL.tm},eq:"Perfuratriz (empreiteira) · "+fm(PL.cap,1)+" m/dia",src:"SINAPI 106794/106795 interpolado Ø40 · perfuratriz "+fm(FNC_H.chp+FNC_H.chi,4)+" h/m (CHP+CHI) · servente "+fm(FNC_H.serv,4)+" h/m",cr0:{Servente:+o.hs},fix:nd});
+ if(sc===2)add({id:"gai",nm:"Gaiolas das estacas · corte, dobra e montagem em obra",q:Object.keys(kE).reduce(function(a,b){return a+kE[b]},0),u:"kg",r:eArm,src:"95577 (Ø10) e 95584 (Ø6,3) + corte e dobra 92803 / 107254",cr0:{Armador:4,"Ajud. armador":2}});
+ var aB=fncArm(Q.kB,FNC_MB,sc===2),aV=fncArm(Q.kV,FNC_MV,sc===2);
+ add({id:"exb",nm:"Escavação mecanizada dos blocos (retro)",q:Q.cav,u:"m³",r:{Servente:0.166*Q.cav,Pedreiro:0.105*Q.cav},eqh:(0.192+0.096)*Q.cav,eq:"Retroescavadeira",src:"SINAPI 96521 · retro 0,192 CHP + 0,096 CHI h/m³ · servente 0,166 · pedreiro 0,105 h/m³ · volume = planta do bloco × (−200 até o fundo do lastro)",cr0:{Servente:2,Pedreiro:1},grp:1});
+ add({id:"arr",nm:"Arrasamento das estacas",q:Q.nE,u:"un",r:{Servente:0.249374*Q.nE},eqh:(0.255768+0.159855)*Q.nE,eq:"Martelo demolidor 30 kg",src:"SINAPI 95601 (até Ø40) · servente 0,2494 h/un · martelo 0,2558 CHP + 0,1599 CHI h/un",cr0:{Servente:2,Pedreiro:1},grp:1});
+ add({id:"las",nm:"Lastro de concreto magro 5 cm (blocos)",q:Q.ab,u:"m²",r:{Servente:0.12265*Q.ab,Pedreiro:0.33905*Q.ab},src:"SINAPI 96619 · servente 0,1227 · pedreiro 0,3391 h/m²",cr0:{Servente:2,Pedreiro:1},grp:1});
+ add({id:"fbl",nm:"Fôrma dos blocos",q:Q.fB,u:"m²",r:{Carpinteiro:1.424*Q.fB,Servente:0.611*Q.fB},src:"SINAPI 96531 (madeira serrada, 2 usos) · carpinteiro 1,424 · ajudante 0,611 h/m² (ajudante feito por servente)",cr0:{Carpinteiro:4,Servente:2}});
+ add({id:"abl",nm:"Armação dos blocos",q:Object.keys(Q.kB).reduce(function(a,b){return a+Q.kB[b]},0),u:"kg",r:aB.r,src:aB.src,cr0:{Armador:4,"Ajud. armador":2}});
+ add({id:"exv",nm:"Escavação manual das vigas de cintamento",q:Q.vexc,u:"m³",r:{Servente:3.515*Q.vexc,Pedreiro:1.004*Q.vexc},src:"SINAPI 96527 · servente 3,515 · pedreiro 1,004 h/m³ · vala 20 × 40 cm",cr0:{Servente:2,Pedreiro:1},grp:1});
+ add({id:"fvg",nm:"Fôrma das vigas de cintamento",q:Q.fV,u:"m²",r:{Carpinteiro:1.179*Q.fV,Servente:0.503*Q.fV},src:"SINAPI 96533 (madeira serrada, 2 usos) · carpinteiro 1,179 · ajudante 0,503 h/m²",cr0:{Carpinteiro:4,Servente:2}});
+ add({id:"avg",nm:"Armação das vigas de cintamento",q:Object.keys(Q.kV).reduce(function(a,b){return a+Q.kV[b]},0),u:"kg",r:aV.r,src:aV.src,cr0:{Armador:4,"Ajud. armador":2}});
+ add({id:"cnc",nm:"Concretagem de blocos e vigas (bomba)",q:Q.cB+Q.cV,u:"m³",r:{Servente:0.501*(Q.cB+Q.cV),Pedreiro:0.334*(Q.cB+Q.cV)},src:"SINAPI 96557 · servente 0,501 · pedreiro 0,334 h/m³",cr0:{Servente:4,Pedreiro:3}});
+ add({id:"rea",nm:"Reaterro até o −200",q:Q.rea,u:"m³",r:{Servente:0.75*Q.rea},src:"SEDOP 030254 (orçamento) · servente 0,75 h/m³ · volume = (planta do bloco − pilar) × ha",cr0:{Servente:4}});
+ /* duração = maior (HH da função ÷ (pessoas × jornada)); equipamento limita junto */
+ A.forEach(function(a){var h=0,lim="";if(a.fix){a.dur=a.fix;a.lim=PL.lim;return}
+  for(var k in a.r){var n=+a.cr[k]||0,v=n?a.r[k]/(n*j):1e9;if(a.r[k]>1e-9&&v>h){h=v;lim=k}}if(a.eqh){var v=a.eqh/j;if(v>h){h=v;lim=a.eq}}a.dh=h;a.lim=lim;a.dur=Math.max(1,Math.ceil(h-1e-9))});
+ /* rede (índices de dia útil a partir do início das estacas = 1) */
+ var S=function(a,s){a.s=s;a.e=s+a.dur-1},ff=function(a,p,l){if(a.e<p.e+l)a.e=p.e+l};
+ S(AM.est,1);
+ if(AM.gai){var p=(+AM.gai.cr.Armador||0)*j/(AM.gai.r.Armador/Q.nE),pa=(+AM.gai.cr["Ajud. armador"]||0)*j/(AM.gai.r["Ajud. armador"]/Q.nE),pr=Math.min(p,pa||1e9),cum=0,s0=1;
+  PL.days.forEach(function(d,i){cum+=d.es.length;s0=Math.min(s0,(i+1)-cum/pr)});AM.gai.s=Math.floor(s0+1e-9);AM.gai.e=AM.gai.s+AM.gai.dur-1;AM.gai.pr=pr}
+ /* blocos em linha de balanço: cada equipe passa de bloco em bloco, na ordem em que a perfuratriz libera.
+   Bloco liberado = última estaca dele + "le" dias úteis (idade mínima do concreto da estaca antes de escavar ao lado). Tempo contínuo em dias. */
+ var KB={};Q.K.forEach(function(k){var id=k.b[0],a=(k.r[2]-k.r[0])*(k.r[3]-k.r[1])/1e4,kb={};
+  ACO.forEach(function(r){if(r[0].indexOf("FUN-")===0&&r[1]===k.nm.replace(/ \(pilar.*$/,""))kb[r[3]]=(kb[r[3]]||0)+r[4]*r[5]/100*AKG[r[3]]});
+  KB[id]={id:id,cav:a*(-200-k.z0+5)/100,ab:a,nE:PL.N[id]||0,fB:k.q.frm,arm:fncArm(kb,FNC_MB,sc===2).r,kg:Object.keys(kb).reduce(function(t,x){return t+kb[x]},0),rel:(PL.rel[id]||0)+(+o.le||0),T:{}}});
+ var ord=Object.keys(KB).sort(function(a,b){return KB[a].rel-KB[b].rel||KB[a].cav-KB[b].cav}),FL=[["exb",function(b){return{Servente:0.166*b.cav,Pedreiro:0.105*b.cav}},function(b){return(0.192+0.096)*b.cav}],
+  ["arr",function(b){return{Servente:0.249374*b.nE}},function(b){return(0.255768+0.159855)*b.nE}],["las",function(b){return{Servente:0.12265*b.ab,Pedreiro:0.33905*b.ab}}],
+  ["fbl",function(b){return{Carpinteiro:1.424*b.fB,Servente:0.611*b.fB}},null,"las"],["abl",function(b){return b.arm},null,o.pm?"-":"las"]];
+ var pf=0,dur=function(f,a,b){var r=f[1](b),h=0;for(var k in r){var n=+a.cr[k]||0;if(r[k]>1e-9)h=Math.max(h,n?r[k]/(n*j):1e9)}if(f[2])h=Math.max(h,f[2](b)/j);return h};
+ FL.forEach(function(f){AM[f[0]].iv=[]});
+ /* equipe de preparo (escavação + arrasamento + lastro): uma só, bloco a bloco */
+ ord.forEach(function(id){var b=KB[id];[0,1,2].forEach(function(fi){var f=FL[fi],a=AM[f[0]],h=dur(f,a,b),t0=Math.max(pf,fi?b.T[FL[fi-1][0]][1]:b.rel);b.T[f[0]]=[t0,t0+h];pf=t0+h;a.iv.push([t0,t0+h])})});
+ /* fôrma e armação: cada uma com sua equipe, na ordem dos blocos */
+ [3,4].forEach(function(fi){var f=FL[fi],a=AM[f[0]],free=(fi===4&&o.pm&&AM.gai)?AM.gai.e:0;
+  ord.forEach(function(id){var b=KB[id],h=dur(f,a,b),t0=Math.max(free,f[3]==="-"?0:b.T[f[3]][1]);b.T[f[0]]=[t0,t0+h];free=t0+h;a.iv.push([t0,t0+h])})});
+ FL.forEach(function(f){var a=AM[f[0]];a.s=Math.floor(Math.min.apply(null,a.iv.map(function(x){return x[0]}))+1e-9)+1;a.e=Math.max(a.s,Math.ceil(Math.max.apply(null,a.iv.map(function(x){return x[1]}))-1e-9));a.flow=1;a.lim=a.lim+" · bloco a bloco"});
+ S(AM.exv,Math.floor(pf+1e-9)+1);
+ S(AM.fvg,AM.exv.s+1);ff(AM.fvg,AM.exv,1);
+ if(o.pm)S(AM.avg,AM.abl.e+1);else{S(AM.avg,AM.fvg.s+1);ff(AM.avg,AM.fvg,1)}
+ S(AM.cnc,Math.max(AM.fbl.e,AM.abl.e,AM.fvg.e,AM.avg.e)+1);
+ S(AM.rea,AM.cnc.e+1+(+o.ld||0));
+ A.forEach(function(a){a.ds=day(a.s);a.de=day(a.e);a.cd=a.e-a.s+1;a.wd=a.flow?a.iv.reduce(function(t,x){return t+x[1]-x[0]},0):a.dur;a.hh=0;for(var k in a.r)a.hh+=a.r[k];a.pd=a.q/a.cd});
+ /* efetivo por dia (pessoas alocadas = equipe da atividade nos dias em que ela corre) */
+ var d0=Math.min.apply(null,A.map(function(a){return a.s})),d1=AM.rea.e,H={};
+ for(var d=d0;d<=d1;d++){H[d]={};FNC_R.forEach(function(r){H[d][r]=0});var G={};A.forEach(function(a){if(!a.grp||d<a.s||d>a.e)return;if(a.flow&&!a.iv.some(function(x){return x[0]<d-1e-9&&x[1]>d-1+1e-9}))return;for(var k in a.cr)G[k]=Math.max(G[k]||0,+a.cr[k]||0)});for(var k in G)H[d][k]+=G[k];A.forEach(function(a){if(a.grp)return;if(d<a.s||d>a.e)return;if(a.flow&&!a.iv.some(function(x){return x[0]<d-1e-9&&x[1]>d-1+1e-9}))return;for(var k in a.cr)if(a.r[k]>1e-9||a.grp||(a.id==="est"&&k==="Servente"))H[d][k]=(H[d][k]||0)+(+a.cr[k]||0)})}
+ var PK={};FNC_R.forEach(function(r){PK[r]=0;for(var d in H)PK[r]=Math.max(PK[r],H[d][r]||0)});
+ /* aço: compra e sobras */
+ var cut=function(f){var R={};Q.rows.forEach(function(x){if(f(x))(R[x.b]=R[x.b]||[]).push(x)});var o2={};Object.keys(R).forEach(function(b){var c=aCut(R[b]),m=R[b].reduce(function(a,x){return a+x.q*x.c/100},0);o2[b]={n:c.n,m:m,lo:c.lo,kg:m*AKG[b],kl:c.lo*AKG[b],kc:c.n*12*AKG[b]}});return o2};
+ var AC={est:cut(function(x){return x.d==="Estaca"}),bv:cut(function(x){return x.d!=="Estaca"})};
+ return{KB:KB,ord:ord,o:o,P:P,j:j,C:C,Q:Q,PL:PL,A:A,AM:AM,H:H,PK:PK,d0:d0,d1:d1,day:day,ini:ini,AC:AC,sc:sc}}
+/* ---------- tela ---------- */
+function fncV(el){var D=fncCalc(),o=D.o,A=D.A,AM=D.AM,PL=D.PL,Q=D.Q,C=D.C,j=D.j,v=V.fn,dis=CANW?"":" disabled",n1=function(x,d){return fm(x,d==null?1:d)};
+ var wd=function(k){return["dom","seg","ter","qua","qui","sex","sáb"][new Date(ctcT(k)).getUTCDay()]};
+ var h='<div class="wrap"><div class="dh-hd"><h2>Cronograma da fundação</h2><span>Estaca hélice contínua Ø40 · 15 blocos · 44 trechos de viga de cintamento · índices SINAPI 10/2026 · jornada '+n1(j)+' h/dia, seg a sex, feriados do AP</span></div>'+takeMsg();
+ h+='<div class="fm"><div><div class="lb">Cenário do aço</div><div class="seg"><button type="button" data-fsc="1" aria-pressed="'+(D.sc===1)+'"'+dis+'>1 · Aço pronto (gaiola + cortado e dobrado)</button><button type="button" data-fsc="2" aria-pressed="'+(D.sc===2)+'"'+dis+">2 · Barras e montagem em obra</button></div></div>"
+  +'<div><div class="lb">Visão</div><div class="seg"><button type="button" data-fmd="s" aria-pressed="'+(v.m==="s")+'">Simples</button><button type="button" data-fmd="d" aria-pressed="'+(v.m==="d")+'">Detalhado</button></div></div></div>';
+ var pr=function(id,l,val,u,st){return'<label>'+l+'<input type="'+(id==="ini"?"date":"number")+'" data-fp="'+id+'" value="'+E(String(val))+'"'+(st?' step="'+st+'"':"")+dis+' style="max-width:150px">'+(u?' <small>'+u+"</small>":"")+"</label>"};
+ h+='<div class="fm">'+pr("ini","Início das estacas",o.ini)+pr("hs","Serventes na hélice",o.hs,"","1")+pr("rig","Perfuratriz (m/dia, 0 = SINAPI)",o.rig,"","1")+pr("d5","Espaçamento mín. no mesmo dia",o.d5,"cm","10")+pr("tv","Caminhão de concreto",o.tv,"m³","0.5")+pr("cb","Caçamba",o.cb,"m³ (0 = não informado)","0.5")+pr("le","Espera para escavar ao lado da estaca",o.le,"dias úteis","1")+pr("ld","Desforma antes do reaterro",o.ld,"dias úteis","1")+"</div>";
+ /* indicadores */
+ var nd=PL.days.length,cf=D.day(AM.cnc.s),fim=D.day(AM.rea.e),tot=0;A.forEach(function(a){tot+=a.hh});
+ h+='<div class="k"><div><span>Estacas</span><b>'+br(AM.est.ds).slice(0,5)+" → "+br(AM.est.de).slice(0,5)+"</b><small>"+nd+" dias úteis · "+n1(PL.cap,1)+" m/dia ("+PL.lim+")</small></div>"
+  +"<div><span>Concretagem blocos + vigas</span><b>"+br(cf).slice(0,5)+"</b><small>"+wd(cf)+" · "+n1(AM.cnc.q,2)+" m³</small></div>"
+  +"<div><span>Fundação pronta (reaterro)</span><b>"+br(fim).slice(0,5)+"</b><small>"+(AM.rea.e-Math.min(1,D.d0)+1)+" dias úteis desde "+br(D.day(Math.min(1,D.d0))).slice(0,5)+"</small></div>"
+  +"<div><span>Hora-homem (obra + armação)</span><b>"+n1(tot,0)+" HH</b><small>cenário "+D.sc+"</small></div></div>";
+ /* alertas críticos */
+ var al=[];
+ al.push("<b>Espaçamento das estacas no bloco = "+n1(PL.md,2)+" m (2Ø).</b> Com "+n1(o.d5/100,2)+" m no mesmo dia (5Ø, estaca vizinha com menos de 12 h), cada bloco recebe no máximo 1 ou 2 estacas por dia: o bloco "+PL.lbB+" precisa de no mínimo "+PL.lb+" dias. A perfuratriz tem que girar entre blocos — é isso que a programação abaixo faz. A regra é do texto de divulgação da NBR 6122 (5 diâmetros, 12 h); confirme no texto vigente e com a executora.");
+ if(PL.sv&&PL.sv<PL.rig)al.push("<b>Os "+o.hs+" serventes limitam a hélice:</b> pelo SINAPI ("+n1(FNC_H.serv,3)+" h/m) eles sustentam "+n1(PL.sv,1)+" m/dia; a perfuratriz faria "+n1(PL.rig,1)+" m/dia. Para não segurar a máquina: "+Math.ceil(FNC_H.serv*PL.rig/j-1e-9)+" serventes, ou a empreiteira traz ajudantes.");
+ al.push("<b>B24, B6 e B14 colados no arrimo:</b> estaca do B24 com eixo a 35 cm da borda da sapata S19 (fundo −350) e 37 cm do P25; B6 a 39 cm do P7 e 50 cm da PAR3. A borda do furo (Ø40) fica a 15 cm da sapata. Confirmar com a executora a distância mínima do eixo à parede que o equipamento alcança e com o projetista o efeito na S19 — antes de mobilizar.");
+ var VS=D.VS.slice().sort(function(a,b){return a.i-b.i}),vb=VS.filter(function(x){return x.i===PL.vi})[0],vm=VS.filter(function(x){return x.n===Math.min.apply(null,VS.map(function(y){return y.n}))})[0];
+ al.push("<b>Ordem da perfuratriz:</b> testei 5 estratégias. Escolhida: <b>"+E(PL.st)+"</b> — "+nd+" dias de máquina e concretagem dos blocos em "+br(D.day(vb.cnc)).slice(0,5)+". "+(vm.i!==vb.i?"A de menos dias de máquina ("+E(vm.nm)+", "+vm.n+" dias) deixa a concretagem para "+br(D.day(vm.cnc)).slice(0,5)+": ela termina todos os blocos juntos no fim, e a escavação só começa depois. Trocar "+(nd-vm.n)+" dia(s) de perfuratriz por "+(vm.cnc-vb.cnc)+" dia(s) úteis de prazo é decisão de custo: peça à executora o valor da diária da máquina parada/mobilizada. ":"")+'<span class="nt">'+VS.map(function(x){return E(x.nm)+": "+x.n+" d · concreta "+br(D.day(x.cnc)).slice(0,5)}).join(" · ")+"</span>");
+ var kx=0,kxb="";Object.keys(D.KB).forEach(function(b){if(D.KB[b].kg>kx){kx=D.KB[b].kg;kxb=b}});
+ if(o.pm)al.push("<b>Armação dos blocos pré-montada fora da cava</b> a partir de "+br(AM.abl.ds).slice(0,5)+" — é o que tira a armação do caminho crítico. A gaiola mais pesada é a do "+kxb+": "+n1(kx,0)+" kg. Descer na cava com a retro exige cinta/olhal e plano de içamento (NR-11/NR-12); se não houver, monte dentro da cava e desmarque a pré-montagem nos parâmetros — o prazo muda. "+(D.sc===1?"No cenário 1 o aço cortado e dobrado de blocos e vigas também tem que estar na obra até "+br(C.mv(D.ini,-1)).slice(0,5)+".":""));
+ var idc=0;for(var d=1;d<AM.fbl.s;d++)if(!(D.H[d]&&D.H[d].Carpinteiro))idc++;
+ if(idc)al.push("<b>Carpinteiros parados:</b> os 4 carpinteiros não têm frente de fôrma nos primeiros "+idc+" dias úteis das estacas. Use esse tempo para fabricar os painéis das fôrmas de blocos e vigas e os gabaritos de locação — o SINAPI 96531/96533 inclui fabricação, então isso adianta a fôrma, mas a composição não separa quanto; não descontei nada do prazo.");
+ al.push("<b>Retro e perfuratriz juntas</b> a partir de "+br(AM.exb.ds).slice(0,5)+": a escavação acontece numa frente já liberada enquanto a máquina trabalha na outra. Defina com a executora a distância de segurança e o caminho da perfuratriz para ela não passar sobre cava aberta.");
+ if(D.ALT)al.push("<b>Com "+D.ALT.hs+" serventes na hélice</b> (o que o SINAPI pede para acompanhar a máquina): "+D.ALT.n+" dias de estaca em vez de "+nd+", concretagem em "+br(D.day(D.ALT.cnc)).slice(0,5)+" em vez de "+br(cf).slice(0,5)+", e pico de "+D.ALT.pk+" serventes em vez de "+D.PK.Servente+". O limite deixa de ser a mão de obra e passa a ser a regra de espaçamento.");
+ al.push("<b>Sequência:</b> as estacas são feitas da plataforma (−200) e os blocos escavados depois. Abrir as cavas antes deixa a plataforma cheia de buracos de 1,15 a 2,55 m para uma máquina pesada transitar e posicionar o trado dentro da cava — não recomendo.");
+ al.push("<b>Concreto da hélice:</b> o SINAPI consome "+n1(FNC_H.cm,4)+" m³/m (Ø40 interpolado), +"+n1((FNC_H.cm/(Math.PI*0.04)-1)*100,0)+"% sobre o volume teórico. Até a cota de arrasamento: "+n1(PL.ta*FNC_H.cm,1)+" m³; se concretar até a plataforma (−200): "+n1(PL.tm*FNC_H.cm,1)+" m³ e "+n1(PL.tm-PL.ta,1)+" m a mais de estaca para arrasar (1,00 a 2,40 m por estaca). Definir com a executora a cota final de concretagem.");
+ if(D.sc===2&&AM.gai)al.push("<b>Cenário 2:</b> as gaiolas precisam começar em "+br(AM.gai.ds)+" ("+(1-AM.gai.s)+" dias úteis antes da 1ª estaca) com "+(AM.gai.cr.Armador||0)+" armadores e "+(AM.gai.cr["Ajud. armador"]||0)+" ajudantes, senão a máquina para. Entre 23/12 e 04/01 há 25/12 e 01/01.");
+ if(D.sc===1)al.push("<b>Cenário 1:</b> sem ferreiro no efetivo, mas as gaiolas (1º lote) têm que estar na obra até "+br(C.mv(D.ini,-1))+". O prazo do fornecedor de corte e dobra não foi informado — é ele que define a data do pedido. Os blocos e vigas continuam precisando de montagem: "+n1(AM.abl.hh+AM.avg.hh,0)+" HH de empreitada de armação.");
+ h+='<div class="p"><h3>Pontos críticos</h3><ul style="margin:0;padding-left:18px;line-height:1.55">'+al.map(function(x){return"<li style=\"margin-bottom:6px\">"+x+"</li>"}).join("")+"</ul></div>";
+ /* gantt */
+ var g0=Math.min(D.d0,1),days=[];for(var d=g0;d<=AM.rea.e;d++)days.push(d);
+ var row=function(a){return'<tr><td style="position:sticky;left:0;background:var(--panel);z-index:1;font-size:13px">'+E(a.nm)+'<br><small class="nt">'+br(a.ds).slice(0,5)+" → "+br(a.de).slice(0,5)+" · "+a.cd+(a.cd===1?" dia":" dias")+"</small></td>"+days.map(function(d){var on=d>=a.s&&d<=a.e,k=D.day(d);if(on&&a.flow&&!a.iv.some(function(x){return x[0]<d-1e-9&&x[1]>d-1+1e-9}))on=0;var gap=!on&&d>=a.s&&d<=a.e;return'<td style="padding:0;border-left:1px solid var(--line)'+(on?";background:"+(a.id==="est"?"#f47230":a.id==="cnc"?"#da1e28":a.id==="gai"?"#8a3ffc":"var(--blue)"):gap?";background:var(--line)":"")+'" title="'+E(a.nm)+" · "+br(k)+'"></td>'}).join("")+"</tr>"};
+ h+='<div class="p"><h3>Gantt · dias úteis</h3><div class="tw"><table style="table-layout:fixed;width:'+(330+26*days.length)+'px;border-collapse:collapse"><colgroup><col style="width:330px">'+days.map(function(){return'<col style="width:26px">'}).join("")+'</colgroup><thead><tr><th style="position:sticky;left:0;background:var(--panel);z-index:1">Atividade</th>'+days.map(function(d){var k=D.day(d);return'<th style="padding:3px 0;text-align:center;font-size:10px;line-height:1.2'+(d===1?";color:var(--blue)":"")+'">'+k.slice(8)+"/"+k.slice(5,7)+"<br>"+wd(k).slice(0,1).toUpperCase()+"</th>"}).join("")+"</tr></thead><tbody>"+A.slice().sort(function(a,b){return a.s-b.s}).map(row).join("")+'</tbody></table></div><p class="nt" style="margin-top:8px">Laranja: estacas · roxo: gaiolas em obra · vermelho: concretagem · azul: demais · cinza: atividade aberta, mas sem bloco liberado naquele dia (a equipe espera a perfuratriz). Pulam fins de semana e feriados (25/12, 01/01, 04/02 Aniversário de Macapá, Carnaval).</p></div>';
+ /* programação das estacas */
+ var pl=PL.days.map(function(dd,i){var k=D.day(i+1),bl={},ca=0,cp=0,bf=0;dd.es.forEach(function(e){bl[e.bl]=(bl[e.bl]||0)+1;ca+=e.la*FNC_H.cm;cp+=e.L*FNC_H.cm;bf+=e.L*FNC_H.bf});return{k:k,dd:dd,bl:bl,ca:ca,cp:cp,bf:bf}});
+ h+='<div class="p"><h3>Programação diária das estacas</h3><p class="nt" style="margin-top:0">Ordem: primeiro os blocos com mais estacas a fazer (são eles que seguram o prazo), depois a mais próxima da última executada; no mesmo dia nenhuma estaca fica a menos de '+n1(o.d5/100,2)+" m de outra. Concretagem no fim do dia e retomada às 7h: mais de 12 h entre dias.</p>"
+  +'<div class="tw"><table><thead><tr><th>Dia</th><th>Estacas</th><th class="r">Qtd</th><th class="r">m perfurados</th><th class="r">Concreto até o arrasamento</th><th class="r">Até a plataforma</th><th class="r">Caminhões ('+n1(o.tv,1)+' m³)</th><th class="r">Bota-fora</th></tr></thead><tbody>'
+  +pl.map(function(p,i){return"<tr><td>"+br(p.k).slice(0,5)+" "+wd(p.k)+"</td><td><small>"+Object.keys(p.bl).map(function(b){return b+(p.bl[b]>1?" ×"+p.bl[b]:"")}).join(", ")+"</small></td><td class=\"r\">"+p.dd.es.length+'</td><td class="r">'+n1(p.dd.m,2)+'</td><td class="r">'+n1(p.ca,2)+' m³</td><td class="r">'+n1(p.cp,2)+' m³</td><td class="r">'+Math.ceil(p.cp/o.tv-1e-9)+'</td><td class="r">'+n1(p.bf,1)+" m³"+(o.cb>0?" · "+Math.ceil(p.bf/o.cb-1e-9)+" viagens":"")+"</td></tr>"}).join("")
+  +'</tbody><tfoot><tr><th colspan="2">Total</th><th class="r">'+Q.nE+'</th><th class="r">'+n1(PL.tm,2)+'</th><th class="r">'+n1(PL.ta*FNC_H.cm,2)+' m³</th><th class="r">'+n1(PL.tm*FNC_H.cm,2)+' m³</th><th></th><th class="r">'+n1(PL.tm*FNC_H.bf,1)+" m³</th></tr></tfoot></table></div>"
+  +'<p class="nt">Concreto pelo consumo SINAPI ('+n1(FNC_H.cm,4)+" m³/m, já com sobreconsumo); caminhões contados pelo volume até a plataforma (pior caso). Bota-fora pelo SINAPI ("+n1(FNC_H.bf,4)+" m³ solto por m). Mínimo teórico pela regra de espaçamento: "+PL.lb+" dias (bloco "+PL.lbB+").</p>"
+  +fncMap(PL)+"</div>";
+ if(v.m==="d"){
+  /* tabela HH */
+  h+='<div class="p"><h3>Hora-homem, produtividade e duração</h3><div class="tw"><table><thead><tr><th>Atividade</th><th class="r">Qtd</th><th>Índice</th><th class="r">HH</th><th>Equipe (editável)</th><th class="r">Produtividade</th><th class="r">Dias</th><th>Início</th><th>Fim</th></tr></thead><tbody>'
+   +A.map(function(a){var hh=Object.keys(a.r).filter(function(k){return a.r[k]>1e-9}).map(function(k){return k+" "+n1(a.r[k],1)}).join("<br>"),eq=Object.keys(a.r).filter(function(k){return a.r[k]>1e-9}).map(function(k){return'<label style="display:block;margin:0 0 2px;font-size:12px">'+k+' <input type="number" min="0" step="1" data-fcr="'+a.id+"|"+k+'" value="'+(+a.cr[k]||0)+'"'+dis+' style="width:58px;padding:2px 4px"></label>'}).join("")+(a.eq?'<small class="nt">'+E(a.eq)+"</small>":"");
+    return"<tr><td>"+E(a.nm)+'<br><small class="nt">'+E(a.src)+'</small></td><td class="r">'+n1(a.q,2)+" "+a.u+"</td><td><small>"+(a.q?Object.keys(a.r).filter(function(k){return a.r[k]>1e-9}).map(function(k){return k+" "+fm(a.r[k]/a.q,4)+" h/"+a.u}).join("<br>"):"")+'</small></td><td class="r"><b>'+n1(a.hh,1)+"</b><br><small>"+hh+"</small></td><td>"+eq+'</td><td class="r">'+n1(a.pd,a.u==="un"?1:2)+" "+a.u+"/dia<br><small>limita: "+E(a.lim||"")+'</small></td><td class="r">'+a.cd+"</td><td>"+br(a.ds).slice(0,5)+"</td><td>"+br(a.de).slice(0,5)+"</td></tr>"}).join("")
+   +"</tbody></table></div><p class=\"nt\">Duração = maior valor entre (HH da função ÷ (pessoas × "+n1(j)+" h)) e (horas do equipamento ÷ "+n1(j)+" h), arredondado para cima. Encadeamento: a perfuratriz fecha os blocos na ordem da estratégia escolhida; cada bloco é liberado "+o.le+" dia(s) útil(eis) depois da última estaca dele. Uma única equipe de preparo (retro + "+(AM.exb.cr.Servente||0)+" serventes + "+(AM.exb.cr.Pedreiro||0)+" pedreiro) faz escavação → arrasamento → lastro bloco a bloco, depois a vala das vigas; fôrma dos blocos segue atrás do lastro; "+(o.pm?"armação dos blocos pré-montada fora da cava desde o 1º dia"+(AM.gai?" após as gaiolas (mesma equipe)":"")+" e a das vigas logo depois":"armação dos blocos depois do lastro")+"; fôrma das vigas após a vala; concretagem única de blocos e vigas (uma mobilização de bomba); reaterro após "+o.ld+" dias úteis de desforma (premissa). Hélice ainda tem encarregado "+fm(FNC_H.enc,4)+" h/m e engenheiro "+fm(FNC_H.eng,4)+" h/m no SINAPI (indiretos, já no efetivo).</p></div>";
+  /* bloco a bloco */
+  var tt=function(x){return x?br(D.day(Math.floor(x[0]+1e-9)+1)).slice(0,5):"—"},te=function(x){return x?br(D.day(Math.max(1,Math.ceil(x[1]-1e-9)))).slice(0,5):"—"};
+  h+='<div class="p"><h3>Bloco a bloco · controle</h3><div class="tw"><table><thead><tr><th>Bloco</th><th class="r">Estacas</th><th>Última estaca</th><th>Escavação</th><th>Arrasamento</th><th>Lastro</th><th>Fôrma</th><th>Armação</th><th class="r">Aço</th></tr></thead><tbody>'
+   +D.ord.map(function(id){var b=D.KB[id];return"<tr><td><b>"+id+'</b></td><td class="r">'+b.nE+"</td><td>"+br(D.day(PL.rel[id])).slice(0,5)+"</td><td>"+tt(b.T.exb)+"</td><td>"+tt(b.T.arr)+"</td><td>"+tt(b.T.las)+"</td><td>"+tt(b.T.fbl)+" → "+te(b.T.fbl)+"</td><td>"+tt(b.T.abl)+" → "+te(b.T.abl)+'</td><td class="r">'+n1(b.kg,0)+" kg</td></tr>"}).join("")
+   +'</tbody></table></div><p class="nt">Datas de início de cada serviço no bloco (fôrma e armação com início → fim). Use como lista de liberação de frente no controle diário.</p></div>';
+ /* aço */
+  var ac=function(o2,t){var ks=Object.keys(o2).sort(function(a,b){return+a-+b});return'<tr><th colspan="6">'+t+"</th></tr>"+ks.map(function(b){var x=o2[b];return"<tr><td>Ø"+b.replace(".",",")+'</td><td class="r">'+n1(x.kg,1)+' kg</td><td class="r">'+x.n+' barras</td><td class="r">'+n1(x.kc,1)+' kg</td><td class="r">'+n1(x.kl,1)+' kg</td><td class="r">'+n1(x.kg?x.kl/x.kc*100:0,1)+"%</td></tr>"}).join("")};
+  var se=0,sb=0,ke=0,kb=0;Object.keys(D.AC.est).forEach(function(b){se+=D.AC.est[b].kl;ke+=D.AC.est[b].kg});Object.keys(D.AC.bv).forEach(function(b){sb+=D.AC.bv[b].kl;kb+=D.AC.bv[b].kg});
+  h+='<div class="p"><h3>Aço · comparação dos cenários</h3><div class="tw"><table><thead><tr><th>Bitola</th><th class="r">Projeto</th><th class="r">Barras 12 m (cenário 2)</th><th class="r">Comprado</th><th class="r">Sobra</th><th class="r">%</th></tr></thead><tbody>'+ac(D.AC.est,"Estacas (gaiolas)")+ac(D.AC.bv,"Blocos e vigas de cintamento")+"</tbody></table></div>"
+   +'<p class="nt"><b>Cenário 1</b>: compra '+n1(ke+kb,1)+" kg de projeto (gaiolas prontas + cortado e dobrado; a perda fica com o fornecedor), sem ferreiro próprio; montagem de blocos e vigas por empreitada ("+n1(AM.abl.hh+AM.avg.hh,0)+" HH SINAPI). <b>Cenário 2</b>: sobra "+n1(se,1)+" kg nas estacas e "+n1(sb,1)+" kg em blocos e vigas (plano de corte sem emenda, pontas reaproveitadas só na mesma bitola) e "+n1((AM.gai?AM.gai.hh:0)+AM.abl.hh+AM.avg.hh,0)+" HH de armação própria. A sobra do Ø10 das estacas (pontas de 4,45 m) só some se for usada no prédio — a fundação não absorve. Comparar preço/kg do cortado e dobrado contra barra + "+n1(se+sb,0)+" kg de sobra + armadores.</p></div>";
+ }
+ /* efetivo */
+ var dl=[];for(var d=D.d0;d<=AM.rea.e;d++)dl.push(d);
+ h+='<div class="p"><h3>Efetivo · necessário × disponível</h3><div class="tw"><table><thead><tr><th>Função</th><th class="r">Disponível</th><th class="r">Pico necessário</th><th class="r">Contratar</th><th class="r">Dias acima</th>'+(v.m==="d"?dl.map(function(d){var k=D.day(d);return'<th style="font-size:10px;text-align:center;padding:3px 2px">'+k.slice(8)+"/"+k.slice(5,7)+"</th>"}).join(""):"")+"</tr></thead><tbody>"
+  +FNC_R.map(function(r){var av=FNC_DISP[r],pk=D.PK[r],need=Math.max(0,pk-av);return"<tr><td>"+r+(D.sc===1&&/rmador/.test(r)?' <small class="nt">(empreitada)</small>':"")+'</td><td class="r">'+av+'</td><td class="r">'+pk+'</td><td class="r"><b'+(need?' style="color:var(--bad)"':"")+">"+need+"</b>"+(need&&dl.filter(function(d){return(D.H[d][r]||0)>av}).length<=2?' <small class="nt">pontual: diarista ou remanejar</small>':"")+"</td><td class=\"r\">"+dl.filter(function(d){return(D.H[d][r]||0)>av}).length+"</td>"+(v.m==="d"?dl.map(function(d){var n=D.H[d][r]||0,ov=n>av;return'<td style="text-align:center;font-size:11px;padding:2px;'+(ov?"background:#fff1f1;color:#a2191f;font-weight:600":n?"":"color:var(--mute)")+'">'+(n||"·")+"</td>"}).join(""):"")+"</tr>"}).join("")
+  +'</tbody></table></div><p class="nt">Disponível hoje: 4 serventes, 4 carpinteiros, 1 pedreiro (+ encarregado, almoxarife e engenheiro, indiretos). Operadores da retro e da caçamba considerados junto com os equipamentos; perfuratriz, operador e bomba são da empreiteira da hélice. O pico vem das atividades que se sobrepõem com as equipes da tabela'+(v.m==="d"?"":" (veja o modo Detalhado para o dia a dia e para editar as equipes)")+".</p></div>";
+ h+="</div>";el.innerHTML=h;
+ el.querySelectorAll("[data-fsc]").forEach(function(b){b.onclick=function(){if(!CANW)return;o.sc=+b.dataset.fsc;save();render()}});
+ el.querySelectorAll("[data-fmd]").forEach(function(b){b.onclick=function(){V.fn.m=b.dataset.fmd;saveV();render()}});
+ el.querySelectorAll("[data-fp]").forEach(function(i){i.onchange=function(){if(!CANW)return;var k=i.dataset.fp;o[k]=k==="ini"?(i.value||"2027-01-04"):Math.max(0,+String(i.value).replace(",",".")||0);save();render()}});
+ el.querySelectorAll("[data-fcr]").forEach(function(i){i.onchange=function(){if(!CANW)return;var p=i.dataset.fcr.split("|");if(!o.cr[p[0]])o.cr[p[0]]={};o.cr[p[0]][p[1]]=Math.max(0,Math.round(+i.value||0));save();render()}})}
+/* mapa das estacas numeradas pelo dia de execução */
+function fncMap(PL){var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,dn={};PL.days.forEach(function(d,i){d.es.forEach(function(e){dn[e.id]=i+1})});
+ PL.E.forEach(function(e){x0=Math.min(x0,e.x);x1=Math.max(x1,e.x);y0=Math.min(y0,e.y);y1=Math.max(y1,e.y)});var pad=1.2,s='<svg viewBox="'+(x0-pad)+" "+(-y1-pad)+" "+(x1-x0+2*pad)+" "+(y1-y0+2*pad)+'" style="width:100%;max-height:520px;display:block;margin-top:12px" role="img" aria-label="Estacas numeradas pelo dia de execução">';
+ FUN3D.B.forEach(function(b){s+='<rect x="'+b[2]/100+'" y="'+(-b[5]/100)+'" width="'+(b[4]-b[2])/100+'" height="'+(b[5]-b[3])/100+'" fill="none" stroke="var(--mute)" stroke-width="0.03"/><text x="'+b[2]/100+'" y="'+(-b[5]/100-0.08)+'" font-size="0.3" fill="var(--mute)">'+b[0]+"</text>"});
+ var pal=["#0f62fe","#24a148","#f47230","#8a3ffc","#da1e28","#1192e8","#b28600","#ee5396","#007d79","#6f6f6f"];
+ PL.E.forEach(function(e){var d=dn[e.id];s+='<circle cx="'+e.x+'" cy="'+(-e.y)+'" r="0.2" fill="'+pal[(d-1)%pal.length]+'"/><text x="'+e.x+'" y="'+(-e.y+0.09)+'" font-size="0.24" fill="#fff" text-anchor="middle" font-weight="600">'+d+"</text>"});
+ return s+'</svg><p class="nt" style="margin-top:4px">Número = dia de execução (1 = '+"primeiro dia de estacas). Estacas com o mesmo número estão todas a "+fm(PL.dm,2)+" m ou mais umas das outras.</p>"}
+
+function plNovo(el){fncV(el)}
 function plArq(el){if(!V.pa)V.pa="cro";var o=V.pa;
  el.innerHTML='<div class="wrap" style="padding-bottom:0"><div class="av" style="margin:0 0 12px"><b>Arquivo.</b> Cronograma geral e cenários feitos com o orçamento prévio REV 01, guardados para consulta. O cronograma que está sendo executado é o <button type="button" class="lk" data-go2="contencao">Cronograma contenção</button>.</div><nav class="stb" style="margin:0" aria-label="Arquivo"><button type="button" data-pa="cro"'+(o==="cro"?' aria-current="page"':"")+'>Cronograma</button><button type="button" data-pa="cen"'+(o==="cen"?' aria-current="page"':"")+">Cenários</button></nav></div><div id=\"pla\"></div>";
  var s=document.getElementById("pla");if(o==="cen")plCen(s);else plGantt(s);
