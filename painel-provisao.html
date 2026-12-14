@@ -2902,7 +2902,7 @@ function fncCalc1(o,P,j,Q,PL0,vi){var C=ctcCal(P),v0=PL0.V[vi],PL=Object.assign(
   ord.forEach(function(id){var b=KB[id],h=dur(f,a,b),t0=Math.max(free,f[3]==="-"?0:b.T[f[3]][1]);b.T[f[0]]=[t0,t0+h];free=t0+h;a.iv.push([t0,t0+h])})});
  FL.forEach(function(f){var a=AM[f[0]];a.s=Math.floor(Math.min.apply(null,a.iv.map(function(x){return x[0]}))+1e-9)+1;a.e=Math.max(a.s,Math.ceil(Math.max.apply(null,a.iv.map(function(x){return x[1]}))-1e-9));a.flow=1;a.lim=a.lim+" · bloco a bloco"});
  S(AM.exv,Math.floor(pf+1e-9)+1);
- S(AM.fvg,AM.exv.s+1);ff(AM.fvg,AM.exv,1);
+ S(AM.fvg,Math.max(AM.exv.s+1,AM.fbl.e+1));ff(AM.fvg,AM.exv,1);
  if(o.pm)S(AM.avg,AM.abl.e+1);else{S(AM.avg,AM.fvg.s+1);ff(AM.avg,AM.fvg,1)}
  S(AM.cnc,Math.max(AM.fbl.e,AM.abl.e,AM.fvg.e,AM.avg.e)+1);
  S(AM.rea,AM.cnc.e+1+(+o.ld||0));
