@@ -2979,6 +2979,7 @@ function fncV(el){var D=fncCalc(),o=D.o,A=D.A,AM=D.AM,PL=D.PL,Q=D.Q,C=D.C,j=D.j,
   h+='<div class="p"><h3>Aço · comparação dos cenários</h3><div class="tw"><table><thead><tr><th>Bitola</th><th class="r">Projeto</th><th class="r">Barras 12 m (cenário 2)</th><th class="r">Comprado</th><th class="r">Sobra</th><th class="r">%</th></tr></thead><tbody>'+ac(D.AC.est,"Estacas (gaiolas)")+ac(D.AC.bv,"Blocos e vigas de cintamento")+"</tbody></table></div>"
    +'<p class="nt"><b>Cenário 1</b>: compra '+n1(ke+kb,1)+" kg de projeto (gaiolas prontas + cortado e dobrado; a perda fica com o fornecedor), sem ferreiro próprio; montagem de blocos e vigas por empreitada ("+n1(AM.abl.hh+AM.avg.hh,0)+" HH SINAPI). <b>Cenário 2</b>: sobra "+n1(se,1)+" kg nas estacas e "+n1(sb,1)+" kg em blocos e vigas (plano de corte sem emenda, pontas reaproveitadas só na mesma bitola) e "+n1((AM.gai?AM.gai.hh:0)+AM.abl.hh+AM.avg.hh,0)+" HH de armação própria. A sobra do Ø10 das estacas (pontas de 4,45 m) só some se for usada no prédio — a fundação não absorve. Comparar preço/kg do cortado e dobrado contra barra + "+n1(se+sb,0)+" kg de sobra + armadores.</p></div>";
  }
+ h+=fncMem(D);
  /* efetivo */
  var dl=[];for(var d=D.d0;d<=AM.rea.e;d++)dl.push(d);
  h+='<div class="p"><h3>Efetivo · necessário × disponível</h3><div class="tw"><table><thead><tr><th>Função</th><th class="r">Disponível</th><th class="r">Pico necessário</th><th class="r">Contratar</th><th class="r">Dias acima</th>'+(v.m==="d"?dl.map(function(d){var k=D.day(d);return'<th style="font-size:10px;text-align:center;padding:3px 2px">'+k.slice(8)+"/"+k.slice(5,7)+"</th>"}).join(""):"")+"</tr></thead><tbody>"
@@ -3032,6 +3033,60 @@ function fncGantt(D){var A=D.A,AM=D.AM,PL=D.PL,P=D.P,v=V.fn,px=24;if(!v.c)v.c={"
   +'<div class="gtw0" style="--gpx:'+px+'px"><div class="gtr gthd"><span class="gtn">Atividade</span><span class="gtc">Dur.</span><span class="gtc">Início</span><span class="gtc">Término</span><span class="gtc">HH</span><div class="gtt" style="width:'+W+'px;background-image:'+bgw+";background-position:"+(((7-off)%7)*px)+'px 0">'+mo+wk+"</div></div>"
   +'<div class="gtbody" style="--gw:'+W+"px;--gbg:"+bgw+";--gbo:"+(((7-off)%7)*px)+'px">'+body+'<div class="gtov" style="width:'+W+'px">'+hol+(td>=0&&td<nd?'<i class="gtn0" style="left:'+td*px+'px" title="Hoje"></i>':"")+"</div></div></div>"
   +'<p class="nt" style="margin-top:8px">Barras em dias corridos; durações em dias úteis. "Por bloco": laranja = dias em que a perfuratriz faz estacas daquele bloco; azul = escavação, arrasamento, lastro e fôrma do bloco"+(D.o.pm?" (a armação é pré-montada fora da cava e não aparece aqui)":" e armação")+". O '+E(D.o.ul||"")+" é o último bloco em tudo (rampa de entrada).</p></div>";
+ return h}
+/* ---------- memória dos coeficientes ---------- */
+var FNC_MEM=[
+ ["Estacas hélice Ø40","106794","SINAPI","Estaca hélice contínua Ø30, FCK 30, com bombeamento, exclusive armadura e mobilização (AF_03/2026)","Servente 0,254067 h/m · perfuratriz CHP 0,019863 + CHI 0,061493 h/m · encarregado 0,084689 · engenheiro 0,015879 h/m · concreto 0,109585 m³/m · carga de solo 0,118816 m³/m"],
+ ["Estacas hélice Ø40","106795","SINAPI","Estaca hélice contínua Ø50, FCK 30, com bombeamento, exclusive armadura e mobilização (AF_03/2026)","Servente 0,3041 h/m · perfuratriz CHP 0,024431 + CHI 0,073603 h/m · encarregado 0,101367 · engenheiro 0,019006 h/m · concreto 0,271891 m³/m · carga de solo 0,318121 m³/m"],
+ ["Gaiolas das estacas (cenário 2)","95577","SINAPI","Montagem de armadura de estacas Ø10,0 (AF_09/2021_PS)","Armador 0,054766 · ajudante de armador 0,015647 h/kg · contém 1,0 kg de corte e dobra 92803"],
+ ["Gaiolas das estacas (cenário 2)","95584","SINAPI","Montagem de armadura transversal de estaca circular Ø6,3 (AF_09/2021_PS)","Armador 0,163484 · ajudante 0,04671 h/kg · contém 1,0 kg de corte e dobra 107254"],
+ ["Gaiolas das estacas (cenário 2)","107254","SINAPI","Corte e dobra CA-50 Ø6,3 em estribo contínuo helicoidal (AF_08/2026)","Armador 0,026798 · ajudante 0,007657 h/kg"],
+ ["Escavação dos blocos","96521","SINAPI","Escavação mecanizada para bloco de coroamento ou sapata com retroescavadeira, incluindo escavação para fôrmas (AF_01/2024)","Servente 0,166 · pedreiro 0,105 h/m³ · retro CHP 0,192 + CHI 0,096 h/m³"],
+ ["Arrasamento","95601","SINAPI","Arrasamento mecânico de estaca de concreto armado, diâmetro até 40 cm (AF_05/2021)","Servente 0,249374 h/un · martelo demolidor CHP 0,255768 + CHI 0,159855 h/un"],
+ ["Lastro dos blocos","96619","SINAPI","Lastro de concreto magro em blocos de coroamento ou sapatas, e = 5 cm (AF_01/2024)","Servente 0,12265 · pedreiro 0,33905 h/m²"],
+ ["Fôrma dos blocos","96531","SINAPI","Fabricação, montagem e desmontagem de fôrma para bloco de coroamento, madeira serrada e = 25 mm, 2 utilizações (AF_01/2024)","Carpinteiro 1,424 · ajudante de carpinteiro 0,611 h/m² · serra CHP 0,021 + CHI 0,085 h/m²"],
+ ["Fôrma das vigas","96533","SINAPI","Fabricação, montagem e desmontagem de fôrma para viga baldrame, madeira serrada e = 25 mm, 2 utilizações (AF_01/2024)","Carpinteiro 1,179 · ajudante de carpinteiro 0,503 h/m² · serra CHP 0,026 + CHI 0,103 h/m²"],
+ ["Armação dos blocos","96543","SINAPI","Armação de bloco CA-60 Ø5,0 — montagem (AF_01/2024)","Armador 0,252 · ajudante 0,097 h/kg"],
+ ["Armação dos blocos","96544","SINAPI","Armação de bloco CA-50 Ø6,3 — montagem (AF_01/2024)","Armador 0,196 · ajudante 0,075 h/kg"],
+ ["Armação dos blocos","96545","SINAPI","Armação de bloco CA-50 Ø8,0 — montagem (AF_01/2024)","Armador 0,150 · ajudante 0,057 h/kg"],
+ ["Armação dos blocos","96546","SINAPI","Armação de bloco CA-50 Ø10,0 — montagem (AF_01/2024)","Armador 0,116 · ajudante 0,044 h/kg"],
+ ["Armação blocos e vigas","104920","SINAPI","Armação de bloco, sapata, viga baldrame CA-50 Ø12,5 — montagem (AF_01/2024)","Armador 0,064 · ajudante 0,025 h/kg"],
+ ["Armação blocos e vigas","104921","SINAPI","Armação de bloco, sapata, viga baldrame CA-50 Ø16,0 — montagem (AF_01/2024)","Armador 0,049 · ajudante 0,019 h/kg"],
+ ["Armação das vigas","104916","SINAPI","Armação de sapata, viga baldrame CA-60 Ø5,0 — montagem (AF_01/2024)","Armador 0,166 · ajudante 0,064 h/kg"],
+ ["Armação das vigas","104917","SINAPI","Armação de sapata, viga baldrame CA-50 Ø6,3 — montagem (AF_01/2024)","Armador 0,131 · ajudante 0,050 h/kg"],
+ ["Armação das vigas","104918","SINAPI","Armação de sapata, viga baldrame CA-50 Ø8,0 — montagem (AF_01/2024)","Armador 0,102 · ajudante 0,039 h/kg"],
+ ["Armação das vigas","104919","SINAPI","Armação de sapata, viga baldrame CA-50 Ø10,0 — montagem (AF_01/2024)","Armador 0,081 · ajudante 0,031 h/kg"],
+ ["Corte e dobra em obra (cenário 2)","92800","SINAPI","Corte e dobra CA-60 Ø5,0 (AF_06/2022)","Armador 0,0581 · ajudante 0,0095 h/kg"],
+ ["Corte e dobra em obra (cenário 2)","92801","SINAPI","Corte e dobra CA-50 Ø6,3 (AF_06/2022)","Armador 0,031 · ajudante 0,0051 h/kg"],
+ ["Corte e dobra em obra (cenário 2)","92802","SINAPI","Corte e dobra CA-50 Ø8,0 (AF_06/2022)","Armador 0,0162 · ajudante 0,0026 h/kg"],
+ ["Corte e dobra em obra (cenário 2)","92803","SINAPI","Corte e dobra CA-50 Ø10,0 (AF_06/2022)","Armador 0,0088 · ajudante 0,0014 h/kg"],
+ ["Corte e dobra em obra (cenário 2)","92804","SINAPI","Corte e dobra CA-50 Ø12,5 (AF_06/2022)","Armador 0,0048 · ajudante 0,0008 h/kg"],
+ ["Corte e dobra em obra (cenário 2)","92805","SINAPI","Corte e dobra CA-50 Ø16,0 (AF_06/2022)","Armador 0,0025 h/kg (sem ajudante)"],
+ ["Escavação das vigas","96527","SINAPI","Escavação manual para viga baldrame ou sapata corrida, incluindo escavação para fôrmas (AF_01/2024)","Servente 3,515 · pedreiro 1,004 h/m³"],
+ ["Concretagem blocos e vigas","96557","SINAPI","Concretagem de bloco de coroamento ou viga baldrame, FCK 30, com bomba — lançamento, adensamento e acabamento (AF_01/2024)","Servente 0,501 · pedreiro 0,334 h/m³ · vibrador CHP 0,092 + CHI 0,075 h/m³"],
+ ["Reaterro","030254","SEDOP","Reaterro compactado","Servente 0,75 h/m³"]];
+function fncMem(D){var orc={};(typeof ORC!=="undefined"?ORC:[]).forEach(function(r){if(r[1])orc[r[1]]=(orc[r[1]]||[]).concat([r[0]])});
+ var url=function(c,b){return b==="SINAPI"?"https://orcamentor.com/composicao/"+c+"/":""};
+ var nf=FNC_MEM.filter(function(m){return!orc[m[1]]}).length;
+ var I=[["Servente","h/m",0.254067,0.3041],["Perfuratriz CHP","h/m",0.019863,0.024431],["Perfuratriz CHI","h/m",0.061493,0.073603],["Encarregado","h/m",0.084689,0.101367],["Engenheiro","h/m",0.015879,0.019006],["Concreto","m³/m",0.109585,0.271891],["Carga de solo (bota-fora)","m³/m",0.118816,0.318121]];
+ var h='<div class="p"><h3>Memória dos coeficientes</h3>'
+  +'<p class="nt" style="margin-top:0"><b>Fonte:</b> SINAPI (Caixa/IBGE), data-base <b>10/2026</b>, composições analíticas consultadas em orcamentor.com (espelho do caderno SINAPI; o link de cada código está na tabela). Os coeficientes de produtividade do SINAPI são nacionais — só os preços mudam por UF e desoneração. Para conferir no banco oficial: <b>caixa.gov.br › SINAPI › Relatórios de composições analíticas</b>, mês 10/2026, buscando o código. '
+  +"<b>"+nf+" de "+FNC_MEM.length+"</b> composições não estão no orçamento REV 01 e foram buscadas para este cronograma (marcadas em amarelo).</p>"
+  +'<div class="tw"><table><thead><tr><th>Serviço no cronograma</th><th>Código</th><th>Composição</th><th>Coeficientes usados</th><th>No orçamento REV 01?</th></tr></thead><tbody>'
+  +FNC_MEM.map(function(m){var u=url(m[1],m[2]),no=!orc[m[1]];return'<tr'+(no?' style="background:var(--warnbg)"':"")+"><td>"+E(m[0])+"</td><td><b>"+(u?'<a href="'+u+'" target="_blank" rel="noopener">'+m[2]+" "+m[1]+"</a>":m[2]+" "+m[1])+"</b></td><td><small>"+E(m[3])+"</small></td><td><small>"+E(m[4])+"</small></td><td>"+(no?"<b>Não</b> — buscado":"Sim · item "+orc[m[1]].join(", "))+"</td></tr>"}).join("")
+  +"</tbody></table></div>"
+  +'<h3 style="margin-top:18px">Hélice Ø40: interpolação</h3><p class="nt" style="margin-top:0">O SINAPI tem hélice contínua Ø30 (106794) e Ø50 (106795), mas não Ø40. Interpolação linear no diâmetro: c(40) = c(30) + (40 − 30) ÷ (50 − 30) × (c(50) − c(30)) — como 40 é o ponto médio, c(40) = (c(30) + c(50)) ÷ 2. É premissa minha, não índice oficial: peça a produtividade da executora e substitua no parâmetro "Perfuratriz (m/dia)".</p>'
+  +'<div class="tw"><table><thead><tr><th>Item</th><th>Unid.</th><th class="r">Ø30 · 106794</th><th class="r">Ø50 · 106795</th><th class="r">Ø40 adotado</th></tr></thead><tbody>'
+  +I.map(function(x){return"<tr><td>"+x[0]+"</td><td>"+x[1]+'</td><td class="r">'+fm(x[2],6)+'</td><td class="r">'+fm(x[3],6)+'</td><td class="r"><b>'+fm((x[2]+x[3])/2,6)+"</b></td></tr>"}).join("")
+  +"</tbody></table></div>"
+  +'<p class="nt">Produtividade da perfuratriz = '+fm(D.j,1)+" h/dia ÷ (CHP + CHI) = "+fm(D.j,1)+" ÷ "+fm(FNC_H.chp+FNC_H.chi,6)+" = <b>"+fm(D.j/(FNC_H.chp+FNC_H.chi),1)+" m/dia</b>. Serventes: n × "+fm(D.j,1)+" ÷ "+fm(FNC_H.serv,6)+" = <b>"+fm(D.o.hs*D.j/FNC_H.serv,1)+" m/dia</b> com "+D.o.hs+". Concreto teórico Ø40 = π × 0,20² = 0,125664 m³/m; o adotado ("+fm(FNC_H.cm,6)+") é "+fm((FNC_H.cm/(Math.PI*0.04)-1)*100,1)+"% maior (sobreconsumo do próprio SINAPI). Encarregado e engenheiro ficam fora do histograma (são indiretos e já estão no efetivo).</p>"
+  +'<h3 style="margin-top:18px">Divergências com o orçamento REV 01</h3><ul style="margin:0;padding-left:18px;line-height:1.55">'
+  +"<li><b>Estaca hélice não existe no orçamento.</b> Nenhum item de estaca, arrasamento ou armadura de estaca. Ou entra como empreitada global (preço da executora) ou o orçamento está incompleto — precisa de item antes de medir.</li>"
+  +"<li><b>Escavação dos blocos:</b> o orçamento tem SINAPI 96523 <b>manual</b>, 139,20 m³ (servente 3,126 · pedreiro 0,966 h/m³ = "+fm(139.2*(3.126+0.966),0)+" HH). O cronograma usa 96521 <b>mecanizada</b> (você tem retro) com "+fm(D.Q.cav,2)+" m³ = planta do bloco × profundidade até o fundo do lastro, sem sobrelargura — "+fm(D.AM.exb.hh,0)+" HH. A diferença de volume ("+fm(139.2-D.Q.cav,2)+" m³) não tem memória no orçamento; confira de onde vem.</li>"
+  +"<li><b>Lastro:</b> o orçamento tem SEDOP 040257 em m³ (item 3.1.4, 6,32 m³). O cronograma usa SINAPI 96619 em m² ("+fm(D.Q.ab,2)+" m² × 5 cm = "+fm(D.Q.ab*0.05,2)+" m³).</li>"
+  +"<li><b>Fôrma, armação e concreto dos blocos e vigas:</b> o orçamento usa SEDOP 051286 (concreto armado com fôrma, global por m³), sem mão de obra aberta — não dá HH por função. Por isso usei as composições SINAPI separadas (fôrma, montagem de armação por bitola, concretagem).</li>"
+  +"<li><b>Ajudante de carpinteiro</b> das composições de fôrma foi alocado como servente no efetivo. Ajudante de armador ficou como função própria.</li>"
+  +"<li><b>Do orçamento:</b> escavação manual das vigas (SINAPI 96527) e reaterro (SEDOP 030254) — mesmos coeficientes.</li></ul></div>";
  return h}
 
 function plNovo(el){fncV(el)}
