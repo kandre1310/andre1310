@@ -2818,7 +2818,7 @@ var FNC_CD={"5.0":["92800",0.0581,0.0095],"6.3":["92801",0.031,0.0051],"8.0":["9
 var FNC_ME={"10.0":["95577",0.054766,0.015647,"92803",0.0088,0.0014],"6.3":["95584",0.163484,0.04671,"107254",0.026798,0.007657]};
 var FNC_R=["Servente","Pedreiro","Carpinteiro","Armador","Ajud. armador"],FNC_DISP={Servente:4,Pedreiro:1,Carpinteiro:4,Armador:0,"Ajud. armador":0};
 var FNCX={};
-function fncFix(){if(!U.fnc)U.fnc={};var o=U.fnc;if(!o.ini)o.ini="2027-01-04";if(!o.sc)o.sc=1;if(o.d5==null)o.d5=200;if(o.hs==null)o.hs=2;if(o.rig==null)o.rig=0;if(o.tv==null)o.tv=8;if(o.cb==null)o.cb=0;if(o.ld==null)o.ld=3;if(o.le==null)o.le=1;if(o.pm==null)o.pm=1;if(o.stg==null)o.stg=-1;if(o.ul==null)o.ul="B24";if(!o.cr)o.cr={};if(!V.fn)V.fn={m:"s"};return o}
+function fncFix(){if(!U.fnc)U.fnc={};var o=U.fnc;if(!o.ini)o.ini="2027-01-04";if(!o.sc)o.sc=1;if(o.d5==null)o.d5=200;if(o.hs==null)o.hs=2;if(o.rig==null)o.rig=0;if(o.tv==null)o.tv=8;if(o.cb==null)o.cb=0;if(o.ld==null)o.ld=3;if(o.le==null)o.le=1;if(o.pm==null)o.pm=1;if(o.stg==null)o.stg=-1;if(o.ul==null)o.ul="B24";if(o.cv==null)o.cv=0;if(o.es==null)o.es=0;if(!o.cr)o.cr={};if(!V.fn)V.fn={m:"s"};return o}
 function fncD(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
 /* quantidades da fundação a partir do modelo (aba Projeto) */
 function fncQ(){var B=pjBuild(),q={E:[],K:[],V:[]};B.L.forEach(function(pc){if(pc.fr==="fun")q[pc.t].push(pc)});
@@ -2834,12 +2834,12 @@ function fncPlan(o,Q,j){var dm=o.d5/100,rig=o.rig>0?+o.rig:j/(FNC_H.chp+FNC_H.ch
  var E=Q.E.map(function(pc){return{id:pc.id,bl:pc.bl,x:pc.c[0]/100,y:pc.c[1]/100,L:(-200-pc.z0)/100,la:(pc.z1-pc.z0)/100}}),N={},BC={};
  E.forEach(function(e){N[e.bl]=(N[e.bl]||0)+1;var c=BC[e.bl]=BC[e.bl]||{x:0,y:0,n:0};c.x+=e.x;c.y+=e.y;c.n++});Object.keys(BC).forEach(function(b){BC[b].x/=BC[b].n;BC[b].y/=BC[b].n});
  /* um dia de perfuração: pega estacas pela prioridade, respeitando espaçamento no dia e capacidade em m */
- var run=function(key){var rem=E.slice(),days=[],pos=null,left=Object.assign({},N);
-  for(var g=0;rem.length&&g<400;g++){var day=[],m=0,cur=pos;
-   for(;;){var best=null,bs=null;rem.forEach(function(e){if(day.length&&m+e.L>cap+1e-9)return;for(var i=0;i<day.length;i++)if(fncD(day[i],e)<dm-1e-6)return;
+ var RB=(+o.cb>0&&+o.cv>0)?o.cb*o.cv:0,run=function(key){var rem=E.slice(),days=[],pos=null,left=Object.assign({},N),stk=0;
+  for(var g=0;rem.length&&g<400;g++){var day=[],m=0,cur=pos,cD=RB?Math.min(cap,(RB+Math.max(0,(+o.es||0)-stk))/FNC_H.bf):cap;
+   for(;;){var best=null,bs=null;rem.forEach(function(e){if(day.length&&m+e.L>cD+1e-9)return;for(var i=0;i<day.length;i++)if(fncD(day[i],e)<dm-1e-6)return;
      var s=key(e,left,cur,g);if(!bs||s[0]<bs[0]||(s[0]===bs[0]&&s[1]<bs[1])){bs=s;best=e}});
     if(!best)break;day.push(best);m+=best.L;cur=best;left[best.bl]--;rem.splice(rem.indexOf(best),1)}
-   if(!day.length)break;days.push({es:day,m:m});pos=cur}
+   if(!day.length)break;days.push({es:day,m:m});pos=cur;if(RB)stk=Math.max(0,stk+m*FNC_H.bf-RB)}
   var rel={};days.forEach(function(d,i){d.es.forEach(function(e){rel[e.bl]=i+1})});var sr=0;Object.keys(rel).forEach(function(b){sr+=rel[b]});return{days:days,rel:rel,sr:sr}};
  /* bloco obrigatoriamente por último (rampa): só entra a partir do dia sd; testa sd e fica com o menor prazo em que ele termina por último */
  var runU=function(key){if(!o.ul||!N[o.ul])return run(key);var bst=null;for(var sd=0;sd<40;sd++){var r=run(function(e,left,cur,g){return e.bl===o.ul?(g>=sd?[-1000,cur?fncD(cur,e):0]:[1e6,0]):key(e,left,cur,g)});
@@ -2854,7 +2854,7 @@ function fncPlan(o,Q,j){var dm=o.d5/100,rig=o.rig>0?+o.rig:j/(FNC_H.chp+FNC_H.ch
  /* mínimo teórico por bloco (coloração gulosa do próprio bloco) */
  var lb=0,lbB="";Object.keys(N).forEach(function(b){var es=E.filter(function(e){return e.bl===b}),col=[];es.forEach(function(e){for(var c=0;;c++){if(!col[c])col[c]=[];if(col[c].every(function(f){return fncD(f,e)>=dm-1e-6})){col[c].push(e);return}}});if(col.length>lb){lb=col.length;lbB=b}});
  var md=1e9;E.forEach(function(a,i){E.slice(i+1).forEach(function(b){if(a.bl===b.bl)md=Math.min(md,fncD(a,b))})});
- return{dm:dm,days:best.days,rel:best.rel,st:best.nm,V:V,cap:cap,rig:rig,sv:sv,lim:sv&&sv<rig?"serventes na hélice":"perfuratriz",lb:lb,lbB:lbB,md:md,E:E,N:N,tm:E.reduce(function(a,e){return a+e.L},0),ta:E.reduce(function(a,e){return a+e.la},0),mc:Math.ceil(E.reduce(function(a,e){return a+e.L},0)/cap-1e-9)}}
+ return{RB:RB,dm:dm,days:best.days,rel:best.rel,st:best.nm,V:V,cap:cap,rig:rig,sv:sv,lim:sv&&sv<rig?"serventes na hélice":"perfuratriz",lb:lb,lbB:lbB,md:md,E:E,N:N,tm:E.reduce(function(a,e){return a+e.L},0),ta:E.reduce(function(a,e){return a+e.la},0),mc:Math.ceil(E.reduce(function(a,e){return a+e.L},0)/cap-1e-9)}}
 /* HH por função de uma lista de linhas de aço */
 function fncArm(kgs,T,cd){var r={Armador:0,"Ajud. armador":0},src=[];Object.keys(kgs).forEach(function(b){var t=T[b],k=kgs[b];if(!t||!k)return;r.Armador+=k*t[1];r["Ajud. armador"]+=k*t[2];src.push(t[0]+" Ø"+b.replace(".",",")+" "+fm(k,1)+" kg");
   if(cd){var c=FNC_CD[b];r.Armador+=k*c[1];r["Ajud. armador"]+=k*c[2]}});return{r:r,src:src.join(" · ")+(cd?" + corte e dobra em obra ("+Object.keys(kgs).map(function(b){return FNC_CD[b][0]}).join(", ")+")":"")}}
@@ -2915,10 +2915,16 @@ function fncCalc1(o,P,j,Q,PL0,vi){var C=ctcCal(P),v0=PL0.V[vi],PL=Object.assign(
  var d0=Math.min.apply(null,A.map(function(a){return a.s})),d1=AM.rea.e,H={};
  for(var d=d0;d<=d1;d++){H[d]={};FNC_R.forEach(function(r){H[d][r]=0});var G={};A.forEach(function(a){if(!a.grp||d<a.s||d>a.e)return;if(a.flow&&!a.iv.some(function(x){return x[0]<d-1e-9&&x[1]>d-1+1e-9}))return;for(var k in a.cr)G[k]=Math.max(G[k]||0,+a.cr[k]||0)});for(var k in G)H[d][k]+=G[k];A.forEach(function(a){if(a.grp)return;if(d<a.s||d>a.e)return;if(a.flow&&!a.iv.some(function(x){return x[0]<d-1e-9&&x[1]>d-1+1e-9}))return;for(var k in a.cr)if(a.r[k]>1e-9||a.grp||(a.id==="est"&&k==="Servente"))H[d][k]=(H[d][k]||0)+(+a.cr[k]||0)})}
  var PK={};FNC_R.forEach(function(r){PK[r]=0;for(var d in H)PK[r]=Math.max(PK[r],H[d][r]||0)});
+ /* bota-fora por dia útil: hélice (SINAPI, volume de carga) + cavas dos blocos + valas das vigas (geométrico, no corte) */
+ var BF={},bfa=function(d,k,v){(BF[d]=BF[d]||{h:0,b:0,v:0})[k]+=v};
+ PL.days.forEach(function(x,i){x.es.forEach(function(e){bfa(i+1,"h",e.L*FNC_H.bf)})});
+ ord.forEach(function(id){var t=KB[id].T.exb,a=Math.floor(t[0]+1e-9)+1,b2=Math.max(a,Math.ceil(t[1]-1e-9));for(var d=a;d<=b2;d++){var ov=Math.min(d,t[1])-Math.max(d-1,t[0]);if(ov>0)bfa(d,"b",KB[id].cav*ov/(t[1]-t[0]))}});
+ for(var d=AM.exv.s;d<=AM.exv.e;d++)bfa(d,"v",Q.vexc/(AM.exv.e-AM.exv.s+1));
+ var BFL=[],stk=0;Object.keys(BF).map(Number).sort(function(a,b){return a-b}).forEach(function(d){var g=BF[d],t=g.h+g.b+g.v;stk=PL.RB?Math.max(0,stk+t-PL.RB):0;BFL.push({d:d,h:g.h,b:g.b,v:g.v,t:t,s:stk,n:o.cb>0?Math.ceil(t/o.cb-1e-9):0})});
  /* aço: compra e sobras */
  var cut=function(f){var R={};Q.rows.forEach(function(x){if(f(x))(R[x.b]=R[x.b]||[]).push(x)});var o2={};Object.keys(R).forEach(function(b){var c=aCut(R[b]),m=R[b].reduce(function(a,x){return a+x.q*x.c/100},0);o2[b]={n:c.n,m:m,lo:c.lo,kg:m*AKG[b],kl:c.lo*AKG[b],kc:c.n*12*AKG[b]}});return o2};
  var AC={est:cut(function(x){return x.d==="Estaca"}),bv:cut(function(x){return x.d!=="Estaca"})};
- return{KB:KB,ord:ord,o:o,P:P,j:j,C:C,Q:Q,PL:PL,A:A,AM:AM,H:H,PK:PK,d0:d0,d1:d1,day:day,ini:ini,AC:AC,sc:sc}}
+ return{BFL:BFL,KB:KB,ord:ord,o:o,P:P,j:j,C:C,Q:Q,PL:PL,A:A,AM:AM,H:H,PK:PK,d0:d0,d1:d1,day:day,ini:ini,AC:AC,sc:sc}}
 /* ---------- tela ---------- */
 function fncV(el){var D=fncCalc(),o=D.o,A=D.A,AM=D.AM,PL=D.PL,Q=D.Q,C=D.C,j=D.j,v=V.fn,dis=CANW?"":" disabled",n1=function(x,d){return fm(x,d==null?1:d)};
  var wd=function(k){return["dom","seg","ter","qua","qui","sex","sáb"][new Date(ctcT(k)).getUTCDay()]};
@@ -2926,7 +2932,7 @@ function fncV(el){var D=fncCalc(),o=D.o,A=D.A,AM=D.AM,PL=D.PL,Q=D.Q,C=D.C,j=D.j,
  h+='<div class="fm"><div><div class="lb">Cenário do aço</div><div class="seg"><button type="button" data-fsc="1" aria-pressed="'+(D.sc===1)+'"'+dis+'>1 · Aço pronto (gaiola + cortado e dobrado)</button><button type="button" data-fsc="2" aria-pressed="'+(D.sc===2)+'"'+dis+">2 · Barras e montagem em obra</button></div></div>"
   +'<div><div class="lb">Visão</div><div class="seg"><button type="button" data-fmd="s" aria-pressed="'+(v.m==="s")+'">Simples</button><button type="button" data-fmd="d" aria-pressed="'+(v.m==="d")+'">Detalhado</button></div></div></div>';
  var pr=function(id,l,val,u,st){return'<label>'+l+'<input type="'+(id==="ini"?"date":"number")+'" data-fp="'+id+'" value="'+E(String(val))+'"'+(st?' step="'+st+'"':"")+dis+' style="max-width:150px">'+(u?' <small>'+u+"</small>":"")+"</label>"};
- h+='<div class="fm">'+pr("ini","Início das estacas",o.ini)+pr("hs","Serventes na hélice",o.hs,"","1")+pr("rig","Perfuratriz (m/dia, 0 = SINAPI)",o.rig,"","1")+pr("d5","Espaçamento mín. no mesmo dia",o.d5,"cm","10")+pr("tv","Caminhão de concreto",o.tv,"m³","0.5")+pr("cb","Caçamba",o.cb,"m³ (0 = não informado)","0.5")+pr("le","Espera para escavar ao lado da estaca",o.le,"dias úteis","1")+pr("ld","Desforma antes do reaterro",o.ld,"dias úteis","1")+'<label>Último bloco (rampa de entrada)<select data-ful="1"'+dis+' style="max-width:150px"><option value="">nenhum</option>'+FUN3D.B.map(function(b){return'<option'+(o.ul===b[0]?" selected":"")+">"+b[0]+"</option>"}).join("")+"</select></label>"+"</div>";
+ h+='<div class="fm">'+pr("ini","Início das estacas",o.ini)+pr("hs","Serventes na hélice",o.hs,"","1")+pr("rig","Perfuratriz (m/dia, 0 = SINAPI)",o.rig,"","1")+pr("d5","Espaçamento mín. no mesmo dia",o.d5,"cm","10")+pr("tv","Caminhão de concreto",o.tv,"m³","0.5")+pr("cb","Caçamba (volume por viagem)",o.cb,"m³ · 0 = não informado","0.5")+pr("cv","Viagens da caçamba por dia",o.cv,"0 = não informado","1")+pr("es","Pilha máxima no canteiro",o.es,"m³ · 0 = sai tudo no dia","1")+pr("le","Espera para escavar ao lado da estaca",o.le,"dias úteis","1")+pr("ld","Desforma antes do reaterro",o.ld,"dias úteis","1")+'<label>Último bloco (rampa de entrada)<select data-ful="1"'+dis+' style="max-width:150px"><option value="">nenhum</option>'+FUN3D.B.map(function(b){return'<option'+(o.ul===b[0]?" selected":"")+">"+b[0]+"</option>"}).join("")+"</select></label>"+"</div>";
  /* indicadores */
  var nd=PL.days.length,cf=D.day(AM.cnc.s),fim=D.day(AM.rea.e),tot=0;A.forEach(function(a){tot+=a.hh});
  h+='<div class="k"><div><span>Estacas</span><b>'+br(AM.est.ds).slice(0,5)+" → "+br(AM.est.de).slice(0,5)+"</b><small>"+nd+" dias úteis · "+n1(PL.cap,1)+" m/dia ("+PL.lim+")</small></div>"
@@ -2979,6 +2985,7 @@ function fncV(el){var D=fncCalc(),o=D.o,A=D.A,AM=D.AM,PL=D.PL,Q=D.Q,C=D.C,j=D.j,
   h+='<div class="p"><h3>Aço · comparação dos cenários</h3><div class="tw"><table><thead><tr><th>Bitola</th><th class="r">Projeto</th><th class="r">Barras 12 m (cenário 2)</th><th class="r">Comprado</th><th class="r">Sobra</th><th class="r">%</th></tr></thead><tbody>'+ac(D.AC.est,"Estacas (gaiolas)")+ac(D.AC.bv,"Blocos e vigas de cintamento")+"</tbody></table></div>"
    +'<p class="nt"><b>Cenário 1</b>: compra '+n1(ke+kb,1)+" kg de projeto (gaiolas prontas + cortado e dobrado; a perda fica com o fornecedor), sem ferreiro próprio; montagem de blocos e vigas por empreitada ("+n1(AM.abl.hh+AM.avg.hh,0)+" HH SINAPI). <b>Cenário 2</b>: sobra "+n1(se,1)+" kg nas estacas e "+n1(sb,1)+" kg em blocos e vigas (plano de corte sem emenda, pontas reaproveitadas só na mesma bitola) e "+n1((AM.gai?AM.gai.hh:0)+AM.abl.hh+AM.avg.hh,0)+" HH de armação própria. A sobra do Ø10 das estacas (pontas de 4,45 m) só some se for usada no prédio — a fundação não absorve. Comparar preço/kg do cortado e dobrado contra barra + "+n1(se+sb,0)+" kg de sobra + armadores.</p></div>";
  }
+ h+=fncBF(D);
  h+=fncMem(D);
  /* efetivo */
  var dl=[];for(var d=D.d0;d<=AM.rea.e;d++)dl.push(d);
@@ -3088,6 +3095,19 @@ function fncMem(D){var orc={};(typeof ORC!=="undefined"?ORC:[]).forEach(function
   +"<li><b>Ajudante de carpinteiro</b> das composições de fôrma foi alocado como servente no efetivo. Ajudante de armador ficou como função própria.</li>"
   +"<li><b>Do orçamento:</b> escavação manual das vigas (SINAPI 96527) e reaterro (SEDOP 030254) — mesmos coeficientes.</li></ul></div>";
  return h}
+
+function fncBF(D){var o=D.o,L=D.BFL,PL=D.PL,n1=function(x,d){return fm(x,d==null?1:d)},tot=0,th=0,tb=0,tv=0,pk=null;L.forEach(function(x){tot+=x.t;th+=x.h;tb+=x.b;tv+=x.v;if(!pk||x.t>pk.t)pk=x});
+ var hs=PL.days.length?PL.days[0].m*FNC_H.bf:0;
+ var h='<div class="p"><h3>Bota-fora e espaço no canteiro</h3>';
+ h+='<div class="k"><div><span>Total a remover</span><b>'+n1(tot,1)+' m³</b><small>hélice '+n1(th,1)+' · blocos '+n1(tb,1)+' · vigas '+n1(tv,1)+'</small></div><div><span>Dia de pico</span><b>'+(pk?br(D.day(pk.d)).slice(0,5):"—")+'</b><small>'+(pk?n1(pk.t,1)+" m³":"")+'</small></div><div><span>Capacidade de retirada</span><b>'+(PL.RB?n1(PL.RB,1)+" m³/dia":"não informada")+'</b><small>'+(PL.RB?o.cv+" viagens × "+n1(o.cb,1)+" m³":"preencha caçamba e viagens/dia acima")+"</small></div><div><span>Maior pilha no canteiro</span><b>"+(PL.RB?n1(Math.max.apply(null,L.map(function(x){return x.s}).concat([0])),1)+" m³":"—")+"</b><small>"+(PL.RB?"o que sobra no fim do dia":"depende da retirada")+"</small></div></div>";
+ h+='<p class="nt" style="margin-top:0">Hélice: '+n1(FNC_H.bf,4)+' m³ por metro perfurado (SINAPI 106794/106795, item de carga — já é o volume que o SINAPI manda carregar; o furo teórico Ø40 é 0,1257 m³/m). Blocos e vigas: volume geométrico no corte, <b>sem empolamento</b> — o fator depende do solo da sondagem, que não tenho. Todo o solo escavado foi tratado como bota-fora. Se o reaterro ('+n1(D.Q.rea,2)+' m³ compactados) for feito com o próprio solo, esse volume tem que ficar em pilha até '+br(D.day(D.AM.rea.e)).slice(0,5)+".";
+ if(PL.RB)h+=" Com retirada informada, a programação das estacas já limita os metros perfurados por dia ao que a caçamba tira mais o que cabe na pilha ("+n1(o.es,0)+" m³). A escavação dos blocos ainda não é freada pela caçamba: se a pilha passar do limite (linha vermelha), segure a retro ou aumente as viagens.";
+ h+="</p>";
+ h+='<div class="tw"><table><thead><tr><th>Dia</th><th class="r">Hélice</th><th class="r">Cavas dos blocos</th><th class="r">Valas das vigas</th><th class="r">Total do dia</th><th class="r">Viagens necessárias'+(o.cb>0?" ("+n1(o.cb,1)+" m³)":"")+'</th>'+(PL.RB?'<th class="r">Pilha no fim do dia</th>':"")+"</tr></thead><tbody>"
+  +L.map(function(x){var ov=PL.RB&&o.es>=0&&x.s>(+o.es||0)+1e-6;return"<tr"+(ov?' style="background:#fff1f1"':"")+"><td>"+br(D.day(x.d)).slice(0,5)+'</td><td class="r">'+(x.h?n1(x.h,1):"")+'</td><td class="r">'+(x.b?n1(x.b,1):"")+'</td><td class="r">'+(x.v?n1(x.v,1):"")+'</td><td class="r"><b>'+n1(x.t,1)+'</b></td><td class="r">'+(o.cb>0?x.n:"—")+"</td>"+(PL.RB?'<td class="r">'+n1(x.s,1)+" m³</td>":"")+"</tr>"}).join("")
+  +"</tbody></table></div>";
+ if(!PL.RB)h+='<div class="msg bad" role="alert" style="margin-top:10px"><b>Retirada não informada.</b> Sem o volume da caçamba e quantas viagens ela faz por dia, o plano das estacas não enxerga o limite do canteiro. No pico ('+(pk?br(D.day(pk.d)).slice(0,5)+", "+n1(pk.t,1)+" m³":"")+") seriam "+(pk?Math.ceil(pk.t/6-1e-9):0)+" viagens de um basculante de 6 m³ (o caminhão de referência do SINAPI).</div>";
+ return h+"</div>"}
 
 function plNovo(el){fncV(el)}
 function plArq(el){if(!V.pa)V.pa="cro";var o=V.pa;
