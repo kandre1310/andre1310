@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel de obras</title>
+<style>
+/* ===== CORES (claro / escuro) ===== */
+:root{--bg:#f4f5f7;--card:#fff;--tx:#1b1f24;--mu:#5f6b7a;--ln:#dde1e6;--ac:#0f62fe;--ok:#198038;--wa:#b28600;--er:#da1e28;--soft:#eef2f8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15181c;--card:#1e2227;--tx:#e8eaed;--mu:#9aa4b1;--ln:#30363d;--ac:#78a9ff;--ok:#42be65;--wa:#f1c21b;--er:#ff8389;--soft:#252b33}}
+:root[data-theme="dark"]{--bg:#15181c;--card:#1e2227;--tx:#e8eaed;--mu:#9aa4b1;--ln:#30363d;--ac:#78a9ff;--ok:#42be65;--wa:#f1c21b;--er:#ff8389;--soft:#252b33}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--card);border-bottom:1px solid var(--ln);padding:14px 16px}
+header h1{margin:0;font-size:18px}
+header p{margin:2px 0 0;color:var(--mu);font-size:13px}
+nav{display:flex;gap:4px;flex-wrap:wrap;margin-top:10px}
+nav button,.chip{border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:6px;padding:6px 12px;font:inherit;cursor:pointer}
+nav button.on,.chip.on{background:var(--ac);border-color:var(--ac);color:#fff}
+main{max-width:1200px;margin:0 auto;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:8px;padding:14px}
+.card h3{margin:0 0 2px;font-size:15px}
+.card .sub{color:var(--mu);font-size:12px;margin-bottom:10px}
+.kp{display:flex;justify-content:space-between;padding:3px 0;border-top:1px dashed var(--ln)}
+.kp b{font-variant-numeric:tabular-nums}
+.empty{color:var(--mu);font-style:italic}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+input,select{font:inherit;padding:6px 8px;border:1px solid var(--ln);border-radius:6px;background:var(--card);color:var(--tx)}
+.btn{background:var(--ac);color:#fff;border:0;border-radius:6px;padding:7px 14px;font:inherit;cursor:pointer}
+table{width:100%;border-collapse:collapse;background:var(--card);font-size:13px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:top}
+th{background:var(--soft);font-weight:600;position:sticky;top:0}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tw{overflow-x:auto;border:1px solid var(--ln);border-radius:8px}
+.tag{display:inline-block;padding:1px 7px;border-radius:10px;font-size:12px;white-space:nowrap}
+.t-er{background:color-mix(in srgb,var(--er) 18%,transparent);color:var(--er)}
+.t-wa{background:color-mix(in srgb,var(--wa) 22%,transparent);color:var(--wa)}
+.t-ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+textarea{width:100%;min-height:260px;font:12px/1.4 ui-monospace,Consolas,monospace;padding:10px;border:1px solid var(--ln);border-radius:6px;background:var(--card);color:var(--tx)}
+.note{color:var(--mu);font-size:12px;margin:8px 0}
+.doc{max-width:780px}
+.doc h2{font-size:16px;margin:18px 0 6px}
+.doc code{background:var(--soft);padding:1px 4px;border-radius:4px}
+</style>
+</head>
+<body>
+<!--
+=====================================================================
+ PAINEL DE OBRAS · modelo inicial
+ Como este arquivo está organizado (para o Claude e para quem editar):
+  1. CONFIG  -> nome do gestor e data-base dos dados
+  2. OBRAS   -> uma entrada por obra; cada obra tem a lista "sol" (solicitações)
+     Formato de uma solicitação:
+       {n:"2032", ds:"Descrição", c:"Categoria", d:"AAAA-MM-DD" (data da solicitação),
+        e:"AAAA-MM-DD" (data de necessidade), it:[ [item, unidade, qtd pedida, qtd recebida, valor unitário] ]}
+     qtd recebida e valor unitário podem ser null.
+  3. O resto é código de tela. Regra de pendência: item com saldo (pedida - recebida > 0)
+     DEPOIS da data de necessidade "e".
+=====================================================================
+-->
+<header>
+ <h1 id="tt">Painel de obras</h1>
+ <p id="st"></p>
+ <nav id="nav"></nav>
+</header>
+<main id="v"></main>
+<script>
+/* ===================== 1. CONFIG ===================== */
+var CONFIG={gestor:"Renato Barbosa",titulo:"Painel de obras",dataBase:"2026-12-19"};
+
+/* ===================== 2. OBRAS ===================== */
+var OBRAS=[
+ {id:"maternidade",nome:"Maternidade de Santana",sol:[]},
+ {id:"provisao",nome:"Provisão (Clínica Pró-Visão)",fonte:"Painel do Eng. André, estado de 19/12/2026",sol:[
+  {"n":"1783","ds":"Andaimes e martelo demolidor","c":"Locação de Eq.","d":"2026-10-13","e":"2026-10-14","it":[["Andaime tubolar 1x1,50m - (1m = 2peças) - aluguel por 15 dias","Und",12,12,null],["Diagonal para travamento de 1,00x1,50m","Und",2,2,null],["Martelo demolidor 15 kg - aluguel 15 dias","Und",1,1,null],["Plataforma p/ andaime de 1,50m","Und",4,4,null]]},
+  {"n":"1784","ds":"Material de serralheria","c":"Serralheria","d":"2026-10-13","e":"2026-10-14","it":[["Cabo elétrico pp 2x2,5mm","m",50,50,8.01],["chape de ferro 6mm - 20x20cm","Und",26,26,76.923],["Disco de corte 7x1/16x7/8","Und",30,0,null],["Solda (6013) - 2.50","Und",20,20,20]]},
+  {"n":"1785","ds":"EPI inicial","c":"EPI","d":"2026-10-13","e":"2026-10-14","it":[["Luva de vaqueta padrão cano curto","Par",5,5,27],["Óculos de proteção Cinza","Und",5,5,5.96]]},
+  {"n":"1786","ds":"Telha e prego p/ tapume","c":"Tapume","d":"2026-10-13","e":"2026-10-19","it":[["Prego p / telha 2.1/2x10 - 18x27 0,5kg","Pct",1,0,12.7],["Telha trapezoidal galvanizada 6 m (tapume)","Und",6,6,206.89]]},
+  {"n":"1787","ds":"Madeira p/ tapume","c":"Madeira","d":"2026-10-13","e":"2026-10-19","it":[["Esteio de madeira 10x10cm - 6m","Und",1,1,150],["Pernamanca 4m","Und",12,12,12.5],["Prego 2.1/2x11","kg",1,1,12.5],["prego 3x9 19x33","kg",1,1,11.5],["Tábua forte de 4m","Und",12,12,12.5]]},
+  {"n":"1788","ds":"Material obra bruta","c":"Agregados/Cimento","d":"2026-10-13","e":"2026-10-19","it":[["Areia lavada tipo media","m³",2,2,80],["Brita 01","m³",3,3,250],["Cimento CP II","Sc",15,15,46.5]]},
+  {"n":"1818","ds":"Cantoneira portão","c":"Serralheria","d":"2026-10-19","e":"2026-10-19","it":[["Cantoneira Metálica - Cantoneira - 3M X 3/16\"","Und",2,2,80]]},
+  {"n":"1847","ds":"Padrão elétrico (desc.: novo estacionamento)","c":"Elétrica","d":"2026-10-26","e":"2026-10-30","it":[["Alça perfomada p/ cabo de aluminio 2Awg","Und",2,2,10],["Cabo elétrico flexível 16mm² 1KV - Preto","m",50,50,21.03],["Caixa de medição trifásica em policarbonato com tampa transparente - Padrão Equatorial","Und",1,1,80.74],["Conector p/ haste de aterramento 5/8\"","Und",2,2,5.31],["Conector perfurante p/cabo 25mm","Und",12,12,14.550000000000002],["Disjuntor DIN 3P-80A","Und",1,1,125.11],["Haste de aterramento de 3Mx5/8","Und",1,1,47.9],["Poste Aço Galvanizado Residencial 5mts Padrão - Homologado equaotrial","Und",1,1,756.59]]},
+  {"n":"1848","ds":"Padrão elétrico (desc.: construção)","c":"Elétrica","d":"2026-10-26","e":"2026-10-30","it":[["Alça perfomada p/ cabo de aluminio 2Awg","Und",2,2,10],["Cabo elétrico flexível 16mm² 1KV - Preto","m",50,50,21.03],["Caixa de medição trifásica em policarbonato com tampa transparente - Padrão Equatorial","Und",1,1,80.74],["Disjuntor DIN 3P-80A","Und",1,1,125.09],["Haste de aterramento de 3Mx5/8","Und",1,1,47.9],["Poste Aço Galvanizado Residencial 5mts Padrão - Homologado equaotrial","Und",1,1,756.59]]},
+  {"n":"1849","ds":"Ferramentas p/ construção","c":"Ferramentas","d":"2026-10-26","e":"2026-10-29","it":[["Cadeado pado e-50","Und",2,2,33.91],["Carro de mão","Und",5,5,178.49],["Corrente 3/8\"","m",1,1,5.09],["Disco de serra circular 185mm 24 dentes","Und",1,1,32.37],["Dobradiça tipo leme reforçada 4''","Und",6,6,18],["Draga cavadeira articulada - tamanho grande","Und",1,1,114.74],["Enxada com cabo de madeira - Tramontina","Und",3,3,56.06],["Ferro de cova reto em aço c / 1,5m","Und",1,1,33.84],["Mangueira de nível 3/8\"","m",50,50,1.232],["Marreta oitavada de 3 kg Tramontina","Und",1,1,93.7],["Martelo unha 27mm","Und",2,2,37.71],["Pá c/ cabo","Und",3,3,33.99],["Pé de cabra","Und",1,1,45.04],["Prumo de centro","Und",1,1,30.7],["Prumo de Face 1kg","Und",1,1,36],["Serra circular manual 220v bosch","Und",1,1,696.99],["Serrote","Und",1,1,36]]},
+  {"n":"1850","ds":"Brita p/ piso estacionamento","c":"Agregados","d":"2026-10-26","e":"2026-10-30","it":[]},
+  {"n":"1851","ds":"Placa vibratória 10 dias","c":"Locação de Eq.","d":"2026-10-26","e":"2026-10-30","it":[["Compactador de placa vibratória (aluguel) - 10 dias","Und",1,1,null]]},
+  {"n":"1852","ds":"Container escritório + banheiro químico","c":"Locação de Eq.","d":"2026-10-26","e":"2026-11-04","it":[]},
+  {"n":"1886","ds":"Instalações do canteiro (madeira)","c":"Madeira","d":"2026-11-03","e":"2026-11-09","it":[["Flexal 4m","Und",17,17,35],["Flexal 6m","Und",8,8,55],["Maderit resinado 10mm","Und",10,10,88],["Maderit resinado de 12mm","Und",218,218,98.5],["Pernamanca forte de 4m","Dz",20,20,150],["Tábua forte de 4m","Dz",3,3,150]]},
+  {"n":"1887","ds":"Prego e ferragens","c":"Ferragens","d":"2026-11-03","e":"2026-11-09","it":[["Cartela de dobradiça de 2 polegadas","Und",7,7,11.290000000000001],["Dobradiça zincada p/ porta de 3\"","Cj",4,0,13.68],["Fechadura completa para porta externa - para canteiro","Und",4,0,37.59],["Prego 1.1/2 x 13","kg",20,20,15.5],["Prego 2.1/2x12","kg",20,20,12.25],["Prego 2x11","kg",20,20,11.5],["Prego 3x9","kg",20,20,11.5],["Trinco - pequeno p/ porta","Und",6,0,5.25]]},
+  {"n":"1888","ds":"Bebedouro, garrafa, split, ventilador","c":"Material de Canteiro","d":"2026-11-03","e":"2026-11-09","it":[["Bebedouro industrial em inox 3 torneiras","Und",1,1,3358.01],["Garrafa termica 20l","Und",2,2,177.38],["Split de parde 12.000 Btu's - pode ser usado","Und",1,0,1600],["Ventilador de Parede","Und",3,0,279]]},
+  {"n":"1889","ds":"Materiais diversos 2","c":"Ferramentas","d":"2026-11-03","e":"2026-11-06","it":[["Draga cavadeira articulada - tamanho grande","Und",2,1,117.55],["Linha de pesca nº 100","Und",4,0,7.44],["Marreta oitavada 1 kg - Tramontina","Und",3,0,36.08],["Serra circular manual 220v bosch","Und",1,1,721.59],["Serra de Bancada","Und",1,0,null]]},
+  {"n":"1890","ds":"EPI 03/11","c":"EPI","d":"2026-11-03","e":"2026-11-06","it":[["CAPACETE BRANCO","Und",7,7,18.9],["Capacete cor verde sem Jugular","Und",10,10,18.9],["Capacete cor vermelho sem Jugular","Und",10,10,18.9],["Luva de vaqueta","Par",10,0,13.9],["Luva orange flex","Par",20,0,15.24],["Luva pigmentada de segurança","Par",25,25,2],["Máscara pff2","Und",30,0,1.7],["Óculos de proteção Escuro","Und",20,20,3.55],["Protetor auricular tipo plug de silicone","Und",30,30,2],["Protetor Solar 5 L","Und",1,0,766.76]]},
+  {"n":"1892","ds":"EPI 02 / uniformes","c":"EPI","d":"2026-11-04","e":"2026-11-06","it":[["Bota de couro s/ biqueira de aço nº 38","Par",4,4,52.9],["Bota de couro s/ biqueira de aço nº 40","Par",2,2,52.9],["Bota de couro s/ biqueira de aço nº 40","Par",6,6,52.9],["Bota de couro s/ biqueira de aço nº 41","Par",2,2,52.9],["Conjunto de uniforme brim tam - gg","Und",2,2,150],["Conjunto de uniforme brim tam - m","Und",2,2,150],["Uniforme Operacional - Tamanho G","Cj",10,10,100],["Uniforme operacional - Tamanho m","Cj",20,20,100]]},
+  {"n":"1916","ds":"Cimento serviços diversos","c":"Cimento","d":"2026-11-08","e":"2026-11-10","it":[["Cimento 50kg","Und",30,30,49]]},
+  {"n":"1917","ds":"Compactador sapo 7 dias","c":"Locação de Eq.","d":"2026-11-08","e":"2026-11-09","it":[["Compactador de solo, tipo sapinho - Locação de 7 dias","Und",1,1,null]]},
+  {"n":"1923","ds":"Banheiro químico 30 dias","c":"Locação de Eq.","d":"2026-11-09","e":"2026-11-10","it":[["Locação de banheiro quimico - locação 30 dias","Und",1,1,null]]},
+  {"n":"1924","ds":"Muro de contenção","c":"Madeira","d":"2026-11-09","e":"2026-11-10","it":[["Madeirite plastificado 12mm 220X110cm","Und",40,0,130],["Pernamanca forte de 4m","Dz",10,10,150],["Ripão forte de 4m","Dz",5,5,75]]},
+  {"n":"1925","ds":"Pintura canteiro e gabarito","c":"Pintura","d":"2026-11-09","e":"2026-11-10","it":[["Bisnaga Azul","Und",9,9,null],["Bisnaga preta","Und",3,3,null],["Fita crepe 24mm azul","Und",2,2,null],["Rolo de lã de pelo alto - 23cm","Und",2,2,null],["Tinta acrílica azul fosco","Gl",3,3,null],["Tinta acrilica economica, cor branca 18l","Und",1,1,null],["Tinta esmalte sintético azul delrey","Gl",2,2,null],["tinta esmalte sintético cor branca","Gl",2,2,null],["tinta esmalte sintético cor branca - 1/4 de galão","Gl",1,1,null],["tinta esmalte sintético cor vermelha - 1/4 de galão","Gl",1,1,null]]},
+  {"n":"1949","ds":"Material de apoio em canteiro","c":"Ferramentas","d":"2026-11-15","e":"2026-11-23","it":[["Alicate universal 8\" Tramontina","Und",1,0,32.72],["Arco de Serra Fixo 12\" Tramontina MASTER em Aço Carbono com Cabo Injetado","Und",1,0,30.94],["Bisnaga - Vermelha","Und",12,0,null],["Disco de corte 7x1/16x7/8 - Starret","Und",50,0,4.48],["Enxada com cabo de madeira - Tramontina","Und",2,0,null],["Enxó","Und",2,0,52.28],["Esquadro - 12\"","Und",2,0,null],["Ferro de cova reto em aço c / 1,5m","Und",2,0,46.3],["Formão - 1\"","Und",2,0,34.2],["Jogo de chaves combinada c / 12 peças de 6 a 22mm","Und",1,0,107.82],["Lâmina de serra manual para arco de serra","Und",5,0,6],["Lápis de carpinteiro - Irwin","Und",30,0,1.97],["Linha de pesca nº 100","Und",5,0,null],["Machadinho - 600G","Und",2,0,45.64],["Marreta de 5kg com cabo em madeira","Und",3,0,265.5],["Martelo unha 27mm","Und",2,0,null],["Nível de mão de 1m","Und",1,0,38.14],["Pá de bico em aço","Und",3,0,null],["Pá de bico em aço com cabo longo de madeira - Tramontina","Und",2,0,58.09],["Pá quadrada em aço com cabo curto de madeira e PVC","Und",2,0,null],["Picareta Alvião com cabo de madeira - Tramontina","Und",3,0,84.1],["Plug fêmea - 20 A","Und",5,0,10.78],["Plug macho - 20A","Und",5,0,null],["Régua de alumínio reforçada de 3m","Und",2,0,20],["Serrote 18\" Irwin","Und",2,0,null],["Tinta acrílica branco fosco","Gl",2,0,null],["Trena metálica - 10 Metros","Und",1,0,51.45],["Trena metálica - 5 Metros","Und",2,0,25.2]]},
+  {"n":"1950","ds":"Pregos","c":"Ferragens","d":"2026-11-15","e":"2026-11-23","it":[["Prego 1.1/2 x 13","kg",40,0,13.2],["Prego 2.1/2x11","kg",40,40,11],["Prego 2x12","kg",40,40,12],["Prego 3x9","kg",40,40,11]]},
+  {"n":"1951","ds":"Apoio administrativo","c":"Administrativo","d":"2026-11-15","e":"2026-11-23","it":[["Borracha branca escolar","Und",2,0,2],["Caderno - 160 folhas","Und",1,0,11],["Caixa de clipe de papel de metal","Cx",1,0,4],["Caneta - Azul","Und",5,0,0.6],["Caneta - preta","Und",5,0,0.6],["Caneta - Vermelha","Und",5,0,0.6],["Clips grampo p/cabo de aço 1/4","Und",1,0,null],["Corretivo","Und",2,0,2],["Estilete profissional","Und",2,0,6],["Fita (adesiva) dupla face","Und",2,0,9.5],["Fita adesiva larga - durex","Und",2,0,4],["Grampeador","Und",2,0,18],["Lápis - 0.7 - Comum","Und",5,0,1.5],["Marca texto de cor verde","Und",5,0,1],["Marcador Permanente - Ponta fina","Und",2,0,3.5],["Pasta aba","Und",5,0,2],["Pasta arquivo","Und",5,0,6],["Prancheta papel a4","Und",3,0,4],["Resma de papel a4 - 100 Folhas","Und",1,0,null],["Tachinha","Und",1,0,null]]},
+  {"n":"1952","ds":"Esmerilhadeira e serra mármore (locação ou compra)","c":"Ferramentas","d":"2026-11-15","e":"2026-11-23","it":[["Esmerilhadeira 7\" 2800W 220V Bosch ou Makita","Und",1,0,null],["Serra Mármore GDC 150 220V 1500W - Bosch","Und",1,0,null]]},
+  {"n":"1953","ds":"Caixa da obra (verba R$ 1.500,00)","c":"Caixa da obra","d":"2026-11-15","e":"2026-11-23","it":[["Verba - R$ 1.500,00","Und",1,1,null]]},
+  {"n":"1954","ds":"Instalações provisórias de água fria","c":"Hidráulica","d":"2026-11-15","e":"2026-11-16","it":[["Abraçadeira (tipo U 3/4)","Und",30,0,0.55],["Adesivo plástico 850G para PVC","Und",1,0,38.74],["Caixa de água - 1500L","Und",1,0,null],["Chuveiro PVC branco com registro 1/2\"","Und",2,0,8.37],["Curva de 50 mm de 90","Und",2,0,10.67],["Engate flexível de PVC - 40cm","Und",5,0,2.57],["Fita veda rosca 18 mm x 50 m","Und",2,0,5.79],["Flange de 25 mm","Und",1,0,15.29],["Flange de 50 mm","Und",1,0,42.49],["Joelho de 90º 25mm - PVC - Soldável","Und",15,0,0.78],["Joelho soldável com rosca 25 x 1/2\"","Und",6,0,1.24],["Lavatório PVC - Completo","Und",6,0,36.47],["Niple PVC - 1/2\"","Und",6,0,0.84],["Redução de 50 x 25 mm","Und",1,0,2.51],["Registro de 50 mm - PVC","Und",1,0,16.99],["Registro esfera PVC soldável de 25mm","Und",10,0,4.24],["Tê 25mm soldável","Und",6,0,1.53],["Tê soldável 25mm x 1/2","Und",5,0,3.7],["Tê soldável 50x25mm","Und",1,0,7.04],["Tubo 50mm soldável","Und",1,0,59.49],["Tubo de 25mm soldável","Und",5,0,15.720000000000002],["Vaso sanitário com caixa acoplada - PVC","Und",2,0,281.13]]},
+  {"n":"1955","ds":"Esgoto provisório","c":"Hidráulica","d":"2026-11-15","e":"2026-11-23","it":[["Anel de borracha esgoto 100 mm","Und",5,0,2.45],["Caixa sifonada de PVC para esgoto 100x50","Und",2,0,20.25],["Espude para vaso sanitário/mictório DN40 38mm","Und",3,0,4.75],["Joelho 100mm - esgoto SN 45º","Und",3,0,6.53],["Joelho de 45 graus de 50mm esgoto","Und",2,0,3.07],["Joelho esgoto 90° 100 mm","Und",2,0,4.16],["Joelho esgoto 90° 50 mm","Und",4,0,2.59],["Joelho PVC esgoto 50mm 90°","Und",4,0,null],["Junção esgoto 150mmx50mm","Und",1,0,196.79],["Junção PVC esgoto 100x100","Und",1,0,null],["Luva esgoto simples 100 mm","Und",5,0,7.090000000000001],["Manilha de concreto d=1m - 100x100x100","Und",2,0,null],["Redução 100x50 p/ esgoto","Und",1,0,7.07],["Torneira de jardim preta 1/2\" PVC","Und",3,0,2.45],["Tubo de 50mm p/ esgoto","Und",5,0,38.99],["Tubo de esgoto 40mm","Und",2,0,27.51],["Tubo de esgoto de 100mm","Und",5,0,54.11]]},
+  {"n":"1956","ds":"Instalações elétricas provisórias","c":"Elétrica","d":"2026-11-16","e":"2026-11-23","it":[["Cabo elétrico 2,5mm 750V - Azul","m",100,0,2.4649],["Cabo Elétrico 2,5mm 750V - Preto","m",100,0,2.4649],["Cabo elétrico 4,0mm 750V - branco","m",100,0,4.499],["Cabo elétrico 4,0mm 750V - Preto","m",100,0,null],["Disjuntor - 16A - DIN - Bivolt","Und",1,0,5.98],["Disjuntor - 20 - 25 A - DIN Bifásico","Und",2,0,21.09],["Fita isolante auto fusão 19 mm x 10 m Scotch 3M","Und",2,0,33.2],["Fita isolante baixa tensão Scotch 3M - 19 mm x 20 m","Und",3,0,28.600000000000005],["Fixa fio para cabo elétrico 2,5 - 4 mm²","Und",50,0,0.46],["Interruptor 1 tecla - Sobrepor","Und",8,0,4.24],["Lâmpada LED bulbo 25W bivolt","Und",6,0,6.57],["Painel LED sobrepor 30x30 24W","Und",3,0,null],["Refletor LED 150W","Und",5,0,49.05],["Relé c/ base 1000W biv","Und",1,0,24.81],["Tomada de sobrepor de 20A","Und",12,0,4.9]]},
+  {"n":"1957","ds":"Quadros de energia","c":"Elétrica","d":"2026-11-16","e":"2026-11-23","it":[["Botoeira de emergência cogumelo c/ chave","Und",2,0,47.9],["Cabo preto 6mm 1kV","m",100,0,9.23],["Caixa tipo condulete c/ furo de 3/4 tipo X","Und",20,0,10.08],["Canaleta em PVC - 50x50mm","m",2,0,67.9],["Conduíte flexível - 3/4\" - peça 25m","Und",2,0,58.75],["Conjunto tomada industrial - 3P+T 32A","Cj",2,0,67.92],["Contatora 3 polos 220V - 125A","Und",2,0,1368.9],["Disjuntor - Tetrapolar - DR 100A","Und",2,0,265.9],["Espelho para condulete 3/4 para tomada","Und",20,0,4.96],["Parafuso ponta agulha 4.2 x 13","Und",100,0,0.13],["Quadro de comando - 800x600x250mm","Und",2,0,777.32],["Tomada 20A - para condulete","Und",20,0,4.5],["Trilho - para disjuntores","m",1,0,22.8]]},
+  {"n":"1959","ds":"Lona e tela tapume","c":"Material de Canteiro","d":"2026-11-16","e":"2026-11-23","it":[["Lona plástica - 4x100m","Rolo",1,0,400],["Tela tapume laranja 1,2x50m","Und",2,0,250]]},
+  {"n":"1960","ds":"Telha cobertura do barracão","c":"Tapume","d":"2026-11-16","e":"2026-11-23","it":[["Telha de fibrocimento ondulada 4 mm 2,44x0,50","Und",44,0,24]]},
+  {"n":"1974","ds":"Aço para cortina","c":"Aço","d":"2026-11-17","e":"2026-11-18","it":[["Arame recozido Nº 18","kg",50,50,12.95],["Barra de ferro 10.0 CA-50 12m","Und",100,100,46],["Barra de ferro 12.5 CA-50 12m","Und",10,10,70]]},
+  {"n":"1986","ds":"Material de limpeza","c":"Limpeza","d":"2026-11-23","e":"2026-11-30","it":[["Álcool líquido 70° 1L","Und",5,0,10.41],["Desinfetante 1L - Pinho","Und",5,0,3.45],["Detergente 500 ml - Neutro","Und",12,0,1.54],["Papel higiênico","Fardo",1,0,55],["Papel toalha","Fardo",1,0,46.63],["Saco de lixo reforçado (05 und) 200L","Pct",10,0,4.09],["Saco de lixo reforçado (10 und) 50L","Pct",10,0,2.11],["Vassoura de piaçava com cabo","Und",3,0,10.9],["Vassourão nylon 40cm com cabo - Reforçado","Und",3,0,12]]},
+  {"n":"1987","ds":"Madeiramento do arrimo","c":"Madeira","d":"2026-11-23","e":"2026-11-30","it":[["Esteio bruto - 8x8 - 4 metros","Dz",3,0,90],["Flexal bruto de 5m","Dz",13,0,45]]},
+  {"n":"1988","ds":"Pregos","c":"Ferragens","d":"2026-11-23","e":"2026-11-30","it":[["Prego - 3 1/4 x 9","kg",20,0,14.8],["Prego 1.1/2 x 13","kg",80,0,14],["Prego 2.1/2x11","kg",80,0,11],["Prego 2x11","kg",80,0,11],["Prego 3x9","kg",80,0,11]]},
+  {"n":"1989","ds":"Areia e brita (sob pedido da obra)","c":"Agregados","d":"2026-11-23","e":"2026-11-30","it":[["Areia lavada tipo média","m³",20,1,80],["Brita - nº 1","m³",20,0,250]]},
+  {"n":"1990","ds":"Madeiramento (sob pedido da obra)","c":"Madeira","d":"2026-11-23","e":"2026-11-30","it":[["Pernamanca de 4m - Bruta","Dz",50,0,150],["Tábua bruta - 4m","Dz",50,0,150]]},
+  {"n":"1991","ds":"Impressora, notebook, papel e tinta","c":"Administrativo","d":"2026-11-23","e":"2026-11-30","it":[["Impressora epson eco tank 1250litros","Und",1,0,null],["Notebook - Novo / Usado - Uso Almoxarifado","Und",1,0,null],["Resma de papel a4","Und",5,0,null],["Tinta de impressora epson kit 4 cores","Und",1,0,null]]},
+  {"n":"1992","ds":"Relógio e cartões de ponto","c":"Administrativo","d":"2026-11-23","e":"2026-11-30","it":[["Cartão de ponto TOPDATA - 100 unds","Und",1,0,45],["Relógio de ponto cartográfico","Und",1,0,950]]},
+  {"n":"1993","ds":"Internet da obra (provedor)","c":"Administrativo","d":"2026-11-23","e":"2026-11-30","it":[["Internet Obra - Provedor de Internet","Und",1,0,null]]},
+  {"n":"2005","ds":"Locação de escoras metálicas 3,10 m","c":"Locação de Eq.","d":"2026-11-25","e":"2026-12-07","it":[["Escora metálica - 3,10m","Und",60,0,null]]},
+  {"n":"2006","ds":"Aço complementar","c":"Aço","d":"2026-11-25","e":"2026-12-07","it":[["Aço ca- 50 12,5mm vergalhão","Barra",50,0,70],["Aço ca- 50 16,0 mm vergalhão","Barra",80,0,120],["Aço ca- 50 6,3mm vergalhão","Barra",30,0,19],["Aço ca- 60 5,0mm vergalhão","Barra",70,0,15],["Arame recozido Nº 18","kg",50,0,12.95]]},
+  {"n":"2030","ds":"Aço do muro de arrimo","c":"Aço","d":"2026-11-30","e":"2026-12-07","it":[["Aço ca- 50 10,0mm vergalhão","Barra",120,0,48],["Aço ca- 50 12,5mm vergalhão","Barra",80,0,72]]},
+  {"n":"2031","ds":"Apoio ao canteiro","c":"Material de Canteiro","d":"2026-11-30","e":"2026-12-07","it":[["Boia elétrica pra caixa dágua automática bivolt","Und",1,0,29.74],["Broca sds plus 10mm","Und",1,0,12.16],["Broca sds plus 12mm","Und",1,0,11.19],["Cabo elétrico pp 2x2,5mm","m",50,0,8.79],["Cadeado 20mm","Und",10,0,11.99],["Caixa d'água 1000 litros","Und",1,0,319.99],["Cartela de dobradiça de 2 polegadas","Und",10,0,23.5],["Dobradiça de ferro - Tipo Porteira","Und",3,0,51.99],["Porta cadeado armário 7mm X 2mm X 1mm","Und",10,0,4.2],["Tela Mosquiteiro","m",20,0,3.19]]},
+  {"n":"2032","ds":"Kit de primeiros socorros","c":"EPI","d":"2026-11-30","e":"2026-12-07","it":[["Álcool líquido 70° 1L","Und",2,0,8.9],["Algodão - PCT","Und",2,0,7.96],["Atadura crepe algodão (10cm x 1,80m)","Und",5,0,4.92],["band aid - cx - TAmanho Diversos","Und",1,0,19.23],["Esparadrapo impermeável branco 2,5cm x 3m","Und",2,0,11.18],["Gases - Medicinal - KIT","Und",5,0,2.23],["Rifocina","Und",1,0,23.17],["Soro fisiológico 500ml c/ tampa","Und",3,0,3.97],["Tesoura","Und",1,0,18.66]]},
+  {"n":"2033","ds":"EPI (luvas)","c":"EPI","d":"2026-11-30","e":"2026-12-07","it":[["Luva de vaqueta","Par",15,0,13.2],["Luva pigmentada de segurança","Par",20,0,2.1]]},
+  {"n":"2063","ds":"Manilha de concreto 1 m × 50 cm","c":"Hidráulica","d":"2026-12-06","e":"2026-12-14","it":[["Manilha de concreto d=1m - 50CM de Altura","Und",1,0,null]]},
+  {"n":"2064","ds":"Caixa d'água 1.000 L","c":"Hidráulica","d":"2026-12-06","e":"2026-12-14","it":[["Caixa d'água 1000 litros","Und",1,0,null]]},
+  {"n":"2065","ds":"Locação de container","c":"Locação de Eq.","d":"2026-12-06","e":"2026-12-14","it":[["Locação de container","Und",3,0,null]]},
+  {"n":"2066","ds":"Flexal p/ torre da caixa d'água e canteiro","c":"Madeira","d":"2026-12-06","e":"2026-12-14","it":[["Flexal bruto de 5m","Dz",2,0,null]]},
+  {"n":"2067","ds":"Espaçador circular 30 mm e protetor de vergalhão","c":"Aço","d":"2026-12-07","e":"2026-12-14","it":[["Espaçador Circular - 30mm","Und",150,0,null],["Protetor plástico de vergalhão","Und",300,0,null]]},
+  {"n":"2069","ds":"Disco de serra, filtro de bebedouro e mangueira","c":"Material de Canteiro","d":"2026-12-07","e":"2026-12-14","it":[["Disco P/ Serra de bancada - 10\" - 48 Dentes","Und",3,0,null],["Filtro de água p/ bebedouro - Bebedouro Industrial","Und",1,0,null],["Mangueira - Cristal 1/2\"","m",50,0,null]]},
+  {"n":"2070","ds":"Botinas, capacete e óculos","c":"EPI","d":"2026-12-07","e":"2026-12-14","it":[["Botina couro nº 41","Par",1,0,null],["Botina couro nº 42","Par",1,0,null],["Botina couro nº 43 - Bracol","Par",1,0,null],["Capacete - Azul, completo","Und",1,0,null],["Óculos de proteção Escuro - EsteelFlex","Und",12,0,null]]},
+  {"n":"2071","ds":"Compactador de solo (sapinho) mensal","c":"Locação de Eq.","d":"2026-12-07","e":"2026-12-14","it":[["Compactador de solo - Sapinho - Mensal","Und",1,0,null]]},
+  {"n":"2085","ds":"Verba do caixa da obra R$ 1.500,00","c":"Caixa da obra","d":"2026-12-12","e":"2026-12-14","it":[["Verba - Caixa de Obra - R$ 1.500,00","Und",1,0,null]]},
+  {"n":"2086","ds":"Aço das estacas em barras (cenário 2 · gaiola feita em obra)","c":"Aço","d":"2026-12-13","e":"2026-12-14","it":[["Aço ca- 50 10,0mm vergalhão","Barra",528,0,null],["Aço ca- 50 6,3mm vergalhão","Barra",610,0,null],["Arame recozido Nº 18","kg",200,0,null]]},
+  {"n":"2087","ds":"Armadura de estaca pronta (cenário 1 · gaiola do fornecedor)","c":"Aço","d":"2026-12-13","e":"2026-12-14","it":[["Armadura de estaca Ø40 pronta - estribo 60 N1 Ø6,3 c/12 C=126 + longitudinal 6 N2 Ø10,0 C=7,55","Und",88,0,null]]},
+  {"n":"2088","ds":"Aço dos blocos de coroamento em barras","c":"Aço","d":"2026-12-13","e":"2026-12-14","it":[["Aço CA 50 - 8,0mm Vergalhão","Barra",20,0,null],["Aço ca- 50 10,0mm vergalhão","Barra",50,0,null],["Aço ca- 50 12,5mm vergalhão","Barra",110,0,null],["Aço ca- 50 16,0 mm vergalhão","Barra",100,0,null],["Aço ca- 50 6,3mm vergalhão","Barra",45,0,null],["Aço ca- 60 5,0mm vergalhão","Barra",265,0,null]]},
+  {"n":"2089","ds":"Aço das vigas de cintamento em barras","c":"Aço","d":"2026-12-13","e":"2026-12-14","it":[["Aço ca- 50 12,5mm vergalhão","Barra",50,0,null],["Aço ca- 50 16,0 mm vergalhão","Barra",2,0,null],["Aço ca- 50 10,0mm vergalhão","Barra",50,0,null],["Aço ca- 60 5,0mm vergalhão","Barra",90,0,null]]},
+  {"n":"2090","ds":"Retroescavadeira e caçamba 15 a 20 m³, 1 mês","c":"Locação de Eq.","d":"2026-12-13","e":"2027-01-11","it":[["Caçamba - 15 a 20 m³ - Locação - 1 Mês","Und",1,0,null],["Retroescavadeira - Locação - 1 Mês","Und",1,0,null]]},
+  {"n":"2091","ds":"Uniforme administrativo polo manga longa","c":"Administrativo","d":"2026-12-14","e":"2026-12-14","it":[["Uniforme Administrativo gola Polo manga longa bordado Tam. M - GAMA","Und",4,0,null]]}
+ ]},
+ {id:"tjap",nome:"TJAP",sol:[]},
+ {id:"safira",nome:"Ed. Safira",sol:[]},
+ {id:"betral",nome:"CD Betral",sol:[]},
+ {id:"tre",nome:"TRE",sol:[]}
+];
+
+/* ===================== 3. TELA ===================== */
+var TABS=[["geral","Visão geral"],["pend","Pendências e cobrança"],["sol","Solicitações"],["ajuda","Como atualizar"]];
+var V={tab:"geral",obra:"",q:"",modo:"venc"};
+try{var h=location.hash.slice(1);if(h&&TABS.some(function(t){return t[0]===h}))V.tab=h}catch(e){}
+
+function hoje(){var n=new Date();return Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())}
+function dias(e){if(!e)return null;var a=e.split("-");return Math.round((hoje()-Date.UTC(+a[0],+a[1]-1,+a[2]))/864e5)}
+function dm(k){if(!k)return"–";var a=k.split("-");return a[2]+"/"+a[1]}
+function dmy(k){if(!k)return"–";var a=k.split("-");return a[2]+"/"+a[1]+"/"+a[0]}
+function nf(n,d){return(+n||0).toLocaleString("pt-BR",{maximumFractionDigits:d==null?3:d})}
+function rs(n){return"R$ "+(+n||0).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+/* saldo de cada item e situação da solicitação */
+function itens(s){return s.it.map(function(i){var q=+i[2]||0,r=+i[3]||0;return{a:i[0],u:i[1],q:q,r:r,sd:Math.max(0,q-r),vu:i[4]}})}
+function info(s){var its=itens(s),pend=its.filter(function(i){return i.sd>1e-9}),g=dias(s.e);
+ return{its:its,pend:pend,g:g,venc:pend.length>0&&g!=null&&g>0}}
+function resumo(o){var r={ns:o.sol.length,nsaldo:0,nvenc:0,nit:0,maior:null,val:0,semp:0};
+ o.sol.forEach(function(s){var x=info(s);if(x.pend.length)r.nsaldo++;if(x.venc){r.nvenc++;r.nit+=x.pend.length;if(r.maior==null||x.g>r.maior)r.maior=x.g}
+  x.its.forEach(function(i){if(i.vu==null)r.semp++;else r.val+=i.q*i.vu})});return r}
+
+/* mensagem de cobrança (formato definido pela obra) */
+function cobranca(o,lista){var n=new Date(),p=function(x){return("0"+x).slice(-2)},ni=0;
+ var t="*Cobrança de materiais pendentes · "+o.nome+"*\nEm "+p(n.getDate())+"/"+p(n.getMonth()+1)+"/"+n.getFullYear()+"\n";
+ lista.forEach(function(x){var s=x.s,g=x.i.g;
+  var sit=g==null?"Sem data de necessidade na solicitação":g>0?g+(g===1?" dia pendente":" dias pendentes")+" após a previsão de necessidade":g===0?"Necessidade é hoje":"No prazo: faltam "+(-g)+" dias para a necessidade";
+  t+="\n*Sol. "+s.n+" - "+s.ds+"*\n(Solicitada em "+dm(s.d)+" - "+(s.e?"Previsão de Entrega A PARTIR DE "+dm(s.e):"sem previsão de entrega")+") - ("+sit+")\nItens da Solicitação Pendentes:\n";
+  x.i.pend.forEach(function(i){ni++;t+=i.a+" - "+nf(i.sd)+" "+i.u+(i.sd>1?" Pendentes":" Pendente")+(i.r>0?" (chegaram "+nf(i.r)+" de "+nf(i.q)+")":"")+"\n"})});
+ return t+"\nTotal: "+lista.length+(lista.length===1?" solicitação":" solicitações")+" · "+ni+(ni===1?" item pendente":" itens pendentes")+"."}
+
+function obraSel(){return OBRAS.filter(function(o){return!V.obra||o.id===V.obra})}
+function selObra(){return'<select id="fo"><option value="">Todas as obras</option>'+OBRAS.map(function(o){return'<option value="'+o.id+'"'+(V.obra===o.id?" selected":"")+">"+esc(o.nome)+"</option>"}).join("")+"</select>"}
+
+function geral(){var h='<div class="grid">';
+ OBRAS.forEach(function(o){var r=resumo(o);
+  h+='<div class="card"><h3>'+esc(o.nome)+'</h3><div class="sub">'+(o.fonte?esc(o.fonte):"Sem dados carregados")+"</div>";
+  if(!r.ns){h+='<p class="empty">Nenhuma solicitação. Veja a aba "Como atualizar".</p></div>';return}
+  h+='<div class="kp"><span>Solicitações</span><b>'+r.ns+"</b></div>"+
+   '<div class="kp"><span>Com saldo a receber</span><b>'+r.nsaldo+"</b></div>"+
+   '<div class="kp"><span>Vencidas (após a necessidade)</span><b style="color:var(--er)">'+r.nvenc+"</b></div>"+
+   '<div class="kp"><span>Itens pendentes vencidos</span><b>'+r.nit+"</b></div>"+
+   '<div class="kp"><span>Maior atraso</span><b>'+(r.maior==null?"–":r.maior+" dias")+"</b></div>"+
+   '<div class="kp"><span>Valor das solicitações com preço</span><b>'+rs(r.val)+"</b></div>"+
+   (r.semp?'<div class="note">'+r.semp+" itens sem valor unitário não entram no total.</div>":"")+
+   '<div style="margin-top:8px"><button class="chip" data-ob="'+o.id+'">Ver pendências</button></div></div>'});
+ return h+"</div>"}
+
+function pendTab(){var lista=[];
+ obraSel().forEach(function(o){o.sol.forEach(function(s){var i=info(s);if(!i.pend.length)return;if(V.modo==="venc"&&!i.venc)return;
+  if(V.q&&(s.n+" "+s.ds+" "+s.it.map(function(x){return x[0]}).join(" ")).toLowerCase().indexOf(V.q)<0)return;lista.push({o:o,s:s,i:i})})});
+ lista.sort(function(a,b){var ga=a.i.g==null?-1e9:a.i.g,gb=b.i.g==null?-1e9:b.i.g;return gb-ga||String(a.s.n).localeCompare(String(b.s.n),"pt-BR",{numeric:true})});
+ var h='<div class="bar">'+selObra()+'<input id="fq" placeholder="Buscar solicitação ou item" value="'+esc(V.q)+'">'+
+  '<button class="chip'+(V.modo==="venc"?" on":"")+'" data-m="venc">Passaram da necessidade</button><button class="chip'+(V.modo==="tudo"?" on":"")+'" data-m="tudo">Todas com saldo</button>'+
+  '<button class="btn" id="cp">Copiar mensagem de cobrança</button></div>';
+ if(!lista.length)return h+'<p class="empty">Nenhuma pendência com este filtro.</p>';
+ h+='<div class="tw"><table><thead><tr><th>Obra</th><th>Sol.</th><th>Descrição</th><th>Necessidade</th><th>Situação</th><th>Item</th><th class="n">Pedido</th><th class="n">Recebido</th><th class="n">Saldo</th></tr></thead><tbody>';
+ lista.forEach(function(x){var g=x.i.g,tg=g==null?'<span class="tag t-wa">sem data</span>':g>0?'<span class="tag t-er">'+g+" dias</span>":'<span class="tag t-ok">no prazo</span>';
+  x.i.pend.forEach(function(i,k){h+="<tr>"+(k?"<td></td><td></td><td></td><td></td><td></td>":"<td>"+esc(x.o.nome)+"</td><td>"+esc(x.s.n)+"</td><td>"+esc(x.s.ds)+"</td><td>"+dmy(x.s.e)+"</td><td>"+tg+"</td>")+
+   "<td>"+esc(i.a)+'</td><td class="n">'+nf(i.q)+" "+esc(i.u)+'</td><td class="n">'+nf(i.r)+'</td><td class="n"><b>'+nf(i.sd)+"</b></td></tr>"})});
+ h+="</tbody></table></div><div id=\"msg\"></div>";
+ setTimeout(function(){document.getElementById("cp").onclick=function(){
+  var por={},t=[];lista.forEach(function(x){(por[x.o.id]=por[x.o.id]||{o:x.o,l:[]}).l.push(x)});
+  Object.keys(por).forEach(function(k){t.push(cobranca(por[k].o,por[k].l))});var tx=t.join("\n\n--------\n\n");
+  var ok=function(){document.getElementById("msg").innerHTML='<p class="note">Mensagem copiada. Cole no WhatsApp ou no e-mail.</p>'};
+  var fb=function(){document.getElementById("msg").innerHTML='<p class="note">Não foi possível copiar automaticamente. Selecione o texto abaixo e copie.</p><textarea readonly>'+esc(tx)+"</textarea>"};
+  try{navigator.clipboard.writeText(tx).then(ok,fb)}catch(e){fb()}}},0);
+ return h}
+
+function solTab(){var h='<div class="bar">'+selObra()+'<input id="fq" placeholder="Buscar" value="'+esc(V.q)+'"></div>',rows="";
+ obraSel().forEach(function(o){o.sol.forEach(function(s){if(V.q&&(s.n+" "+s.ds+" "+s.c).toLowerCase().indexOf(V.q)<0)return;var i=info(s),pq=0,pr=0;
+  i.its.forEach(function(x){pq+=x.q;pr+=Math.min(x.r,x.q)});var pc=pq?Math.round(pr/pq*100):0;
+  rows+="<tr><td>"+esc(o.nome)+"</td><td>"+esc(s.n)+"</td><td>"+esc(s.ds)+"</td><td>"+esc(s.c||"")+"</td><td>"+dmy(s.d)+"</td><td>"+dmy(s.e)+'</td><td class="n">'+i.its.length+'</td><td class="n">'+pc+"%</td><td>"+
+   (!i.pend.length?'<span class="tag t-ok">recebida</span>':i.venc?'<span class="tag t-er">vencida</span>':'<span class="tag t-wa">em aberto</span>')+"</td></tr>"})});
+ if(!rows)return h+'<p class="empty">Nenhuma solicitação.</p>';
+ return h+'<div class="tw"><table><thead><tr><th>Obra</th><th>Sol.</th><th>Descrição</th><th>Categoria</th><th>Solicitada</th><th>Necessidade</th><th class="n">Itens</th><th class="n">Recebido</th><th>Situação</th></tr></thead><tbody>'+rows+"</tbody></table></div><p class=\"note\">Recebido = quantidade recebida ÷ quantidade pedida, somando todos os itens da solicitação.</p>"}
+
+function ajuda(){return'<div class="doc card">'+
+ "<h2>De onde vêm os dados</h2><p>Os dados ficam dentro deste arquivo, na lista <code>OBRAS</code>. A Provisão já vem com as solicitações do painel do Eng. André (estado de "+dmy(CONFIG.dataBase)+"). As outras cinco obras estão vazias.</p>"+
+ "<h2>Como colocar os dados de uma obra</h2><ol><li>Exporte do Sienge o relatório de solicitações e o de entregas da obra (PDF ou planilha).</li><li>Abra uma conversa no seu Projeto do Claude, anexe este arquivo HTML e os relatórios.</li><li>Peça: <code>Coloque as solicitações destes relatórios na obra TJAP do painel. Me mostre o que não conseguiu ler e as inconsistências.</code></li><li>Confira dois ou três números contra o Sienge antes de usar.</li></ol>"+
+ "<h2>Regra da pendência</h2><p>Um item é pendente quando a data de necessidade já passou e ainda há saldo (pedido menos recebido). Solicitação sem data de necessidade aparece como \"sem data\" e precisa ser corrigida na origem.</p>"+
+ "<h2>Limites deste modelo</h2><ul><li>Não grava nada no navegador: toda mudança é feita pedindo ao Claude.</li><li>Ainda não tem orçamento, cronograma nem estoque. Peça uma aba por vez quando tiver os dados.</li><li>Os valores consideram só itens com preço unitário informado.</li></ul></div>"}
+
+function render(){
+ document.getElementById("tt").textContent=CONFIG.titulo+" · "+CONFIG.gestor;
+ document.getElementById("st").textContent=OBRAS.length+" obras · dados de "+dmy(CONFIG.dataBase)+" · dias contados até hoje";
+ document.getElementById("nav").innerHTML=TABS.map(function(t){return'<button data-t="'+t[0]+'"'+(V.tab===t[0]?' class="on"':"")+">"+t[1]+"</button>"}).join("");
+ var v=document.getElementById("v");v.innerHTML=V.tab==="geral"?geral():V.tab==="pend"?pendTab():V.tab==="sol"?solTab():ajuda();
+ document.querySelectorAll("[data-t]").forEach(function(b){b.onclick=function(){V.tab=b.dataset.t;try{history.replaceState(null,"","#"+V.tab)}catch(e){}render()}});
+ document.querySelectorAll("[data-ob]").forEach(function(b){b.onclick=function(){V.obra=b.dataset.ob;V.tab="pend";render()}});
+ document.querySelectorAll("[data-m]").forEach(function(b){b.onclick=function(){V.modo=b.dataset.m;render()}});
+ var fo=document.getElementById("fo");if(fo)fo.onchange=function(){V.obra=fo.value;render()};
+ var fq=document.getElementById("fq");if(fq)fq.onchange=function(){V.q=fq.value.toLowerCase().trim();render()}}
+render();
+</script>
+</body>
+</html>
